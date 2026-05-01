@@ -149,7 +149,7 @@ if (mode === "watch") {
 if (tailscaleAuth || bindMode) {
   const effectiveBind = bindMode ?? "lan";
   if (tailscaleAuth) {
-    console.log("[paperclip] note: --tailscale-auth/--authenticated-private are legacy aliases for --bind lan");
+    console.log("[clawstudio] note: --tailscale-auth/--authenticated-private are legacy aliases for --bind lan");
   }
   env.PAPERCLIP_BIND = effectiveBind;
   if (bindHost) {
@@ -161,13 +161,13 @@ if (tailscaleAuth || bindMode) {
     delete env.PAPERCLIP_DEPLOYMENT_MODE;
     delete env.PAPERCLIP_DEPLOYMENT_EXPOSURE;
     delete env.PAPERCLIP_AUTH_BASE_URL_MODE;
-    console.log("[paperclip] dev mode: local_trusted (bind=loopback)");
+    console.log("[clawstudio] dev mode: local_trusted (bind=loopback)");
   } else {
     env.PAPERCLIP_DEPLOYMENT_MODE = "authenticated";
     env.PAPERCLIP_DEPLOYMENT_EXPOSURE = "private";
     env.PAPERCLIP_AUTH_BASE_URL_MODE = "auto";
     console.log(
-      `[paperclip] dev mode: authenticated/private (bind=${effectiveBind}${bindHost ? `:${bindHost}` : ""})`,
+      `[clawstudio] dev mode: authenticated/private (bind=${effectiveBind}${bindHost ? `:${bindHost}` : ""})`,
     );
   }
 } else {
@@ -176,7 +176,7 @@ if (tailscaleAuth || bindMode) {
   delete env.PAPERCLIP_DEPLOYMENT_MODE;
   delete env.PAPERCLIP_DEPLOYMENT_EXPOSURE;
   delete env.PAPERCLIP_AUTH_BASE_URL_MODE;
-  console.log("[paperclip] dev mode: local_trusted (default)");
+  console.log("[clawstudio] dev mode: local_trusted (default)");
 }
 
 const serverPort = Number.parseInt(env.PORT ?? process.env.PORT ?? "3100", 10) || 3100;
@@ -514,7 +514,7 @@ async function maybePreflightMigrations(options: { interactive?: boolean; autoAp
 }
 
 async function buildPluginSdk() {
-  console.log("[paperclip] building plugin sdk...");
+  console.log("[clawstudio] building plugin sdk...");
   const result = await runPnpm(
     ["--filter", "@clawstudio/plugin-sdk", "build"],
     { stdio: "inherit" },
@@ -524,7 +524,7 @@ async function buildPluginSdk() {
     return;
   }
   if (result.code !== 0) {
-    console.error("[paperclip] plugin sdk build failed");
+    console.error("[clawstudio] plugin sdk build failed");
     process.exit(result.code);
   }
 }

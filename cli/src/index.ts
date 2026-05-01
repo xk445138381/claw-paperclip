@@ -28,11 +28,11 @@ import { cliVersion } from "./version.js";
 
 const program = new Command();
 const DATA_DIR_OPTION_HELP =
-  "Paperclip data directory root (isolates state from ~/.paperclip)";
+  "Claw Studio 数据目录根路径（隔离与 ~/.paperclip 的实例状态）";
 
 program
-  .name("paperclipai")
-  .description("Paperclip CLI — setup, diagnose, and configure your instance")
+  .name("clawstudio")
+  .description("Claw Studio CLI — 初始化、诊断与配置你的实例")
   .version(cliVersion);
 
 program.hook("preAction", (_thisCommand, actionCommand) => {
@@ -48,74 +48,74 @@ program.hook("preAction", (_thisCommand, actionCommand) => {
 
 program
   .command("onboard")
-  .description("Interactive first-run setup wizard")
-  .option("-c, --config <path>", "Path to config file")
+  .description("首次运行交互式安装向导")
+  .option("-c, --config <path>", "配置文件路径")
   .option("-d, --data-dir <path>", DATA_DIR_OPTION_HELP)
-  .option("--bind <mode>", "Quickstart reachability preset (loopback, lan, tailnet)")
-  .option("-y, --yes", "Accept quickstart defaults (trusted local loopback unless --bind is set) and start immediately", false)
-  .option("--run", "Start Paperclip immediately after saving config", false)
+  .option("--bind <mode>", "快速安装访问范围预设（loopback / lan / tailnet）")
+  .option("-y, --yes", "接受快速安装默认值（未指定 --bind 时使用本地 loopback）并立即启动", false)
+  .option("--run", "保存配置后立即启动 Claw Studio", false)
   .action(onboard);
 
 program
   .command("doctor")
-  .description("Run diagnostic checks on your Paperclip setup")
-  .option("-c, --config <path>", "Path to config file")
+  .description("运行 Claw Studio 诊断检查")
+  .option("-c, --config <path>", "配置文件路径")
   .option("-d, --data-dir <path>", DATA_DIR_OPTION_HELP)
-  .option("--repair", "Attempt to repair issues automatically")
+  .option("--repair", "尝试自动修复问题")
   .alias("--fix")
-  .option("-y, --yes", "Skip repair confirmation prompts")
+  .option("-y, --yes", "跳过修复确认")
   .action(async (opts) => {
     await doctor(opts);
   });
 
 program
   .command("env")
-  .description("Print environment variables for deployment")
-  .option("-c, --config <path>", "Path to config file")
+  .description("输出部署所需的环境变量")
+  .option("-c, --config <path>", "配置文件路径")
   .option("-d, --data-dir <path>", DATA_DIR_OPTION_HELP)
   .action(envCommand);
 
 program
   .command("configure")
-  .description("Update configuration sections")
-  .option("-c, --config <path>", "Path to config file")
+  .description("更新配置文件某个部分")
+  .option("-c, --config <path>", "配置文件路径")
   .option("-d, --data-dir <path>", DATA_DIR_OPTION_HELP)
-  .option("-s, --section <section>", "Section to configure (llm, database, logging, server, storage, secrets)")
+  .option("-s, --section <section>", "要修改的部分（llm、database、logging、server、storage、secrets）")
   .action(configure);
 
 program
   .command("db:backup")
-  .description("Create a one-off database backup using current config")
-  .option("-c, --config <path>", "Path to config file")
+  .description("使用当前配置手动创建一次数据库备份")
+  .option("-c, --config <path>", "配置文件路径")
   .option("-d, --data-dir <path>", DATA_DIR_OPTION_HELP)
-  .option("--dir <path>", "Backup output directory (overrides config)")
-  .option("--retention-days <days>", "Retention window used for pruning", (value) => Number(value))
-  .option("--filename-prefix <prefix>", "Backup filename prefix", "paperclip")
-  .option("--json", "Print backup metadata as JSON")
+  .option("--dir <path>", "备份输出目录（覆盖配置）")
+  .option("--retention-days <days>", "保留天数（用于修剪旧备份）", (value) => Number(value))
+  .option("--filename-prefix <prefix>", "备份文件名前缀", "clawstudio")
+  .option("--json", "以 JSON 格式输出备份元信息")
   .action(async (opts) => {
     await dbBackupCommand(opts);
   });
 
 program
   .command("allowed-hostname")
-  .description("Allow a hostname for authenticated/private mode access")
-  .argument("<host>", "Hostname to allow (for example dotta-macbook-pro)")
-  .option("-c, --config <path>", "Path to config file")
+  .description("允许某个主机名访问（鉴权/私有模式）")
+  .argument("<host>", "要允许的主机名")
+  .option("-c, --config <path>", "配置文件路径")
   .option("-d, --data-dir <path>", DATA_DIR_OPTION_HELP)
   .action(addAllowedHostname);
 
 program
   .command("run")
-  .description("Bootstrap local setup (onboard + doctor) and run Paperclip")
-  .option("-c, --config <path>", "Path to config file")
+  .description("完成本地初始化（onboard + doctor）并启动 Claw Studio")
+  .option("-c, --config <path>", "配置文件路径")
   .option("-d, --data-dir <path>", DATA_DIR_OPTION_HELP)
-  .option("-i, --instance <id>", "Local instance id (default: default)")
-  .option("--bind <mode>", "On first run, use onboarding reachability preset (loopback, lan, tailnet)")
-  .option("--repair", "Attempt automatic repairs during doctor", true)
-  .option("--no-repair", "Disable automatic repairs during doctor")
+  .option("-i, --instance <id>", "本地实例 ID（默认 default）")
+  .option("--bind <mode>", "首次运行时使用的访问范围预设（loopback / lan / tailnet）")
+  .option("--repair", "doctor 阶段尝试自动修复", true)
+  .option("--no-repair", "禁用 doctor 自动修复")
   .action(runCommand);
 
-const heartbeat = program.command("heartbeat").description("Heartbeat utilities");
+const heartbeat = program.command("heartbeat").description("Heartbeat 实用命令");
 
 heartbeat
   .command("run")
@@ -151,16 +151,16 @@ registerWorktreeCommands(program);
 registerEnvLabCommands(program);
 registerPluginCommands(program);
 
-const auth = program.command("auth").description("Authentication and bootstrap utilities");
+const auth = program.command("auth").description("鉴权与初始化工具");
 
 auth
   .command("bootstrap-ceo")
-  .description("Create a one-time bootstrap invite URL for first instance admin")
-  .option("-c, --config <path>", "Path to config file")
+  .description("为首个实例管理员创建一次性引导邀请链接")
+  .option("-c, --config <path>", "配置文件路径")
   .option("-d, --data-dir <path>", DATA_DIR_OPTION_HELP)
-  .option("--force", "Create new invite even if admin already exists", false)
-  .option("--expires-hours <hours>", "Invite expiration window in hours", (value) => Number(value))
-  .option("--base-url <url>", "Public base URL used to print invite link")
+  .option("--force", "即使管理员已存在也强制创建新邀请", false)
+  .option("--expires-hours <hours>", "邀请过期时间（小时）", (value) => Number(value))
+  .option("--base-url <url>", "生成邀请链接使用的公网 Base URL")
   .action(bootstrapCeoInvite);
 
 registerClientAuthCommands(auth);

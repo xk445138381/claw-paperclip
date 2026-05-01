@@ -5,10 +5,10 @@ import { parseHostnameCsv } from "../config/hostnames.js";
 import { buildCustomServerConfig, buildPresetServerConfig, inferConfiguredBind } from "../config/server-bind.js";
 
 const TAILNET_BIND_WARNING =
-  "No Tailscale address was detected during setup. The saved config will stay on loopback until Tailscale is available or PAPERCLIP_TAILNET_BIND_HOST is set.";
+  "本次安装未检测到 Tailscale 地址。配置会先保持 loopback，直到 Tailscale 可用或设置了 PAPERCLIP_TAILNET_BIND_HOST。";
 
 function cancelled(): never {
-  p.cancel("Setup cancelled.");
+  p.cancel("安装已取消。");
   process.exit(0);
 }
 
@@ -21,27 +21,27 @@ export async function promptServer(opts?: {
   const currentBind = inferConfiguredBind(currentServer);
 
   const bindSelection = await p.select({
-    message: "Reachability",
+    message: "访问范围",
     options: [
       {
         value: "loopback" as const,
-        label: "Trusted local",
-        hint: "Recommended for first run: localhost only, no login friction",
+        label: "本机信任访问",
+        hint: "首次运行推荐：仅 localhost，无需登录",
       },
       {
         value: "lan" as const,
-        label: "Private network",
-        hint: "Broad private bind for LAN, VPN, or legacy --tailscale-auth style access",
+        label: "私有网络",
+        hint: "绑定到广义内网，适合 LAN/VPN 访问",
       },
       {
         value: "tailnet" as const,
         label: "Tailnet",
-        hint: "Private authenticated access using the machine's detected Tailscale address",
+        hint: "使用本机 Tailscale 地址进行私有网络鉴权访问",
       },
       {
         value: "custom" as const,
-        label: "Custom",
-        hint: "Choose exact auth mode, exposure, and host manually",
+        label: "自定义",
+        hint: "手动选择鉴权模式、曝露范围与 bind 主机",
       },
     ],
     initialValue: currentBind,
@@ -51,13 +51,13 @@ export async function promptServer(opts?: {
   const bind = bindSelection as BindMode;
 
   const portStr = await p.text({
-    message: "Server port",
+    message: "服务器端口",
     defaultValue: String(currentServer?.port ?? 3100),
     placeholder: "3100",
     validate: (val) => {
       const n = Number(val);
       if (isNaN(n) || n < 1 || n > 65535 || !Number.isInteger(n)) {
-        return "Must be an integer between 1 and 65535";
+        return "需为 1–65535 之间的整数";
       }
     },
   });
@@ -76,18 +76,18 @@ export async function promptServer(opts?: {
 
   if (bind === "lan" || bind === "tailnet") {
     const allowedHostnamesInput = await p.text({
-      message: "Allowed private hostnames (comma-separated, optional)",
+      message: "允许的私有主机名（逗号分隔，可选）",
       defaultValue: (currentServer?.allowedHostnames ?? []).join(", "),
       placeholder:
         bind === "tailnet"
           ? "your-machine.tailnet.ts.net"
-          : "dotta-macbook-pro, host.docker.internal",
+          : "my-host, host.docker.internal",
       validate: (val) => {
         try {
           parseHostnameCsv(val);
           return;
         } catch (err) {
-          return err instanceof Error ? err.message : "Invalid hostname list";
+          return err instanceof Error ? err.message : "主机名列表格式有误";
         }
       },
     });
@@ -106,17 +106,17 @@ export async function promptServer(opts?: {
   }
 
   const deploymentModeSelection = await p.select({
-    message: "Auth mode",
+    message: "鉴权模式",
     options: [
       {
         value: "local_trusted",
-        label: "Local trusted",
-        hint: "No login required; only safe with loopback-only or similarly trusted access",
+        label: "本地信任",
+        hint: "无需登录；仅限仅 loopback 或同等可信访问场景",
       },
       {
         value: "authenticated",
-        label: "Authenticated",
-        hint: "Login required; supports both private-network and public deployments",
+        label: "需要鉴权",
+        hint: "必须登录；支持私有网络与公网部署",
       },
     ],
     initialValue: currentServer?.deploymentMode ?? "authenticated",
@@ -128,17 +128,17 @@ export async function promptServer(opts?: {
   let exposure: ServerConfig["exposure"] = "private";
   if (deploymentMode === "authenticated") {
     const exposureSelection = await p.select({
-      message: "Exposure profile",
+      message: "曝露范围",
       options: [
         {
           value: "private",
-          label: "Private network",
-          hint: "Private access only, with automatic URL handling",
+          label: "私有网络",
+          hint: "仅私有网络访问，自动推导访问地址",
         },
         {
           value: "public",
-          label: "Public internet",
-          hint: "Internet-facing deployment with explicit public URL requirements",
+          label: "公共互联网",
+          hint: "外网可访问，必须明确公网 URL",
         },
       ],
       initialValue: currentServer?.exposure ?? "private",
@@ -152,13 +152,13 @@ export async function promptServer(opts?: {
     currentServer?.host ??
     (deploymentMode === "local_trusted" ? "127.0.0.1" : "0.0.0.0");
   const host = await p.text({
-    message: "Bind host",
+    message: "Bind 主机",
     defaultValue: defaultHost,
     placeholder: defaultHost,
     validate: (val) => {
-      if (!val.trim()) return "Host is required";
+      if (!val.trim()) return "主机不能为空";
       if (deploymentMode === "local_trusted" && !isLoopbackHost(val.trim())) {
-        return "Local trusted mode requires a loopback host such as 127.0.0.1";
+        return "本地信任模式需使用 loopback 主机（如 127.0.0.1）";
       }
     },
   });
@@ -168,15 +168,15 @@ export async function promptServer(opts?: {
   let allowedHostnames: string[] = [];
   if (deploymentMode === "authenticated" && exposure === "private") {
     const allowedHostnamesInput = await p.text({
-      message: "Allowed private hostnames (comma-separated, optional)",
+      message: "允许的私有主机名（逗号分隔，可选）",
       defaultValue: (currentServer?.allowedHostnames ?? []).join(", "),
-      placeholder: "dotta-macbook-pro, your-host.tailnet.ts.net",
+      placeholder: "my-host, your-host.tailnet.ts.net",
       validate: (val) => {
         try {
           parseHostnameCsv(val);
           return;
         } catch (err) {
-          return err instanceof Error ? err.message : "Invalid hostname list";
+          return err instanceof Error ? err.message : "主机名列表格式有误";
         }
       },
     });
@@ -188,20 +188,20 @@ export async function promptServer(opts?: {
   let publicBaseUrl: string | undefined;
   if (deploymentMode === "authenticated" && exposure === "public") {
     const urlInput = await p.text({
-      message: "Public base URL",
+      message: "公网 Base URL",
       defaultValue: currentAuth?.publicBaseUrl ?? "",
-      placeholder: "https://paperclip.example.com",
+      placeholder: "https://clawstudio.example.com",
       validate: (val) => {
         const candidate = val.trim();
-        if (!candidate) return "Public base URL is required for public exposure";
+        if (!candidate) return "公网曝露下必须填写公网 Base URL";
         try {
           const url = new URL(candidate);
           if (url.protocol !== "http:" && url.protocol !== "https:") {
-            return "URL must start with http:// or https://";
+            return "URL 需以 http:// 或 https:// 开头";
           }
           return;
         } catch {
-          return "Enter a valid URL";
+          return "请输入合法的 URL";
         }
       },
     });

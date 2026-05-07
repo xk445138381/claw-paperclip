@@ -47,6 +47,30 @@ Every PR must include a **Model Used** section specifying which AI model produce
 
 All tests must pass before a PR can be merged. Run them locally first and verify CI is green after pushing.
 
+### Playwright Selector Conventions
+
+When writing or updating Playwright tests against the UI, prefer **stable test
+hooks over user-visible copy**, especially on screens that are being localized
+(e.g. the Onboarding wizard, settings, brand-touched pages):
+
+- **Required**: select critical interactive controls via `data-testid`
+  (`page.getByTestId("onboarding-company-name")`), not by `placeholder`,
+  `text=`, or English `name:` strings.
+- **Encouraged for headings/buttons** that may exist in both languages: use a
+  bilingual regex, e.g. `name: /Next|下一步/i` or
+  `hasText: /Ready to launch|准备启动/i`. This keeps a single spec passing during
+  partial-rebrand rollouts.
+- When you add a new selector for an Onboarding/wizard input, name the
+  `data-testid` with the `onboarding-` prefix
+  (`onboarding-company-name`, `onboarding-agent-name`, `onboarding-task-title`).
+- Do **not** introduce new specs that depend on raw English placeholder text
+  for inputs that are slated for localization. If a spec needs to assert the
+  copy itself (rebrand smoke), assert it as text, but use `data-testid` to
+  *find* the element.
+
+The `tests/e2e/onboarding*.spec.ts` and `tests/release-smoke/docker-auth-onboarding.spec.ts`
+files are the reference implementations of this pattern.
+
 ### Greptile Review
 
 We use [Greptile](https://greptile.com) for automated code review. Your PR must achieve a **5/5 Greptile score** with **all Greptile comments addressed** before it can be merged. If Greptile leaves comments, fix or respond to each one and request a re-review.
@@ -78,7 +102,7 @@ Bugs, docs improvements, and small targeted improvements are still the easiest p
 
 Your PR description must follow the [PR template](.github/PULL_REQUEST_TEMPLATE.md). All sections are required. The "thinking path" at the top explains from the top of the project down to what you fixed. E.g.:
 
-### Thinking Path Example 1:
+### Thinking Path Example 1
 
 > - Paperclip orchestrates ai-agents for zero-human companies
 > - There are many types of adapters for each LLM model provider
@@ -87,7 +111,7 @@ Your PR description must follow the [PR template](.github/PULL_REQUEST_TEMPLATE.
 > - This pull request adds per-adapter configuration of compaction, either auto or paperclip managed
 > - That way we can get optimal performance from any adapter/provider in Paperclip
 
-### Thinking Path Example 2:
+### Thinking Path Example 2
 
 > - Paperclip orchestrates ai-agents for zero-human companies
 > - But humans want to watch the agents and oversee their work

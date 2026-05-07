@@ -1,0 +1,1 @@
+- 定点跑 server Vitest 时优先用 pnpm --filter @clawstudio/server exec vitest run <files>；runTests 工具对单文件路径不稳定。

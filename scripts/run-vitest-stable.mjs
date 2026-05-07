@@ -15,7 +15,7 @@ const nonServerProjects = [
   "@clawstudio/adapter-codex-local",
   "@clawstudio/adapter-opencode-local",
   "@clawstudio/ui",
-  "paperclipai",
+  "clawstudio",
 ];
 const routeTestPattern = /[^/]*(?:route|routes|authz)[^/]*\.test\.ts$/;
 const additionalSerializedServerTests = new Set([

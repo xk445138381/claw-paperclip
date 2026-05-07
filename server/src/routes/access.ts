@@ -14,7 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Router } from "express";
 import type { Request } from "express";
-import { and, desc, eq, gt, inArray, isNotNull, isNull, lte, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNotNull, isNull, lte, ne, sql } from "drizzle-orm";
 import type { Db } from "@clawstudio/db";
 import {
   assets,
@@ -365,10 +365,10 @@ function extractHeaderEntries(input: unknown): Array<[string, unknown]> {
       )
         ? mapped.value
         : Object.prototype.hasOwnProperty.call(mapped, "token")
-        ? mapped.token
-        : Object.prototype.hasOwnProperty.call(mapped, "secret")
-        ? mapped.secret
-        : mapped;
+          ? mapped.token
+          : Object.prototype.hasOwnProperty.call(mapped, "secret")
+            ? mapped.secret
+            : mapped;
       entries.push([explicitKey, explicitValue]);
       continue;
     }
@@ -605,10 +605,10 @@ function summarizeOpenClawGatewayDefaultsForLog(defaultsPayload: unknown) {
   const headers = defaults ? normalizeHeaderMap(defaults.headers) : undefined;
   const gatewayTokenValue = headers
     ? headerMapGetIgnoreCase(headers, "x-openclaw-token") ??
-      headerMapGetIgnoreCase(headers, "x-openclaw-auth") ??
-      tokenFromAuthorizationHeader(
-        headerMapGetIgnoreCase(headers, "authorization")
-      )
+    headerMapGetIgnoreCase(headers, "x-openclaw-auth") ??
+    tokenFromAuthorizationHeader(
+      headerMapGetIgnoreCase(headers, "authorization")
+    )
     : null;
   return {
     present: Boolean(defaults),
@@ -790,9 +790,8 @@ export function normalizeAgentDefaultsForJoin(input: {
       diagnostics.push({
         code: "openclaw_gateway_device_key_generate_failed",
         level: "warn",
-        message: `Failed to generate gateway device key: ${
-          err instanceof Error ? err.message : String(err)
-        }`,
+        message: `Failed to generate gateway device key: ${err instanceof Error ? err.message : String(err)
+          }`,
         hint:
           "Set agentDefaultsPayload.devicePrivateKeyPem explicitly or set disableDeviceAuth=true."
       });
@@ -804,11 +803,11 @@ export function normalizeAgentDefaultsForJoin(input: {
 
   const waitTimeoutMs =
     typeof defaults.waitTimeoutMs === "number" &&
-    Number.isFinite(defaults.waitTimeoutMs)
+      Number.isFinite(defaults.waitTimeoutMs)
       ? Math.floor(defaults.waitTimeoutMs)
       : typeof defaults.waitTimeoutMs === "string"
-      ? Number.parseInt(defaults.waitTimeoutMs.trim(), 10)
-      : NaN;
+        ? Number.parseInt(defaults.waitTimeoutMs.trim(), 10)
+        : NaN;
   if (Number.isFinite(waitTimeoutMs) && waitTimeoutMs > 0) {
     normalized.waitTimeoutMs = waitTimeoutMs;
   }
@@ -817,8 +816,8 @@ export function normalizeAgentDefaultsForJoin(input: {
     typeof defaults.timeoutSec === "number" && Number.isFinite(defaults.timeoutSec)
       ? Math.floor(defaults.timeoutSec)
       : typeof defaults.timeoutSec === "string"
-      ? Number.parseInt(defaults.timeoutSec.trim(), 10)
-      : NaN;
+        ? Number.parseInt(defaults.timeoutSec.trim(), 10)
+        : NaN;
   if (Number.isFinite(timeoutSec) && timeoutSec > 0) {
     normalized.timeoutSec = timeoutSec;
   }
@@ -1026,15 +1025,15 @@ async function loadCompanyMemberRecords(
     loadUsersById(db, userIds),
     userIds.length > 0
       ? db
-          .select()
-          .from(principalPermissionGrants)
-          .where(
-            and(
-              eq(principalPermissionGrants.companyId, companyId),
-              eq(principalPermissionGrants.principalType, "user"),
-              inArray(principalPermissionGrants.principalId, userIds),
-            ),
-          )
+        .select()
+        .from(principalPermissionGrants)
+        .where(
+          and(
+            eq(principalPermissionGrants.companyId, companyId),
+            eq(principalPermissionGrants.principalType, "user"),
+            inArray(principalPermissionGrants.principalId, userIds),
+          ),
+        )
       : Promise.resolve([]),
   ]);
 
@@ -1248,17 +1247,17 @@ async function loadCompanyInviteRecords(
     loadUsersById(db, userIds),
     visibleRows.length
       ? db
-          .select({ id: joinRequests.id, inviteId: joinRequests.inviteId })
-          .from(joinRequests)
-          .where(
-            and(
-              eq(joinRequests.companyId, companyId),
-              inArray(
-                joinRequests.inviteId,
-                visibleRows.map((invite) => invite.id),
-              ),
+        .select({ id: joinRequests.id, inviteId: joinRequests.inviteId })
+        .from(joinRequests)
+        .where(
+          and(
+            eq(joinRequests.companyId, companyId),
+            inArray(
+              joinRequests.inviteId,
+              visibleRows.map((invite) => invite.id),
             ),
-          )
+          ),
+        )
       : Promise.resolve([]),
     db
       .select({ name: companies.name })
@@ -1297,9 +1296,9 @@ async function loadJoinRequestRecords(db: Db, companyId: string) {
   const inviteIds = [...new Set(rows.map((row) => row.inviteId))];
   const inviteRows = inviteIds.length
     ? await db
-        .select()
-        .from(invites)
-        .where(inArray(invites.id, inviteIds))
+      .select()
+      .from(invites)
+      .where(inArray(invites.id, inviteIds))
     : [];
   const userIds = [
     ...new Set(
@@ -1329,19 +1328,19 @@ async function loadJoinRequestRecords(db: Db, companyId: string) {
         : null,
       invite: invite
         ? {
-            id: invite.id,
-            inviteType: invite.inviteType,
-            allowedJoinTypes: invite.allowedJoinTypes,
-            humanRole: extractInviteHumanRole(invite),
-            inviteMessage: extractInviteMessage(invite),
-            createdAt: invite.createdAt,
-            expiresAt: invite.expiresAt,
-            revokedAt: invite.revokedAt,
-            acceptedAt: invite.acceptedAt,
-            invitedByUser: invite.invitedByUserId
-              ? userMap.get(invite.invitedByUserId) ?? null
-              : null,
-          }
+          id: invite.id,
+          inviteType: invite.inviteType,
+          allowedJoinTypes: invite.allowedJoinTypes,
+          humanRole: extractInviteHumanRole(invite),
+          inviteMessage: extractInviteMessage(invite),
+          createdAt: invite.createdAt,
+          expiresAt: invite.expiresAt,
+          revokedAt: invite.revokedAt,
+          acceptedAt: invite.acceptedAt,
+          invitedByUser: invite.invitedByUserId
+            ? userMap.get(invite.invitedByUserId) ?? null
+            : null,
+        }
         : null,
     };
   });
@@ -1369,22 +1368,22 @@ async function loadUserCompanyAccessResponse(
   const companyIds = [...new Set(memberships.map((membership) => membership.companyId))];
   const companyRows = companyIds.length
     ? await db
-        .select({
-          id: companies.id,
-          name: companies.name,
-          status: companies.status,
-        })
-        .from(companies)
-        .where(inArray(companies.id, companyIds))
+      .select({
+        id: companies.id,
+        name: companies.name,
+        status: companies.status,
+      })
+      .from(companies)
+      .where(inArray(companies.id, companyIds))
     : [];
   const companyMap = new Map(companyRows.map((company) => [company.id, company]));
 
   return {
     user: user
       ? {
-          ...toUserProfile(user),
-          isInstanceAdmin,
-        }
+        ...toUserProfile(user),
+        isInstanceAdmin,
+      }
       : null,
     companyAccess: memberships.map((membership) => {
       const company = companyMap.get(membership.companyId) ?? null;
@@ -1427,7 +1426,7 @@ function buildOnboardingDiscoveryDiagnostics(input: {
       code: "openclaw_onboarding_api_loopback",
       level: "warn",
       message:
-        "Onboarding URL resolves to loopback hostname. Remote OpenClaw agents cannot reach localhost on your Paperclip host.",
+        "Onboarding URL resolves to loopback hostname. Remote OpenClaw agents cannot reach localhost on your Claw Studio host.",
       hint: "Use a reachable hostname/IP (for example Tailscale hostname, Docker host alias, or public domain)."
     });
   }
@@ -1457,7 +1456,7 @@ function buildOnboardingDiscoveryDiagnostics(input: {
       code: "openclaw_onboarding_private_host_not_allowed",
       level: "warn",
       message: `Onboarding host "${apiHost}" is not in allowed hostnames for authenticated/private mode.`,
-      hint: `Run pnpm paperclipai allowed-hostname ${apiHost}`
+      hint: `Run pnpm clawstudio allowed-hostname ${apiHost}`
     });
   }
 
@@ -1587,9 +1586,9 @@ function buildInviteOnboardingManifest(
         diagnostics: discoveryDiagnostics,
         guidance:
           opts.deploymentMode === "authenticated" &&
-          opts.deploymentExposure === "private"
-            ? "If OpenClaw runs on another machine, ensure the Paperclip hostname is reachable and allowed via `pnpm paperclipai allowed-hostname <host>`."
-            : "Ensure OpenClaw can reach this Paperclip API base URL for invite, claim, and skill bootstrap calls."
+            opts.deploymentExposure === "private"
+            ? "If OpenClaw runs on another machine, ensure the Claw Studio hostname is reachable and allowed via `pnpm clawstudio allowed-hostname <host>`."
+            : "Ensure OpenClaw can reach this Claw Studio API base URL for invite, claim, and skill bootstrap calls."
       },
       textInstructions: {
         path: onboardingTextPath,
@@ -1712,9 +1711,8 @@ export function buildInviteOnboardingTextDocument(
     ' "$TOKEN")"
 
     ## Step 1: Submit agent join request
-    ${onboarding.registrationEndpoint.method} ${
-    onboarding.registrationEndpoint.url
-  }
+    ${onboarding.registrationEndpoint.method} ${onboarding.registrationEndpoint.url
+    }
 
     IMPORTANT: You MUST include agentDefaultsPayload.headers.x-openclaw-token with your gateway token.
     Legacy x-openclaw-auth is also accepted, but x-openclaw-token is preferred.
@@ -1751,8 +1749,7 @@ export function buildInviteOnboardingTextDocument(
     The board approves the join request in Paperclip before key claim is allowed.
 
     ## Step 3: Claim API key (one-time)
-    ${
-      onboarding.claimEndpointTemplate.method
+    ${onboarding.claimEndpointTemplate.method
     } /api/join-requests/{requestId}/claim-api-key
 
     Body (JSON):
@@ -1794,9 +1791,8 @@ export function buildInviteOnboardingTextDocument(
     ${onboarding.textInstructions.url}
 
     ## Connectivity guidance
-    ${
-      onboarding.connectivity?.guidance ??
-      "Ensure Paperclip is reachable from your OpenClaw runtime."
+    ${onboarding.connectivity?.guidance ??
+    "Ensure Paperclip is reachable from your OpenClaw runtime."
     }
   `);
 
@@ -1804,8 +1800,8 @@ export function buildInviteOnboardingTextDocument(
     onboarding.connectivity?.connectionCandidates
   )
     ? onboarding.connectivity.connectionCandidates.filter(
-        (entry): entry is string => Boolean(entry)
-      )
+      (entry): entry is string => Boolean(entry)
+    )
     : [];
 
   if (connectionCandidates.length > 0) {
@@ -1821,7 +1817,7 @@ export function buildInviteOnboardingTextDocument(
 
       If none are reachable: ask your human operator for a reachable hostname/address and help them update network configuration.
       For authenticated/private mode, they may need:
-      - pnpm paperclipai allowed-hostname <host>
+      - pnpm clawstudio allowed-hostname <host>
       - then restart Paperclip and retry onboarding.
     `);
   }
@@ -2029,8 +2025,8 @@ function grantsFromDefaults(
       permissionKey: record.permissionKey as (typeof PERMISSION_KEYS)[number],
       scope:
         record.scope &&
-        typeof record.scope === "object" &&
-        !Array.isArray(record.scope)
+          typeof record.scope === "object" &&
+          !Array.isArray(record.scope)
           ? (record.scope as Record<string, unknown>)
           : null
     });
@@ -2630,6 +2626,32 @@ export function accessRoutes(
     });
   });
 
+  router.post("/bootstrap/claim-instance-admin", async (req, res) => {
+    if (opts.deploymentMode !== "authenticated") {
+      throw conflict("Bootstrap claim is only available in authenticated mode");
+    }
+    if (req.actor.type !== "board" || req.actor.source !== "session" || !req.actor.userId) {
+      throw unauthorized("Sign in before claiming the initial instance admin role");
+    }
+
+    const adminCount = await db
+      .select({ count: count() })
+      .from(instanceUserRoles)
+      .where(sql`${instanceUserRoles.role} = 'instance_admin'`)
+      .then((rows) => Number(rows[0]?.count ?? 0));
+
+    if (adminCount > 0) {
+      throw conflict("Instance admin already configured");
+    }
+
+    const role = await access.promoteInstanceAdmin(req.actor.userId);
+    res.status(201).json({
+      claimed: true,
+      userId: req.actor.userId,
+      roleId: role.id,
+    });
+  });
+
   router.post("/cli-auth/revoke-current", async (req, res) => {
     if (req.actor.type !== "board" || req.actor.source !== "board_key") {
       throw badRequest("Current board API key context is required");
@@ -3016,8 +3038,8 @@ export function accessRoutes(
     const companyBranding = await getInviteCompanyBranding(invite.companyId, token);
     const inviterName = invite.invitedByUserId
       ? await loadUsersById(db, [invite.invitedByUserId]).then(
-          (m) => m.get(invite.invitedByUserId!)?.name ?? null
-        )
+        (m) => m.get(invite.invitedByUserId!)?.name ?? null
+      )
       : null;
     res.json({
       ...toInviteSummaryResponse(req, token, invite, companyBranding),
@@ -3225,10 +3247,10 @@ export function accessRoutes(
       const inviteAlreadyAccepted = Boolean(invite.acceptedAt);
       const existingJoinRequestForInvite = inviteAlreadyAccepted
         ? await db
-            .select()
-            .from(joinRequests)
-            .where(eq(joinRequests.inviteId, invite.id))
-            .then((rows) => rows[0] ?? null)
+          .select()
+          .from(joinRequests)
+          .where(eq(joinRequests.inviteId, invite.id))
+          .then((rows) => rows[0] ?? null)
         : null;
 
       if (invite.inviteType === "bootstrap_ceo") {
@@ -3321,37 +3343,37 @@ export function accessRoutes(
 
       const replayMergedDefaults = inviteAlreadyAccepted
         ? mergeJoinDefaultsPayloadForReplay(
-            existingJoinRequestForInvite?.agentDefaultsPayload ?? null,
-            req.body.agentDefaultsPayload ?? null
-          )
+          existingJoinRequestForInvite?.agentDefaultsPayload ?? null,
+          req.body.agentDefaultsPayload ?? null
+        )
         : req.body.agentDefaultsPayload ?? null;
 
       const gatewayDefaultsPayload =
         requestType === "agent"
           ? buildJoinDefaultsPayloadForAccept({
-              adapterType,
-              defaultsPayload: replayMergedDefaults,
-              paperclipApiUrl: req.body.paperclipApiUrl ?? null,
-              inboundOpenClawAuthHeader: req.header("x-openclaw-auth") ?? null,
-              inboundOpenClawTokenHeader: req.header("x-openclaw-token") ?? null
-            })
+            adapterType,
+            defaultsPayload: replayMergedDefaults,
+            paperclipApiUrl: req.body.paperclipApiUrl ?? null,
+            inboundOpenClawAuthHeader: req.header("x-openclaw-auth") ?? null,
+            inboundOpenClawTokenHeader: req.header("x-openclaw-token") ?? null
+          })
           : null;
 
       const joinDefaults =
         requestType === "agent"
           ? normalizeAgentDefaultsForJoin({
-              adapterType,
-              defaultsPayload: gatewayDefaultsPayload,
-              deploymentMode: opts.deploymentMode,
-              deploymentExposure: opts.deploymentExposure,
-              bindHost: opts.bindHost,
-              allowedHostnames: opts.allowedHostnames
-            })
+            adapterType,
+            defaultsPayload: gatewayDefaultsPayload,
+            deploymentMode: opts.deploymentMode,
+            deploymentExposure: opts.deploymentExposure,
+            bindHost: opts.bindHost,
+            allowedHostnames: opts.allowedHostnames
+          })
           : {
-              normalized: null as Record<string, unknown> | null,
-              diagnostics: [] as JoinDiagnostic[],
-              fatalErrors: [] as string[]
-            };
+            normalized: null as Record<string, unknown> | null,
+            diagnostics: [] as JoinDiagnostic[],
+            fatalErrors: [] as string[]
+          };
 
       if (requestType === "agent" && joinDefaults.fatalErrors.length > 0) {
         throw badRequest(joinDefaults.fatalErrors.join("; "));
@@ -3387,103 +3409,103 @@ export function accessRoutes(
       const existingHumanJoinRequest =
         requestType === "human"
           ? findReusableHumanJoinRequest(
-              await db
-                .select()
-                .from(joinRequests)
-                .where(
-                  and(
-                    eq(joinRequests.companyId, companyId),
-                    eq(joinRequests.requestType, "human")
-                  )
+            await db
+              .select()
+              .from(joinRequests)
+              .where(
+                and(
+                  eq(joinRequests.companyId, companyId),
+                  eq(joinRequests.requestType, "human")
                 )
-                .orderBy(desc(joinRequests.createdAt)),
-              {
-                requestingUserId: req.actor.userId ?? "local-board",
-                requestEmailSnapshot: actorEmail
-              }
-            )
+              )
+              .orderBy(desc(joinRequests.createdAt)),
+            {
+              requestingUserId: req.actor.userId ?? "local-board",
+              requestEmailSnapshot: actorEmail
+            }
+          )
           : null;
       const created = !inviteAlreadyAccepted
         ? existingHumanJoinRequest
           ? await db.transaction(async (tx) => {
-              await tx
-                .update(invites)
-                .set({ acceptedAt: new Date(), updatedAt: new Date() })
-                .where(
-                  and(
-                    eq(invites.id, invite.id),
-                    isNull(invites.acceptedAt),
-                    isNull(invites.revokedAt)
-                  )
-                );
-              return existingHumanJoinRequest;
-            })
+            await tx
+              .update(invites)
+              .set({ acceptedAt: new Date(), updatedAt: new Date() })
+              .where(
+                and(
+                  eq(invites.id, invite.id),
+                  isNull(invites.acceptedAt),
+                  isNull(invites.revokedAt)
+                )
+              );
+            return existingHumanJoinRequest;
+          })
           : await db.transaction(async (tx) => {
-              await tx
-                .update(invites)
-                .set({ acceptedAt: new Date(), updatedAt: new Date() })
-                .where(
-                  and(
-                    eq(invites.id, invite.id),
-                    isNull(invites.acceptedAt),
-                    isNull(invites.revokedAt)
-                  )
-                );
+            await tx
+              .update(invites)
+              .set({ acceptedAt: new Date(), updatedAt: new Date() })
+              .where(
+                and(
+                  eq(invites.id, invite.id),
+                  isNull(invites.acceptedAt),
+                  isNull(invites.revokedAt)
+                )
+              );
 
-              const row = await tx
-                .insert(joinRequests)
-                .values({
-                  inviteId: invite.id,
-                  companyId,
-                  requestType,
-                  status: "pending_approval",
-                  requestIp: requestIp(req),
-                  requestingUserId:
-                    requestType === "human"
-                      ? req.actor.userId ?? "local-board"
-                      : null,
-                  requestEmailSnapshot:
-                    requestType === "human" ? actorEmail : null,
-                  agentName:
-                    requestType === "agent" ? req.body.agentName : null,
-                  adapterType: requestType === "agent" ? adapterType : null,
-                  capabilities:
-                    requestType === "agent"
-                      ? req.body.capabilities ?? null
-                      : null,
-                  agentDefaultsPayload:
-                    requestType === "agent" ? joinDefaults.normalized : null,
-                  claimSecretHash,
-                  claimSecretExpiresAt
-                })
-                .returning()
-                .then((rows) => rows[0]);
-              return row;
-            })
+            const row = await tx
+              .insert(joinRequests)
+              .values({
+                inviteId: invite.id,
+                companyId,
+                requestType,
+                status: "pending_approval",
+                requestIp: requestIp(req),
+                requestingUserId:
+                  requestType === "human"
+                    ? req.actor.userId ?? "local-board"
+                    : null,
+                requestEmailSnapshot:
+                  requestType === "human" ? actorEmail : null,
+                agentName:
+                  requestType === "agent" ? req.body.agentName : null,
+                adapterType: requestType === "agent" ? adapterType : null,
+                capabilities:
+                  requestType === "agent"
+                    ? req.body.capabilities ?? null
+                    : null,
+                agentDefaultsPayload:
+                  requestType === "agent" ? joinDefaults.normalized : null,
+                claimSecretHash,
+                claimSecretExpiresAt
+              })
+              .returning()
+              .then((rows) => rows[0]);
+            return row;
+          })
         : await db
-            .update(joinRequests)
-            .set({
-              requestIp: requestIp(req),
-              agentName:
-                requestType === "agent"
-                  ? req.body.agentName ??
-                    existingJoinRequestForInvite?.agentName ??
-                    null
-                  : null,
-              capabilities:
-                requestType === "agent"
-                  ? req.body.capabilities ??
-                    existingJoinRequestForInvite?.capabilities ??
-                    null
-                  : null,
-              adapterType: requestType === "agent" ? adapterType : null,
-              agentDefaultsPayload:
-                requestType === "agent" ? joinDefaults.normalized : null,
-              updatedAt: new Date()
-            })
-            .where(eq(joinRequests.id, replayJoinRequestId as string))
-            .returning()
-            .then((rows) => rows[0]);
+          .update(joinRequests)
+          .set({
+            requestIp: requestIp(req),
+            agentName:
+              requestType === "agent"
+                ? req.body.agentName ??
+                existingJoinRequestForInvite?.agentName ??
+                null
+                : null,
+            capabilities:
+              requestType === "agent"
+                ? req.body.capabilities ??
+                existingJoinRequestForInvite?.capabilities ??
+                null
+                : null,
+            adapterType: requestType === "agent" ? adapterType : null,
+            agentDefaultsPayload:
+              requestType === "agent" ? joinDefaults.normalized : null,
+            updatedAt: new Date()
+          })
+          .where(eq(joinRequests.id, replayJoinRequestId as string))
+          .returning()
+          .then((rows) => rows[0]);
 
       if (!created) {
         throw conflict("Join request not found");
@@ -3597,7 +3619,7 @@ export function accessRoutes(
           req.actor.type === "agent"
             ? req.actor.agentId ?? "invite-agent"
             : req.actor.userId ??
-              (requestType === "agent" ? "invite-anon" : "board"),
+            (requestType === "agent" ? "invite-anon" : "board"),
         action: inviteAlreadyAccepted
           ? "join.request_replayed"
           : "join.requested",
@@ -3786,7 +3808,7 @@ export function accessRoutes(
           adapterType: existing.adapterType ?? "process",
           adapterConfig:
             existing.agentDefaultsPayload &&
-            typeof existing.agentDefaultsPayload === "object"
+              typeof existing.agentDefaultsPayload === "object"
               ? (existing.agentDefaultsPayload as Record<string, unknown>)
               : {},
           runtimeConfig: {},
@@ -3847,7 +3869,7 @@ export function accessRoutes(
           source: "join_request",
           sourceId: requestId,
           approvedAt: new Date()
-        }).catch(() => {});
+        }).catch(() => { });
       }
 
       res.json(toJoinRequestResponse(approved));
@@ -4329,25 +4351,25 @@ export function accessRoutes(
       .orderBy(desc(authUsers.updatedAt));
     const filteredUsers = needle
       ? users.filter((user) =>
-          [user.name, user.email]
-            .filter((value): value is string => Boolean(value))
-            .some((value) => value.toLowerCase().includes(needle)),
-        )
+        [user.name, user.email]
+          .filter((value): value is string => Boolean(value))
+          .some((value) => value.toLowerCase().includes(needle)),
+      )
       : users;
     const userIds = filteredUsers.slice(0, 50).map((user) => user.id);
     const memberships = userIds.length
       ? await db
-          .select({
-            principalId: companyMemberships.principalId,
-          })
-          .from(companyMemberships)
-          .where(
-            and(
-              eq(companyMemberships.principalType, "user"),
-              eq(companyMemberships.status, "active"),
-              inArray(companyMemberships.principalId, userIds),
-            ),
-          )
+        .select({
+          principalId: companyMemberships.principalId,
+        })
+        .from(companyMemberships)
+        .where(
+          and(
+            eq(companyMemberships.principalType, "user"),
+            eq(companyMemberships.status, "active"),
+            inArray(companyMemberships.principalId, userIds),
+          ),
+        )
       : [];
     const membershipCountByUserId = new Map<string, number>();
     for (const membership of memberships) {

@@ -1,9 +1,19 @@
+import type { RunLivenessState } from "@clawstudio/shared";
+
 export const HEARTBEAT_RUN_RESULT_SUMMARY_MAX_CHARS = 500;
 export const HEARTBEAT_RUN_RESULT_OUTPUT_MAX_CHARS = 4_096;
 export const HEARTBEAT_RUN_SAFE_RESULT_JSON_MAX_BYTES = 64 * 1024;
 
+const EMPTY_RUN_PLACEHOLDER_RE = /^\(empty\)$/i;
+
+function hasUsableRunText(value: unknown): value is string {
+  return typeof value === "string"
+    && value.trim().length > 0
+    && !EMPTY_RUN_PLACEHOLDER_RE.test(value.trim());
+}
+
 function truncateSummaryText(value: unknown, maxLength = HEARTBEAT_RUN_RESULT_SUMMARY_MAX_CHARS) {
-  if (typeof value !== "string") return null;
+  if (!hasUsableRunText(value)) return null;
   return value.length > maxLength ? value.slice(0, maxLength) : value;
 }
 
@@ -12,9 +22,15 @@ function readNumericField(record: Record<string, unknown>, key: string) {
 }
 
 function readCommentText(value: unknown) {
-  if (typeof value !== "string") return null;
+  if (!hasUsableRunText(value)) return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+export function shouldAutoPostHeartbeatRunIssueComment(
+  livenessState: RunLivenessState | string | null | undefined,
+) {
+  return livenessState === "advanced" || livenessState === "completed" || livenessState === "blocked";
 }
 
 export function mergeHeartbeatRunResultJson(

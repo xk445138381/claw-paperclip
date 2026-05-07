@@ -1,4 +1,4 @@
-import type { AdapterModelProfileDefinition, ServerAdapterModule } from "./types.js";
+import type { AdapterExecutionResult, AdapterModelProfileDefinition, ServerAdapterModule } from "./types.js";
 import { getAdapterSessionManagement } from "@clawstudio/adapter-utils";
 import {
   execute as acpxExecute,
@@ -142,6 +142,71 @@ function normalizeHermesConfig<T extends { config?: unknown; agent?: unknown }>(
   }
 
   return ctx;
+}
+
+const HERMES_EMPTY_RESULT_RE = /^\(empty\)$/i;
+
+function isHermesEmptyPlaceholder(value: unknown) {
+  return typeof value === "string" && HERMES_EMPTY_RESULT_RE.test(value.trim());
+}
+
+function stripHermesEmptyTextField(
+  resultJson: AdapterExecutionResult["resultJson"],
+): AdapterExecutionResult["resultJson"] {
+  if (!resultJson || typeof resultJson !== "object" || Array.isArray(resultJson)) {
+    return resultJson ?? null;
+  }
+
+  let changed = false;
+  const next = { ...resultJson };
+
+  for (const key of ["summary", "result", "message"] as const) {
+    if (isHermesEmptyPlaceholder(next[key])) {
+      delete next[key];
+      changed = true;
+    }
+  }
+
+  return changed ? next : resultJson;
+}
+
+function normalizeHermesExecutionResult(result: AdapterExecutionResult): AdapterExecutionResult {
+  const normalizedResultJson = stripHermesEmptyTextField(result.resultJson);
+  const summaryWasPlaceholder = isHermesEmptyPlaceholder(result.summary);
+  const resultJsonFields =
+    normalizedResultJson && typeof normalizedResultJson === "object" && !Array.isArray(normalizedResultJson)
+      ? normalizedResultJson
+      : null;
+  const hadPlaceholder =
+    summaryWasPlaceholder
+    || isHermesEmptyPlaceholder(resultJsonFields?.summary)
+    || isHermesEmptyPlaceholder(resultJsonFields?.result)
+    || isHermesEmptyPlaceholder(resultJsonFields?.message);
+
+  if (!hadPlaceholder) {
+    return result;
+  }
+
+  const hasMeaningfulText = [
+    result.summary,
+    resultJsonFields?.summary,
+    resultJsonFields?.result,
+    resultJsonFields?.message,
+  ].some((value) => typeof value === "string" && value.trim().length > 0 && !isHermesEmptyPlaceholder(value));
+
+  return {
+    ...result,
+    ...(summaryWasPlaceholder ? { summary: null } : {}),
+    resultJson: normalizedResultJson,
+    ...(!hasMeaningfulText
+      ? {
+        clearSession: true,
+        sessionId: null,
+        sessionParams: null,
+        sessionDisplayId: null,
+      }
+      : {}),
+  };
 }
 
 const claudeLocalAdapter: ServerAdapterModule = {
@@ -289,7 +354,10 @@ const hermesLocalAdapter: ServerAdapterModule = {
   type: "hermes_local",
   execute: async (ctx) => {
     const normalizedCtx = normalizeHermesConfig(ctx);
-    if (!normalizedCtx.authToken) return executeHermesLocal(normalizedCtx);
+    if (!normalizedCtx.authToken) {
+      const result = await executeHermesLocal(normalizedCtx);
+      return normalizeHermesExecutionResult(result);
+    }
 
     const existingConfig = (normalizedCtx.agent.adapterConfig ?? {}) as Record<string, unknown>;
     const existingEnv =
@@ -333,7 +401,8 @@ const hermesLocalAdapter: ServerAdapterModule = {
       },
     };
 
-    return executeHermesLocal(patchedCtx);
+    const result = await executeHermesLocal(patchedCtx);
+    return normalizeHermesExecutionResult(result);
   },
   testEnvironment: (ctx) => hermesTestEnvironment(normalizeHermesConfig(ctx) as never),
   sessionCodec: hermesSessionCodec,
@@ -416,8 +485,8 @@ export function resolveExternalAdapterRegistration(
     ...externalAdapter,
     sessionManagement:
       externalAdapter.sessionManagement
-        ?? getAdapterSessionManagement(externalAdapter.type)
-        ?? undefined,
+      ?? getAdapterSessionManagement(externalAdapter.type)
+      ?? undefined,
   };
 }
 

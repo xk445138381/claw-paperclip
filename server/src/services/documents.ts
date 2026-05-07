@@ -114,10 +114,10 @@ export function documentService(db: Db) {
           .map((row) => mapIssueDocumentRow(row, false)),
         legacyPlanDocument: legacyPlanBody
           ? {
-              key: "plan" as const,
-              body: legacyPlanBody,
-              source: "issue_description" as const,
-            }
+            key: "plan" as const,
+            body: legacyPlanBody,
+            source: "issue_description" as const,
+          }
           : null,
       };
     },
@@ -355,7 +355,87 @@ export function documentService(db: Db) {
         });
       } catch (error) {
         if (isUniqueViolation(error)) {
-          throw conflict("Document key already exists on this issue", { key });
+          // Concurrent insert race: another transaction created the document between our
+          // SELECT (null) and our INSERT. Retry once — the document now exists so the
+          // transaction will take the UPDATE path instead.
+          return db.transaction(async (tx) => {
+            const now = new Date();
+            const existing = await tx
+              .select({
+                id: documents.id,
+                companyId: documents.companyId,
+                issueId: issueDocuments.issueId,
+                key: issueDocuments.key,
+                title: documents.title,
+                format: documents.format,
+                latestBody: documents.latestBody,
+                latestRevisionId: documents.latestRevisionId,
+                latestRevisionNumber: documents.latestRevisionNumber,
+                createdByAgentId: documents.createdByAgentId,
+                createdByUserId: documents.createdByUserId,
+                updatedByAgentId: documents.updatedByAgentId,
+                updatedByUserId: documents.updatedByUserId,
+                createdAt: documents.createdAt,
+                updatedAt: documents.updatedAt,
+              })
+              .from(issueDocuments)
+              .innerJoin(documents, eq(issueDocuments.documentId, documents.id))
+              .where(and(eq(issueDocuments.issueId, issue.id), eq(issueDocuments.key, key)))
+              .then((rows) => rows[0] ?? null);
+            if (!existing) {
+              throw conflict("Document key already exists on this issue", { key });
+            }
+            // On concurrent-insert retry we accept any baseRevisionId mismatch and
+            // treat it as a stale-write that should be applied on top of whatever won.
+            const nextRevisionNumber = existing.latestRevisionNumber + 1;
+            const [revision] = await tx
+              .insert(documentRevisions)
+              .values({
+                companyId: issue.companyId,
+                documentId: existing.id,
+                revisionNumber: nextRevisionNumber,
+                title: input.title ?? null,
+                format: input.format,
+                body: input.body,
+                changeSummary: input.changeSummary ?? null,
+                createdByAgentId: input.createdByAgentId ?? null,
+                createdByUserId: input.createdByUserId ?? null,
+                createdByRunId: input.createdByRunId ?? null,
+                createdAt: now,
+              })
+              .returning();
+            await tx
+              .update(documents)
+              .set({
+                title: input.title ?? null,
+                format: input.format,
+                latestBody: input.body,
+                latestRevisionId: revision.id,
+                latestRevisionNumber: nextRevisionNumber,
+                updatedByAgentId: input.createdByAgentId ?? null,
+                updatedByUserId: input.createdByUserId ?? null,
+                updatedAt: now,
+              })
+              .where(eq(documents.id, existing.id));
+            await tx
+              .update(issueDocuments)
+              .set({ updatedAt: now })
+              .where(eq(issueDocuments.documentId, existing.id));
+            return {
+              created: false as const,
+              document: {
+                ...existing,
+                title: input.title ?? null,
+                format: input.format,
+                body: input.body,
+                latestRevisionId: revision.id,
+                latestRevisionNumber: nextRevisionNumber,
+                updatedByAgentId: input.createdByAgentId ?? null,
+                updatedByUserId: input.createdByUserId ?? null,
+                updatedAt: now,
+              },
+            };
+          });
         }
         throw error;
       }

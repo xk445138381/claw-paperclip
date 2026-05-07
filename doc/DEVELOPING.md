@@ -415,6 +415,52 @@ rm -rf ~/.paperclip/instances/default/db
 pnpm dev
 ```
 
+## Dev Cleanup Shortcuts
+
+### `pnpm dev:clean`
+
+Kill all Paperclip dev processes + clean build caches (Vite, dist):
+
+```sh
+pnpm dev:clean             # kill processes, remove ui/dist + ui/node_modules/.vite
+pnpm dev:clean:reset       # also wipe local PGlite database
+```
+
+### `pnpm dev:wait`
+
+Poll the health endpoint until ready or timeout:
+
+```sh
+pnpm dev:wait              # wait for port 3100, 120s timeout
+```
+
+For custom port/timeout, use the script directly:
+
+```sh
+scripts/dev-wait.sh -p 3199 -t 60
+```
+
+### `pnpm dev:nuke`
+
+Kill everything + reset DB. For a full dependency reset:
+
+```sh
+pnpm dev:nuke              # clean + reset DB
+pnpm dev:nuke:purge        # also remove all node_modules (requires pnpm install after)
+```
+
+### Common Fix-ups
+
+When dev gets stuck or stale, start with the least destructive option:
+
+```
+1. pnpm dev:clean          # kill processes + clean caches
+2. pnpm dev:clean:reset    # also wipe DB if data is corrupt
+3. pnpm dev:nuke:purge     # full reset including dependencies
+```
+
+If `npx vite build` hangs (NTFS), use `node node_modules/vite/bin/vite.js build` instead.
+
 ## Optional: Use External Postgres
 
 If you set `DATABASE_URL`, the server will use that instead of embedded PostgreSQL.

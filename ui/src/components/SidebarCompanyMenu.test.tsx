@@ -94,7 +94,7 @@ describe("SidebarCompanyMenu", () => {
 
     expect(container.textContent).toContain("Acme Labs");
 
-    const trigger = container.querySelector('button[aria-label="Open Acme Labs menu"]');
+    const trigger = container.querySelector('button[aria-label="打开 Acme Labs 菜单"]');
     expect(trigger).not.toBeNull();
 
     await act(async () => {
@@ -103,12 +103,12 @@ describe("SidebarCompanyMenu", () => {
     });
     await flushReact();
 
-    expect(document.body.textContent).toContain("Invite people to Acme Labs");
-    expect(document.body.textContent).toContain("Company settings");
-    expect(document.body.textContent).toContain("Sign out");
+    expect(document.body.textContent).toContain("邀请成员加入 Acme Labs");
+    expect(document.body.textContent).toContain("公司设置");
+    expect(document.body.textContent).toContain("退出登录");
 
     const signOutButton = Array.from(document.body.querySelectorAll('[data-slot="dropdown-menu-item"]'))
-      .find((element) => element.textContent?.includes("Sign out"));
+      .find((element) => element.textContent?.includes("退出登录"));
     expect(signOutButton).toBeTruthy();
 
     await act(async () => {

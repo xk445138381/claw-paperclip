@@ -25,10 +25,10 @@ describe("RunInvocationCard", () => {
       </ThemeProvider>,
     );
 
-    expect(html).toContain("Invocation");
-    expect(html).toContain("Adapter:");
-    expect(html).toContain("Working dir:");
-    expect(html).toContain("Details");
+    expect(html).toContain("调用信息");
+    expect(html).toContain("适配器：");
+    expect(html).toContain("工作目录：");
+    expect(html).toContain("详情");
     expect(html).not.toContain("Command:");
     expect(html).not.toContain("Prompt is piped to claude via stdin.");
     expect(html).not.toContain("very long prompt body");

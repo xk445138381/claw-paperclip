@@ -87,10 +87,10 @@ function createRun(overrides: Partial<HeartbeatRun> = {}): HeartbeatRun {
 describe("ActivityCharts", () => {
   it("renders empty run charts when dashboard aggregate data is temporarily missing", () => {
     render(<RunActivityChart activity={undefined} />);
-    expect(container.textContent).toContain("No runs yet");
+    expect(container.textContent).toContain("暂无运行记录");
 
     render(<SuccessRateChart activity={undefined} />);
-    expect(container.textContent).toContain("No runs yet");
+    expect(container.textContent).toContain("暂无运行记录");
   });
 
   it("still aggregates raw agent runs for detail charts", () => {
@@ -103,7 +103,7 @@ describe("ActivityCharts", () => {
       />,
     );
 
-    expect(container.textContent).not.toContain("No runs yet");
-    expect(container.querySelector("[title='2026-04-20: 2 runs']")).not.toBeNull();
+    expect(container.textContent).not.toContain("暂无运行记录");
+    expect(container.querySelector("[title='2026-04-20: 2 次运行']")).not.toBeNull();
   });
 });

@@ -413,4 +413,7 @@ export const accessApi = {
 
   getCurrentBoardAccess: () =>
     api.get<CurrentBoardAccess>("/cli-auth/me"),
+
+  claimInitialInstanceAdmin: () =>
+    api.post<{ claimed: true; userId: string; roleId: string }>("/bootstrap/claim-instance-admin", {}),
 };

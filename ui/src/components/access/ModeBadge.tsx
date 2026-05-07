@@ -12,8 +12,8 @@ export function ModeBadge({
 
   const label =
     deploymentMode === "local_trusted"
-      ? "Local trusted"
-      : `Authenticated ${deploymentExposure ?? "private"}`;
+      ? "本地受信"
+      : `认证模式：${deploymentExposure === "public" ? "公开" : "私有"}`;
 
   return <Badge variant="outline">{label}</Badge>;
 }

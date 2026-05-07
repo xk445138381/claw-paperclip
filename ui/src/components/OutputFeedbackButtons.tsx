@@ -191,24 +191,21 @@ export function OutputFeedbackButtons({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Save your feedback sharing preference</DialogTitle>
+            <DialogTitle>保存反馈共享偏好</DialogTitle>
             <DialogDescription>
-              Choose whether voted AI outputs can be shared with Paperclip Labs. This
-              answer becomes the default for future thumbs up and thumbs down votes.
+              选择带投票的 AI 输出是否可以共享给 Claw Studio Labs。此选择会成为后续点赞和点踩的默认偏好。
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-sm text-muted-foreground">
             <p>
-              This vote is always saved locally.
+              此次投票始终会保存在本地。
             </p>
             <p>
-              Choose <span className="font-medium text-foreground">Always allow</span> to share
-              this vote and future voted AI outputs. Choose{" "}
-              <span className="font-medium text-foreground">Don't allow</span> to keep this vote
-              and future votes local.
+              选择 <span className="font-medium text-foreground">始终允许</span> 可共享此次投票和未来投票的 AI 输出。选择{" "}
+              <span className="font-medium text-foreground">不允许</span> 可让此次投票和未来投票保留在本地。
             </p>
             <p>
-              You can change this later in Instance Settings &gt; General.
+              之后可在实例设置 &gt; 常规中修改此偏好。
             </p>
             {termsUrl ? (
               <a
@@ -217,7 +214,7 @@ export function OutputFeedbackButtons({
                 rel="noreferrer"
                 className="inline-flex text-sm text-foreground underline underline-offset-4"
               >
-                Read our terms of service
+                阅读服务条款
               </a>
             ) : null}
           </div>
@@ -238,7 +235,7 @@ export function OutputFeedbackButtons({
                 );
               }}
             >
-              {isSaving ? "Saving..." : "Don't allow"}
+              {isSaving ? "正在保存..." : "不允许"}
             </Button>
             <Button
               type="button"
@@ -258,7 +255,7 @@ export function OutputFeedbackButtons({
                 );
               }}
             >
-              {isSaving ? "Saving..." : "Always allow"}
+              {isSaving ? "正在保存..." : "始终允许"}
             </Button>
           </DialogFooter>
         </DialogContent>

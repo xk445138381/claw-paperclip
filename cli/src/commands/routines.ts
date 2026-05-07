@@ -123,7 +123,7 @@ async function ensureEmbeddedPostgres(dataDir: string, preferredPort: number): P
     return {
       port: readPidFilePort(postmasterPidFile) ?? preferredPort,
       startedByThisProcess: false,
-      stop: async () => {},
+      stop: async () => { },
     };
   }
 
@@ -326,7 +326,7 @@ export async function disableAllRoutinesCommand(options: RoutinesDisableAllOptio
 
   console.log(
     `Paused ${result.pausedCount} routine(s) for company ${result.companyId} ` +
-      `(${result.alreadyPausedCount} already paused, ${result.archivedCount} archived).`,
+    `(${result.alreadyPausedCount} already paused, ${result.archivedCount} archived).`,
   );
 }
 
@@ -337,7 +337,7 @@ export function registerRoutineCommands(program: Command): void {
     .command("disable-all")
     .description("Pause all non-archived routines in the configured local instance for one company")
     .option("-c, --config <path>", "Path to config file")
-    .option("-d, --data-dir <path>", "Paperclip data directory root (isolates state from ~/.paperclip)")
+    .option("-d, --data-dir <path>", "Claw Studio data directory root (isolates state from ~/.paperclip)")
     .option("-C, --company-id <id>", "Company ID")
     .option("--json", "Output raw JSON")
     .action(async (opts: RoutinesDisableAllOptions) => {

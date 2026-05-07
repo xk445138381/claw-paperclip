@@ -1089,7 +1089,7 @@ function buildLegacyRoutineTriggerFromRecurrence(
   }
 
   if (issue.legacyRecurrence.until != null || issue.legacyRecurrence.count != null) {
-    warnings.push(`Recurring task ${issue.slug} uses legacy recurrence end bounds; Paperclip will import the routine trigger without those limits.`);
+    warnings.push(`Recurring task ${issue.slug} uses legacy recurrence end bounds; Claw Studio will import the routine trigger without those limits.`);
   }
 
   let cronExpression: string | null = null;
@@ -2559,14 +2559,14 @@ function buildManifestFromPackageFiles(
       sourceRef = commit;
       normalizedMetadata = owner && repoName
         ? {
-            sourceKind: "github",
-            ...(sourceHostname !== "github.com" ? { hostname: sourceHostname } : {}),
-            owner,
-            repo: repoName,
-            ref: commit,
-            trackingRef,
-            repoSkillDir: repoPath ?? `skills/${slug}`,
-          }
+          sourceKind: "github",
+          ...(sourceHostname !== "github.com" ? { hostname: sourceHostname } : {}),
+          owner,
+          repo: repoName,
+          ref: commit,
+          trackingRef,
+          repoSkillDir: repoPath ?? `skills/${slug}`,
+        }
         : null;
     } else if (sourceKind === "url") {
       sourceType = "url";
@@ -3609,10 +3609,10 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
 
     const selectedSlugs = include.agents
       ? (
-          input.agents && input.agents !== "all"
-            ? Array.from(new Set(input.agents))
-            : manifest.agents.map((agent) => agent.slug)
-        )
+        input.agents && input.agents !== "all"
+          ? Array.from(new Set(input.agents))
+          : manifest.agents.map((agent) => agent.slug)
+      )
       : [];
 
     const selectedAgents = include.agents
@@ -4110,8 +4110,8 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
 
     const importedSkills = include.skills || include.agents
       ? await companySkills.importPackageFiles(targetCompany.id, pickTextFiles(plan.source.files), {
-          onConflict: resolveSkillConflictStrategy(mode, plan.collisionStrategy),
-        })
+        onConflict: resolveSkillConflictStrategy(mode, plan.collisionStrategy),
+      })
       : [];
     const desiredSkillRefMap = new Map<string, string>();
     for (const importedSkill of importedSkills) {
@@ -4298,8 +4298,8 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
 
         const projectLeadAgentId = manifestProject.leadAgentSlug
           ? importedSlugToAgentId.get(manifestProject.leadAgentSlug)
-            ?? existingSlugToAgentId.get(manifestProject.leadAgentSlug)
-            ?? null
+          ?? existingSlugToAgentId.get(manifestProject.leadAgentSlug)
+          ?? null
           : null;
         const projectWorkspaceIdByKey = new Map<string, string>();
         const projectPatch = {
@@ -4406,8 +4406,8 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
         );
         const projectId = manifestIssue.projectSlug
           ? importedSlugToProjectId.get(manifestIssue.projectSlug)
-            ?? existingProjectSlugToId.get(manifestIssue.projectSlug)
-            ?? null
+          ?? existingProjectSlugToId.get(manifestIssue.projectSlug)
+          ?? null
           : null;
         const projectWorkspaceId = manifestIssue.projectSlug && manifestIssue.projectWorkspaceKey
           ? importedProjectWorkspaceIdByProjectSlug.get(manifestIssue.projectSlug)?.get(manifestIssue.projectWorkspaceKey) ?? null

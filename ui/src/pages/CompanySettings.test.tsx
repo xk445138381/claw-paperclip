@@ -221,7 +221,7 @@ describe("CompanyEnvironments", () => {
     await flushReact();
 
     const editButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.trim() === "Edit");
+      .find((button) => button.textContent?.trim() === "编辑");
     expect(editButton).toBeTruthy();
 
     await act(async () => {

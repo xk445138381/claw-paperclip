@@ -134,7 +134,7 @@ export function OpenClawGatewayConfigFields({
 
       {!isCreate && (
         <>
-          <Field label="Paperclip API URL override">
+          <Field label="Claw Studio API URL 覆盖">
             <DraftInput
               value={
                 eff(
@@ -236,8 +236,7 @@ export function OpenClawGatewayConfigFields({
 
           <Field label="Device auth">
             <div className="text-xs text-muted-foreground leading-relaxed">
-              Always enabled for gateway agents. Paperclip persists a device key during onboarding so pairing approvals
-              remain stable across runs.
+              网关型 agent 始终启用。Claw Studio 会在 onboarding 过程中持久化一个设备密钥，确保配对授权在多次运行间保持稳定。
             </div>
           </Field>
         </>

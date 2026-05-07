@@ -350,12 +350,12 @@ export function InlineEditor({
             )}
           >
             {autosaveState === "saving"
-              ? "Autosaving..."
+              ? "正在自动保存..."
               : autosaveState === "saved"
-                ? "Saved"
+                ? "已保存"
                 : autosaveState === "error"
-                  ? "Could not save"
-                  : "Idle"}
+                  ? "保存失败"
+                  : "空闲"}
           </span>
         </div>
       </div>

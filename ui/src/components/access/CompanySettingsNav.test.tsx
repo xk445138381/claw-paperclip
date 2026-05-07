@@ -78,10 +78,10 @@ describe("CompanySettingsNav", () => {
       expect.objectContaining({
         value: "access",
         items: [
-          { value: "general", label: "General" },
-          { value: "environments", label: "Environments" },
-          { value: "access", label: "Access" },
-          { value: "invites", label: "Invites" },
+          { value: "general", label: "常规" },
+          { value: "environments", label: "环境" },
+          { value: "access", label: "访问权限" },
+          { value: "invites", label: "邀请" },
         ],
       }),
     );

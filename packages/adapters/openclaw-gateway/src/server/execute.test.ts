@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveSessionKey } from "./execute.js";
+import { isPaperclipParamSchemaRejection, resolveSessionKey } from "./execute.js";
 
 describe("resolveSessionKey", () => {
   it("prefixes run-scoped session keys with the configured agent", () => {
@@ -48,5 +48,13 @@ describe("resolveSessionKey", () => {
         issueId: null,
       }),
     ).toBe("agent:meridian:paperclip");
+  });
+});
+
+describe("isPaperclipParamSchemaRejection", () => {
+  it("detects strict gateway schemas that reject Paperclip context params", () => {
+    expect(isPaperclipParamSchemaRejection("invalid agent params: at root: unexpected property 'paperclip'")).toBe(true);
+    expect(isPaperclipParamSchemaRejection('invalid agent params: at root: unexpected property "paperclip"')).toBe(true);
+    expect(isPaperclipParamSchemaRejection("pairing required")).toBe(false);
   });
 });

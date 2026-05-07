@@ -97,7 +97,7 @@ describe("SidebarAccountMenu", () => {
     expect(container.textContent).toContain("Jane Example");
     expect(container.textContent).not.toContain("jane@example.com");
 
-    const trigger = container.querySelector('button[aria-label="Open account menu"]');
+    const trigger = container.querySelector('button[aria-label="打开账号菜单"]');
     expect(trigger).not.toBeNull();
 
     await act(async () => {
@@ -105,9 +105,9 @@ describe("SidebarAccountMenu", () => {
     });
     await flushReact();
 
-    expect(document.body.textContent).toContain("Edit profile");
-    expect(document.body.textContent).toContain("Documentation");
-    expect(document.body.textContent).toContain("Paperclip v1.2.3");
+    expect(document.body.textContent).toContain("编辑个人资料");
+    expect(document.body.textContent).toContain("使用文档");
+    expect(document.body.textContent).toContain("Claw Studio v1.2.3");
     expect(document.body.textContent).toContain("jane@example.com");
 
     await act(async () => {

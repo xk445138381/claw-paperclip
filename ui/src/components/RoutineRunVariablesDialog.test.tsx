@@ -173,9 +173,9 @@ describe("RoutineRunVariablesDialog", () => {
     });
 
     expect(issueWorkspaceDraftCalls).toBeLessThanOrEqual(2);
-    expect(document.body.textContent).toContain("Run routine");
-    expect(document.body.textContent).not.toContain("Search agents...");
-    expect(document.body.textContent).not.toContain("Search projects...");
+    expect(document.body.textContent).toContain("运行例行任务");
+    expect(document.body.textContent).not.toContain("搜索智能体...");
+    expect(document.body.textContent).not.toContain("搜索项目...");
 
     await act(async () => {
       root.unmount();
@@ -239,10 +239,10 @@ describe("RoutineRunVariablesDialog", () => {
     const branchInput = Array.from(document.querySelectorAll("input"))
       .find((input) => input.value === "pap-1634-routine-branch");
     expect(branchInput?.disabled).toBe(true);
-    expect(document.body.textContent).not.toContain("Missing: workspaceBranch");
+    expect(document.body.textContent).not.toContain("缺少：workspaceBranch");
 
     const runButton = Array.from(document.querySelectorAll("button"))
-      .find((button) => button.textContent === "Run routine");
+      .find((button) => button.textContent === "运行例行任务");
     expect(runButton).toBeTruthy();
 
     await act(async () => {

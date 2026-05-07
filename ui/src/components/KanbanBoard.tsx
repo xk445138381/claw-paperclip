@@ -33,6 +33,17 @@ const boardStatuses = [
 ];
 
 function statusLabel(status: string): string {
+  const labels: Record<string, string> = {
+    backlog: "积压",
+    todo: "待办",
+    in_progress: "进行中",
+    in_review: "评审中",
+    blocked: "阻塞",
+    done: "已完成",
+    cancelled: "已取消",
+  };
+  const knownLabel = labels[status];
+  if (knownLabel) return knownLabel;
   return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 

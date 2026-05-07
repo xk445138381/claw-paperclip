@@ -81,7 +81,7 @@ function SortableCompanyItem({
             {/* Selection indicator pill */}
             <div
               className={cn(
-                "absolute left-[-14px] w-1 rounded-r-full bg-foreground transition-[height] duration-150",
+                "absolute left-[-14px] w-1 rounded-r-full bg-primary transition-[height] duration-150",
                 isSelected
                   ? "h-5"
                   : "h-0 group-hover:h-2"
@@ -96,9 +96,9 @@ function SortableCompanyItem({
                 brandColor={company.brandColor}
                 className={cn(
                   isSelected
-                    ? "rounded-[14px]"
-                    : "rounded-[22px] group-hover:rounded-[14px]",
-                  isDragging && "shadow-lg",
+                    ? "rounded-xl"
+                    : "rounded-xl group-hover:rounded-lg",
+                  isDragging && "shadow-sm",
                 )}
               />
               {hasLiveAgents && (
@@ -199,10 +199,10 @@ export function CompanyRail() {
   );
 
   return (
-    <div className="flex flex-col items-center w-[72px] shrink-0 h-full bg-background border-r border-border">
+    <div className="flex flex-col items-center w-[72px] shrink-0 h-full bg-sidebar border-r border-sidebar-border text-sidebar-foreground">
       {/* Paperclip icon - aligned with top sections (implied line, no visible border) */}
       <div className="flex items-center justify-center h-12 w-full shrink-0">
-        <Paperclip className="h-5 w-5 text-foreground" />
+        <Paperclip className="h-5 w-5 text-sidebar-foreground" />
       </div>
 
       {/* Company list */}
@@ -236,7 +236,7 @@ export function CompanyRail() {
       </div>
 
       {/* Separator before add button */}
-      <div className="w-8 h-px bg-border mx-auto shrink-0" />
+      <div className="w-8 h-px bg-sidebar-border mx-auto shrink-0" />
 
       {/* Add company button */}
       <div className="flex items-center justify-center py-2 shrink-0">
@@ -244,7 +244,7 @@ export function CompanyRail() {
           <TooltipTrigger asChild>
             <button
               onClick={() => openOnboarding()}
-              className="flex items-center justify-center w-11 h-11 rounded-[22px] hover:rounded-[14px] border-2 border-dashed border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground transition-[border-color,color,border-radius] duration-150"
+              className="flex items-center justify-center w-11 h-11 rounded-xl border border-dashed border-sidebar-border text-sidebar-foreground/55 transition-[border-color,color,background-color] duration-150 hover:border-sidebar-foreground/25 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
               aria-label="Add company"
             >
               <Plus className="h-5 w-5" />

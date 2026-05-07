@@ -8,7 +8,7 @@ import { ChoosePathButton } from "../../components/PathInstructionsModal";
 const inputClass =
   "w-full rounded-md border border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40";
 const instructionsFileHint =
-  "Absolute path to a markdown file (e.g. AGENTS.md) that defines this agent's behavior. Injected into the prompt at runtime.";
+  "定义此智能体行为的 Markdown 文件绝对路径（例如 AGENTS.md），会在运行时注入提示。";
 
 export function CursorLocalConfigFields({
   isCreate,
@@ -21,17 +21,17 @@ export function CursorLocalConfigFields({
 }: AdapterConfigFieldsProps) {
   if (hideInstructionsFile) return null;
   return (
-    <Field label="Agent instructions file" hint={instructionsFileHint}>
+    <Field label="智能体指令文件" hint={instructionsFileHint}>
       <div className="flex items-center gap-2">
         <DraftInput
           value={
             isCreate
               ? values!.instructionsFilePath ?? ""
               : eff(
-                  "adapterConfig",
-                  "instructionsFilePath",
-                  String(config.instructionsFilePath ?? ""),
-                )
+                "adapterConfig",
+                "instructionsFilePath",
+                String(config.instructionsFilePath ?? ""),
+              )
           }
           onCommit={(v) =>
             isCreate

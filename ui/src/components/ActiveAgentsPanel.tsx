@@ -13,7 +13,7 @@ import { RunChatSurface } from "./RunChatSurface";
 import { useLiveRunTranscripts } from "./transcript/useLiveRunTranscripts";
 
 const MIN_DASHBOARD_RUNS = 4;
-const DASHBOARD_RUN_CARD_LIMIT = 4;
+const DASHBOARD_RUN_CARD_LIMIT = 2;
 const DASHBOARD_LOG_POLL_INTERVAL_MS = 15_000;
 const DASHBOARD_LOG_READ_LIMIT_BYTES = 64_000;
 const DASHBOARD_MAX_CHUNKS_PER_RUN = 40;
@@ -23,12 +23,32 @@ function isRunActive(run: LiveRunForIssue): boolean {
   return run.status === "queued" || run.status === "running";
 }
 
+function formatRunStatus(status: LiveRunForIssue["status"]): string {
+  switch (status) {
+    case "queued":
+      return "排队中";
+    case "running":
+      return "运行中";
+    case "succeeded":
+      return "已成功";
+    case "failed":
+      return "失败";
+    case "timed_out":
+      return "已超时";
+    case "cancelled":
+      return "已取消";
+    default:
+      return status.replace(/_/g, " ");
+  }
+}
+
 interface ActiveAgentsPanelProps {
   companyId: string;
   title?: string;
   minRunCount?: number;
   fetchLimit?: number;
   cardLimit?: number;
+  compactCompletedRuns?: boolean;
   gridClassName?: string;
   cardClassName?: string;
   emptyMessage?: string;
@@ -38,13 +58,14 @@ interface ActiveAgentsPanelProps {
 
 export function ActiveAgentsPanel({
   companyId,
-  title = "Agents",
+  title = "智能体运行",
   minRunCount = MIN_DASHBOARD_RUNS,
   fetchLimit,
   cardLimit = DASHBOARD_RUN_CARD_LIMIT,
+  compactCompletedRuns = true,
   gridClassName,
   cardClassName,
-  emptyMessage = "No recent agent runs.",
+  emptyMessage = "暂无最近的智能体运行。",
   queryScope = "dashboard",
   showMoreLink = true,
 }: ActiveAgentsPanelProps) {
@@ -81,7 +102,7 @@ export function ActiveAgentsPanel({
 
   return (
     <div>
-      <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+      <h3 className="mb-3 text-sm font-semibold text-muted-foreground">
         {title}
       </h3>
       {runs.length === 0 ? (
@@ -99,15 +120,16 @@ export function ActiveAgentsPanel({
               transcript={transcriptByRun.get(run.id) ?? EMPTY_TRANSCRIPT}
               hasOutput={hasOutputForRun(run.id)}
               isActive={isRunActive(run)}
+              compactCompletedRuns={compactCompletedRuns}
               className={cardClassName}
             />
           ))}
         </div>
       )}
       {showMoreLink && hiddenRunCount > 0 && (
-        <div className="mt-3 flex justify-end text-xs text-muted-foreground">
+        <div className="mt-2 flex justify-start text-xs text-muted-foreground">
           <Link to="/dashboard/live" className="hover:text-foreground hover:underline">
-            {hiddenRunCount} more active/recent run{hiddenRunCount === 1 ? "" : "s"}
+            还有 {hiddenRunCount} 条运行记录
           </Link>
         </div>
       )}
@@ -122,6 +144,7 @@ const AgentRunCard = memo(function AgentRunCard({
   transcript,
   hasOutput,
   isActive,
+  compactCompletedRuns,
   className,
 }: {
   companyId: string;
@@ -130,14 +153,18 @@ const AgentRunCard = memo(function AgentRunCard({
   transcript: TranscriptEntry[];
   hasOutput: boolean;
   isActive: boolean;
+  compactCompletedRuns: boolean;
   className?: string;
 }) {
+  const showTranscript = !compactCompletedRuns || isActive;
+
   return (
     <div className={cn(
-      "flex h-[320px] flex-col overflow-hidden rounded-xl border shadow-sm",
+      "flex flex-col overflow-hidden rounded-lg border",
+      showTranscript ? "h-[300px] sm:h-[320px]" : "min-h-[166px]",
       isActive
-        ? "border-cyan-500/25 bg-cyan-500/[0.04] shadow-[0_16px_40px_rgba(6,182,212,0.08)]"
-        : "border-border bg-background/70",
+        ? "border-cyan-500/25 bg-cyan-500/[0.04]"
+        : "border-border bg-card",
       className,
     )}>
       <div className="border-b border-border/60 px-3 py-3">
@@ -155,7 +182,7 @@ const AgentRunCard = memo(function AgentRunCard({
               <Identity name={run.agentName} size="sm" className="[&>span:last-child]:!text-[11px]" />
             </div>
             <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
-              <span>{isActive ? "Live now" : run.finishedAt ? `Finished ${relativeTime(run.finishedAt)}` : `Started ${relativeTime(run.createdAt)}`}</span>
+              <span>{isActive ? "正在运行" : run.finishedAt ? `完成于 ${relativeTime(run.finishedAt)}` : `开始于 ${relativeTime(run.createdAt)}`}</span>
             </div>
           </div>
 
@@ -184,14 +211,27 @@ const AgentRunCard = memo(function AgentRunCard({
         )}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
-        <RunChatSurface
-          run={run}
-          transcript={transcript}
-          hasOutput={hasOutput}
-          companyId={companyId}
-        />
-      </div>
+      {showTranscript ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-3">
+          <RunChatSurface
+            run={run}
+            transcript={transcript}
+            hasOutput={hasOutput}
+            companyId={companyId}
+          />
+        </div>
+      ) : (
+        <div className="grid gap-2 px-3 py-3 text-xs text-muted-foreground sm:grid-cols-2">
+          <div>
+            <div className="text-[11px] text-muted-foreground/70">状态</div>
+            <div className="mt-0.5 text-foreground">{formatRunStatus(run.status)}</div>
+          </div>
+          <div>
+            <div className="text-[11px] text-muted-foreground/70">更新</div>
+            <div className="mt-0.5 text-foreground">{relativeTime(run.finishedAt ?? run.startedAt ?? run.createdAt)}</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 });

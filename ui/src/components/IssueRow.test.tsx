@@ -108,7 +108,7 @@ describe("IssueRow", () => {
       root.render(<IssueRow issue={createIssue()} selected unreadState="visible" />);
     });
 
-    const markReadButton = container.querySelector('button[aria-label="Mark as read"]');
+    const markReadButton = container.querySelector('button[aria-label="标记为已读"]');
     const unreadDot = markReadButton?.querySelector("span");
     const statusIcon = container.querySelector('span[class*="border-muted-foreground"]');
 

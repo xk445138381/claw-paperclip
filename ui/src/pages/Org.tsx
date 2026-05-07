@@ -73,9 +73,9 @@ function OrgTreeNode({
                 ? "bg-yellow-400"
                 : node.status === "pending_approval"
                   ? "bg-amber-400"
-                : node.status === "error"
-                  ? "bg-red-400"
-                  : "bg-neutral-400"
+                  : node.status === "error"
+                    ? "bg-red-400"
+                    : "bg-neutral-400"
           )}
         />
         <span className="font-medium flex-1">{node.name}</span>
@@ -94,7 +94,7 @@ export function Org() {
   const { setBreadcrumbs } = useBreadcrumbs();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Org Chart" }]);
+    setBreadcrumbs([{ label: "组织架构图" }]);
   }, [setBreadcrumbs]);
 
   const { data, isLoading, error } = useQuery({
@@ -104,7 +104,7 @@ export function Org() {
   });
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={GitBranch} message="Select a company to view org chart." />;
+    return <EmptyState icon={GitBranch} message="请选择公司以查看组织架构图。" />;
   }
 
   if (isLoading) {

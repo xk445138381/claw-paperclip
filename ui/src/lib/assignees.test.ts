@@ -23,7 +23,7 @@ describe("assignee selection helpers", () => {
 
     expect(option).toEqual({
       id: "user:local-board",
-      label: "Me",
+      label: "我",
       searchText: "me board human local-board",
     });
     expect(parseAssigneeValue(option.id)).toEqual({
@@ -47,8 +47,8 @@ describe("assignee selection helpers", () => {
   });
 
   it("formats current and board user labels consistently", () => {
-    expect(formatAssigneeUserLabel("user-1", "user-1")).toBe("You");
-    expect(formatAssigneeUserLabel("local-board", "someone-else")).toBe("Board");
+    expect(formatAssigneeUserLabel("user-1", "user-1")).toBe("你");
+    expect(formatAssigneeUserLabel("local-board", "someone-else")).toBe("看板");
     expect(formatAssigneeUserLabel("user-abcdef", "someone-else")).toBe("user-");
   });
 

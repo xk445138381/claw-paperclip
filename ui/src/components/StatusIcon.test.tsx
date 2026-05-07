@@ -23,8 +23,8 @@ describe("StatusIcon", () => {
     );
 
     expect(html).toContain('data-blocker-attention-state="covered"');
-    expect(html).toContain('aria-label="Blocked · waiting on active sub-issue PAP-2"');
-    expect(html).toContain('title="Blocked · waiting on active sub-issue PAP-2"');
+    expect(html).toContain('aria-label="阻塞 · 等待活跃子任务 PAP-2"');
+    expect(html).toContain('title="阻塞 · 等待活跃子任务 PAP-2"');
     expect(html).toContain("border-cyan-600");
     expect(html).not.toContain("border-red-600");
     expect(html).not.toContain("border-dashed");
@@ -48,7 +48,7 @@ describe("StatusIcon", () => {
       />,
     );
 
-    expect(html).toContain('aria-label="Blocked · covered by 2 active dependencies"');
+    expect(html).toContain('aria-label="阻塞 · 由 2 个活跃依赖覆盖"');
     expect(html).toContain("border-cyan-600");
     expect(html).not.toContain("border-dashed");
   });
@@ -71,7 +71,7 @@ describe("StatusIcon", () => {
     );
 
     expect(html).not.toContain('data-blocker-attention-state="covered"');
-    expect(html).toContain('aria-label="Blocked · 1 unresolved blocker needs attention"');
+    expect(html).toContain('aria-label="阻塞 · 1 个未解决阻塞需要关注"');
     expect(html).toContain("border-red-600");
     expect(html).not.toContain("border-dashed");
   });
@@ -94,7 +94,7 @@ describe("StatusIcon", () => {
     );
 
     expect(html).toContain('data-blocker-attention-state="stalled"');
-    expect(html).toContain('aria-label="Blocked · review stalled on PAP-2279"');
+    expect(html).toContain('aria-label="阻塞 · PAP-2279 的评审停滞"');
     expect(html).toContain("border-amber-600");
     expect(html).not.toContain("border-cyan-600");
     expect(html).not.toContain("border-red-600");

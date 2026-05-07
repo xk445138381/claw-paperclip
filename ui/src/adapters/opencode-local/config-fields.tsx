@@ -10,7 +10,7 @@ import { ChoosePathButton } from "../../components/PathInstructionsModal";
 const inputClass =
   "w-full rounded-md border border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40";
 const instructionsFileHint =
-  "Absolute path to a markdown file (e.g. AGENTS.md) that defines this agent's behavior. Injected into the system prompt at runtime.";
+  "定义此智能体行为的 Markdown 文件绝对路径（例如 AGENTS.md），会在运行时注入系统提示。";
 
 export function OpenCodeLocalConfigFields({
   isCreate,
@@ -24,17 +24,17 @@ export function OpenCodeLocalConfigFields({
   return (
     <>
       {!hideInstructionsFile && (
-        <Field label="Agent instructions file" hint={instructionsFileHint}>
+        <Field label="智能体指令文件" hint={instructionsFileHint}>
           <div className="flex items-center gap-2">
             <DraftInput
               value={
                 isCreate
                   ? values!.instructionsFilePath ?? ""
                   : eff(
-                      "adapterConfig",
-                      "instructionsFilePath",
-                      String(config.instructionsFilePath ?? ""),
-                    )
+                    "adapterConfig",
+                    "instructionsFilePath",
+                    String(config.instructionsFilePath ?? ""),
+                  )
               }
               onCommit={(v) =>
                 isCreate
@@ -50,16 +50,16 @@ export function OpenCodeLocalConfigFields({
         </Field>
       )}
       <ToggleField
-        label="Skip permissions"
+        label="跳过权限确认"
         hint={help.dangerouslySkipPermissions}
         checked={
           isCreate
             ? values!.dangerouslySkipPermissions
             : eff(
-                "adapterConfig",
-                "dangerouslySkipPermissions",
-                config.dangerouslySkipPermissions !== false,
-              )
+              "adapterConfig",
+              "dangerouslySkipPermissions",
+              config.dangerouslySkipPermissions !== false,
+            )
         }
         onChange={(v) =>
           isCreate

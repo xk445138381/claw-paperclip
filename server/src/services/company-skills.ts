@@ -1053,14 +1053,16 @@ async function readUrlSkillImports(
 ): Promise<{ skills: ImportedSkill[]; warnings: string[] }> {
   const url = sourceUrl.trim();
   const warnings: string[] = [];
-  const looksLikeRepoUrl = (() => { try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "https:") return false;
-    const h = parsed.hostname.toLowerCase();
-    if (h.endsWith(".githubusercontent.com") || h === "gist.github.com") return false;
-    const segments = parsed.pathname.split("/").filter(Boolean);
-    return segments.length >= 2 && !parsed.pathname.endsWith(".md");
-  } catch { return false; } })();
+  const looksLikeRepoUrl = (() => {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:") return false;
+      const h = parsed.hostname.toLowerCase();
+      if (h.endsWith(".githubusercontent.com") || h === "gist.github.com") return false;
+      const segments = parsed.pathname.split("/").filter(Boolean);
+      return segments.length >= 2 && !parsed.pathname.endsWith(".md");
+    } catch { return false; }
+  })();
   if (looksLikeRepoUrl) {
     const parsed = parseGitHubSourceUrl(url);
     const apiBase = gitHubApiBase(parsed.hostname);
@@ -1432,8 +1434,8 @@ function deriveSkillSourceInfo(skill: SkillSourceInfoTarget): {
   if (metadata.sourceKind === "paperclip_bundled") {
     return {
       editable: false,
-      editableReason: "Bundled Paperclip skills are read-only.",
-      sourceLabel: "Paperclip bundled",
+      editableReason: "Bundled Claw Studio skills are read-only.",
+      sourceLabel: "Claw Studio bundled",
       sourceBadge: "paperclip",
       sourcePath: null,
     };
@@ -1482,7 +1484,7 @@ function deriveSkillSourceInfo(skill: SkillSourceInfoTarget): {
       return {
         editable: true,
         editableReason: null,
-        sourceLabel: "Paperclip workspace",
+        sourceLabel: "Claw Studio workspace",
         sourceBadge: "paperclip",
         sourcePath: managedRoot,
       };
@@ -1493,7 +1495,7 @@ function deriveSkillSourceInfo(skill: SkillSourceInfoTarget): {
       editableReason: null,
       sourceLabel: isProjectScan
         ? [projectName, workspaceName].filter((value): value is string => Boolean(value)).join(" / ")
-          || skill.sourceLocator
+        || skill.sourceLocator
         : skill.sourceLocator,
       sourceBadge: "local",
       sourcePath: null,
@@ -2187,7 +2189,7 @@ export function companySkillService(db: Db) {
         source,
         required,
         requiredReason: required
-          ? "Bundled Paperclip skills are always available for local adapters."
+          ? "Bundled Claw Studio skills are always available for local adapters."
           : null,
       });
     }

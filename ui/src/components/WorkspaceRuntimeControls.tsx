@@ -123,7 +123,7 @@ function buildJobItem(
     workspaceCommandId: command.id,
     runtimeServiceId: null,
     serviceIndex: null,
-    disabledReason: command.disabledReason ?? (!command.command ? "This job is missing a command." : null),
+    disabledReason: command.disabledReason ?? (!command.command ? "此作业缺少命令。" : null),
   };
 }
 
@@ -170,7 +170,7 @@ export function buildWorkspaceRuntimeControlSections(input: {
       workspaceCommandId: null,
       runtimeServiceId: runtimeService.id,
       serviceIndex: runtimeService.configIndex ?? null,
-      disabledReason: "This runtime service no longer matches a configured workspace command.",
+      disabledReason: "此运行时服务已不再匹配当前配置的工作区命令。",
     }));
 
   return {
@@ -211,6 +211,43 @@ function buildRequest(item: WorkspaceRuntimeControlItem, action: WorkspaceRuntim
   };
 }
 
+function actionLabel(action: WorkspaceRuntimeAction) {
+  if (action === "run") return "运行";
+  if (action === "start") return "启动";
+  if (action === "stop") return "停止";
+  return "重启";
+}
+
+function commandKindLabel(kind: WorkspaceRuntimeControlItem["kind"]) {
+  return kind === "job" ? "作业" : "服务";
+}
+
+function runtimeStatusLabel(status: string | null | undefined) {
+  const labels: Record<string, string> = {
+    starting: "启动中",
+    running: "运行中",
+    stopped: "已停止",
+    failed: "失败",
+    exited: "已退出",
+    unknown: "未知",
+    "run once": "按需运行",
+  };
+  return status ? labels[status] ?? status.replace(/_/g, " ") : "未知";
+}
+
+function lifecycleLabel(lifecycle: WorkspaceRuntimeControlItem["lifecycle"]) {
+  if (lifecycle === "shared") return "共享";
+  if (lifecycle === "ephemeral") return "临时";
+  return null;
+}
+
+function healthStatusLabel(status: WorkspaceRuntimeControlItem["healthStatus"]) {
+  if (status === "healthy") return "健康";
+  if (status === "unhealthy") return "异常";
+  if (status === "unknown") return "未知";
+  return "未知";
+}
+
 function CommandActionButtons({
   item,
   isPending,
@@ -236,13 +273,7 @@ function CommandActionButtons({
       {actions.map((action) => {
         const request = buildRequest(item, action);
         const Icon = action === "stop" ? Square : action === "restart" ? RotateCcw : Play;
-        const label = action === "run"
-          ? "Run"
-          : action === "start"
-            ? "Start"
-            : action === "stop"
-              ? "Stop"
-              : "Restart";
+        const label = actionLabel(action);
         const showSpinner = isPending && requestMatchesPending(pendingRequest, request);
         const disabled =
           isPending
@@ -312,8 +343,8 @@ function CommandSection({
                   <div className="space-y-1">
                     <div className="text-sm font-medium">{item.title}</div>
                     <div className="text-xs text-muted-foreground">
-                      {item.kind} · {item.statusLabel}
-                      {item.lifecycle ? ` · ${item.lifecycle}` : ""}
+                      {commandKindLabel(item.kind)} · {runtimeStatusLabel(item.statusLabel)}
+                      {item.lifecycle ? ` · ${lifecycleLabel(item.lifecycle)}` : ""}
                     </div>
                   </div>
                   <CommandActionButtons
@@ -331,7 +362,7 @@ function CommandSection({
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   ) : null}
-                  {item.port ? <div>Port {item.port}</div> : null}
+                  {item.port ? <div>端口 {item.port}</div> : null}
                   {item.command ? <div className="break-all font-mono">{item.command}</div> : null}
                   {item.cwd ? <div className="break-all font-mono">{item.cwd}</div> : null}
                   {item.disabledReason ? <div>{item.disabledReason}</div> : null}
@@ -346,7 +377,7 @@ function CommandSection({
                           ? "border-destructive/30 bg-destructive/10 text-destructive"
                           : "border-border text-muted-foreground",
                     )}>
-                      {item.healthStatus}
+                      {healthStatusLabel(item.healthStatus)}
                     </span>
                   </div>
                 ) : null}
@@ -364,8 +395,8 @@ export function WorkspaceRuntimeControls({
   items,
   isPending = false,
   pendingRequest = null,
-  serviceEmptyMessage = "No services are configured for this workspace.",
-  jobEmptyMessage = "No one-shot jobs are configured for this workspace.",
+  serviceEmptyMessage = "此工作区尚未配置服务。",
+  jobEmptyMessage = "此工作区尚未配置一次性作业。",
   emptyMessage,
   disabledHint = null,
   onAction,
@@ -390,7 +421,7 @@ export function WorkspaceRuntimeControls({
     <div className={cn("space-y-4", className)}>
       <div className={cn("border border-border/70 bg-background p-3", square ? "rounded-none" : "rounded-xl")}>
         <div className="space-y-1">
-          <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Workspace commands</div>
+          <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">工作区命令</div>
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={cn(
@@ -401,12 +432,12 @@ export function WorkspaceRuntimeControls({
               )}
             >
               <Activity className="h-3.5 w-3.5" />
-              {runningCount > 0 ? `${runningCount} services running` : "No services running"}
+              {runningCount > 0 ? `${runningCount} 个服务运行中` : "没有服务在运行"}
             </span>
             <span className="text-xs text-muted-foreground">
               {resolvedSections.jobs.length > 0
-                ? `${resolvedSections.jobs.length} job${resolvedSections.jobs.length === 1 ? "" : "s"} available to run on demand.`
-                : "Each command can be controlled independently."}
+                ? `${resolvedSections.jobs.length} 个作业可按需运行。`
+                : "每个命令都可以独立控制。"}
             </span>
           </div>
           {visibleDisabledHint ? <p className="text-xs text-muted-foreground">{visibleDisabledHint}</p> : null}
@@ -414,8 +445,8 @@ export function WorkspaceRuntimeControls({
       </div>
 
       <CommandSection
-        title="Services"
-        description="Long-running commands that Paperclip can supervise for this workspace."
+        title="服务"
+        description="Claw Studio 可为此工作区托管的长时间运行命令。"
         items={resolvedSections.services}
         emptyMessage={resolvedServiceEmptyMessage}
         disabledHint={visibleDisabledHint}
@@ -426,8 +457,8 @@ export function WorkspaceRuntimeControls({
       />
 
       <CommandSection
-        title="Jobs"
-        description="One-shot commands that run now and exit when they finish."
+        title="作业"
+        description="立即运行并在完成后退出的一次性命令。"
         items={resolvedSections.jobs}
         emptyMessage={jobEmptyMessage}
         isPending={isPending}
@@ -438,8 +469,8 @@ export function WorkspaceRuntimeControls({
 
       {resolvedSections.otherServices.length > 0 ? (
         <CommandSection
-          title="Untracked services"
-          description="Running services that no longer match the current workspace command config."
+          title="未跟踪服务"
+          description="仍在运行、但已不再匹配当前工作区命令配置的服务。"
           items={resolvedSections.otherServices}
           emptyMessage=""
           isPending={isPending}

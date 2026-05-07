@@ -188,20 +188,20 @@ describe("CompanyAccess", () => {
     await flushReact();
     await flushReact();
 
-    expect(container.textContent).toContain("Manage company user memberships");
-    expect(container.textContent).toContain("Humans");
-    expect(container.textContent).toContain("Pending human joins");
-    expect(container.textContent).toContain("User account");
+    expect(container.textContent).toContain("管理 Paperclip 的成员关系");
+    expect(container.textContent).toContain("成员");
+    expect(container.textContent).toContain("待审批成员加入");
+    expect(container.textContent).toContain("用户账号");
     expect(container.textContent).not.toContain("Agents");
-    expect(container.textContent).not.toContain("Pending agent joins");
-    expect(container.textContent).not.toContain("Open join request queue");
-    expect(container.textContent).not.toContain("Manage invites");
-    expect(container.textContent).not.toContain("Active user accounts");
-    expect(container.textContent).not.toContain("Suspended user accounts");
-    expect(container.textContent).not.toContain("Pending user joins");
+    expect(container.textContent).not.toContain("待审批智能体加入");
+    expect(container.textContent).not.toContain("打开加入请求队列");
+    expect(container.textContent).not.toContain("管理邀请");
+    expect(container.textContent).not.toContain("活跃用户账号");
+    expect(container.textContent).not.toContain("已暂停用户账号");
+    expect(container.textContent).not.toContain("待审批用户加入");
 
     const editButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Edit",
+      (button) => button.textContent === "编辑",
     );
     expect(editButton).toBeTruthy();
 
@@ -210,10 +210,10 @@ describe("CompanyAccess", () => {
     });
     await flushReact();
 
-    expect(document.body.textContent).toContain("Implicit grants from role");
-    expect(document.body.textContent).toContain("Owner currently includes these permissions automatically.");
+    expect(document.body.textContent).toContain("角色带来的隐式授权");
+    expect(document.body.textContent).toContain("所有者 当前会自动包含这些权限。");
     expect(document.body.textContent).toContain(
-      "Included implicitly by the Owner role. Add an explicit grant only if it should stay after the role changes.",
+      "已由 所有者 角色隐式包含。只有在角色变化后仍需保留时，才添加显式授权。",
     );
 
     await act(async () => {
@@ -238,7 +238,7 @@ describe("CompanyAccess", () => {
     await flushReact();
 
     const editButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Edit",
+      (button) => button.textContent === "编辑",
     );
     expect(editButton).toBeTruthy();
 
@@ -248,7 +248,7 @@ describe("CompanyAccess", () => {
     await flushReact();
 
     const saveButton = Array.from(document.body.querySelectorAll("button")).find(
-      (button) => button.textContent === "Save access",
+      (button) => button.textContent === "保存访问权限",
     );
     expect(saveButton).toBeTruthy();
 
@@ -285,7 +285,7 @@ describe("CompanyAccess", () => {
     await flushReact();
 
     const removeButtons = Array.from(container.querySelectorAll("button")).filter(
-      (button) => button.textContent?.includes("Remove"),
+      (button) => button.textContent?.includes("移除"),
     );
     expect(removeButtons.length).toBeGreaterThan(0);
 
@@ -294,8 +294,8 @@ describe("CompanyAccess", () => {
     });
     await flushReact();
 
-    expect(document.body.textContent).toContain("Remove member");
-    expect(document.body.textContent).toContain("Assigned to removed user");
+    expect(document.body.textContent).toContain("移除成员");
+    expect(document.body.textContent).toContain("任务重新分配");
 
     const reassignmentSelect = document.body.querySelector("select");
     expect(reassignmentSelect).toBeTruthy();
@@ -305,7 +305,7 @@ describe("CompanyAccess", () => {
     });
 
     const confirmButton = Array.from(document.body.querySelectorAll("button")).find(
-      (button) => button.textContent === "Remove member",
+      (button) => button.textContent === "移除成员",
     );
     expect(confirmButton).toBeTruthy();
 
@@ -373,7 +373,7 @@ describe("CompanyAccess", () => {
 
     expect(container.textContent).toContain("Company admins cannot be removed from company access.");
     const removeButton = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent?.includes("Remove"),
+      (button) => button.textContent?.includes("移除"),
     );
     expect(removeButton).toBeTruthy();
     expect(removeButton).toHaveProperty("disabled", true);

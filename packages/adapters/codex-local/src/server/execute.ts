@@ -148,7 +148,7 @@ async function pruneBrokenUnavailablePaperclipSkillSymlinks(
       continue;
     }
 
-    await fs.unlink(target).catch(() => {});
+    await fs.unlink(target).catch(() => { });
     await onLog(
       "stdout",
       `[paperclip] Removed stale Codex skill "${entry.name}" from ${skillsHome}\n`,
@@ -200,7 +200,7 @@ function buildCodexTransientHandoffNote(input: {
   continuationSummaryBody: string | null;
 }): string {
   return [
-    "Paperclip session handoff:",
+    "Claw Studio session handoff:",
     input.previousSessionId ? `- Previous session: ${input.previousSessionId}` : "",
     "- Rotation reason: repeated Codex transient remote-compaction failures",
     `- Fallback mode: ${input.fallbackMode}`,
@@ -300,18 +300,18 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   const agentHome = asString(workspaceContext.agentHome, "");
   const workspaceHints = Array.isArray(context.paperclipWorkspaces)
     ? context.paperclipWorkspaces.filter(
-        (value): value is Record<string, unknown> => typeof value === "object" && value !== null,
-      )
+      (value): value is Record<string, unknown> => typeof value === "object" && value !== null,
+    )
     : [];
   const runtimeServiceIntents = Array.isArray(context.paperclipRuntimeServiceIntents)
     ? context.paperclipRuntimeServiceIntents.filter(
-        (value): value is Record<string, unknown> => typeof value === "object" && value !== null,
-      )
+      (value): value is Record<string, unknown> => typeof value === "object" && value !== null,
+    )
     : [];
   const runtimeServices = Array.isArray(context.paperclipRuntimeServices)
     ? context.paperclipRuntimeServices.filter(
-        (value): value is Record<string, unknown> => typeof value === "object" && value !== null,
-      )
+      (value): value is Record<string, unknown> => typeof value === "object" && value !== null,
+    )
     : [];
   const runtimePrimaryUrl = asString(context.paperclipRuntimePrimaryUrl, "");
   const configuredCwd = asString(config.cwd, "");
@@ -350,23 +350,23 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   const effectiveExecutionCwd = adapterExecutionTargetRemoteCwd(executionTarget, cwd);
   const preparedExecutionTargetRuntime = executionTargetIsRemote
     ? await (async () => {
-        await onLog(
-          "stdout",
-          `[paperclip] Syncing workspace and CODEX_HOME to ${describeAdapterExecutionTarget(executionTarget)}.\n`,
-        );
-        return await prepareAdapterExecutionTargetRuntime({
-          target: executionTarget,
-          adapterKey: "codex",
-          workspaceLocalDir: cwd,
-          assets: [
-            {
-              key: "home",
-              localDir: effectiveCodexHome,
-              followSymlinks: true,
-            },
-          ],
-        });
-      })()
+      await onLog(
+        "stdout",
+        `[paperclip] Syncing workspace and CODEX_HOME to ${describeAdapterExecutionTarget(executionTarget)}.\n`,
+      );
+      return await prepareAdapterExecutionTargetRuntime({
+        target: executionTarget,
+        adapterKey: "codex",
+        workspaceLocalDir: cwd,
+        assets: [
+          {
+            key: "home",
+            localDir: effectiveCodexHome,
+            followSymlinks: true,
+          },
+        ],
+      });
+    })()
     : null;
   const restoreRemoteWorkspace = preparedExecutionTargetRuntime
     ? () => preparedExecutionTargetRuntime.restoreWorkspace()
@@ -374,7 +374,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   let paperclipBridge: Awaited<ReturnType<typeof startAdapterExecutionTargetPaperclipBridge>> = null;
   const remoteCodexHome = executionTargetIsRemote
     ? preparedExecutionTargetRuntime?.assetDirs.home ??
-      path.posix.join(effectiveExecutionCwd, ".paperclip-runtime", "codex", "home")
+    path.posix.join(effectiveExecutionCwd, ".paperclip-runtime", "codex", "home")
     : null;
   const hasExplicitApiKey =
     typeof envConfig.PAPERCLIP_API_KEY === "string" && envConfig.PAPERCLIP_API_KEY.trim().length > 0;
@@ -558,10 +558,10 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   const codexFallbackHandoffNote =
     forceFreshSession
       ? buildCodexTransientHandoffNote({
-          previousSessionId: runtimeSessionId || runtime.sessionId || null,
-          fallbackMode: codexTransientFallbackMode ?? "fresh_session",
-          continuationSummaryBody,
-        })
+        previousSessionId: runtimeSessionId || runtime.sessionId || null,
+        fallbackMode: codexTransientFallbackMode ?? "fresh_session",
+        continuationSummaryBody,
+      })
       : "";
   const commandNotes = (() => {
     if (!instructionsFilePath) {
@@ -713,8 +713,8 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
         cwd: effectiveExecutionCwd,
         ...(executionTargetIsRemote
           ? {
-              remoteExecution: adapterExecutionTargetSessionIdentity(executionTarget),
-            }
+            remoteExecution: adapterExecutionTargetSessionIdentity(executionTarget),
+          }
           : {}),
         ...(workspaceId ? { workspaceId } : {}),
         ...(workspaceRepoUrl ? { repoUrl: workspaceRepoUrl } : {}),
@@ -730,10 +730,10 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     const transientRetryNotBefore =
       (attempt.proc.exitCode ?? 0) !== 0
         ? extractCodexRetryNotBefore({
-            stdout: attempt.proc.stdout,
-            stderr: attempt.proc.stderr,
-            errorMessage: fallbackErrorMessage,
-          })
+          stdout: attempt.proc.stdout,
+          stderr: attempt.proc.stderr,
+          errorMessage: fallbackErrorMessage,
+        })
         : null;
     const transientUpstream =
       (attempt.proc.exitCode ?? 0) !== 0 &&

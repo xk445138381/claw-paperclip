@@ -9,6 +9,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +30,26 @@ const SYSTEM_ADAPTER_TYPES = new Set(["process", "http"]);
 
 function isAgentAdapterType(type: string): boolean {
   return !SYSTEM_ADAPTER_TYPES.has(type);
+}
+
+function localizeAdapterDescription(type: string, description: string): string {
+  const descriptions: Record<string, string> = {
+    acpx_local: "本地 ACPX 多智能体实验适配器",
+    claude_local: "本地 Claude 智能体",
+    codex_local: "本地 Codex 智能体",
+    cursor: "本地 Cursor 智能体",
+    gemini_local: "本地 Gemini 智能体",
+    hermes_local: "本地 Hermes CLI 智能体",
+    opencode_local: "本地多模型供应商智能体",
+    pi_local: "本地 Pi 智能体",
+    openclaw_gateway: "通过网关协议调用 OpenClaw",
+  };
+  return descriptions[type] ?? description;
+}
+
+function localizeDisabledLabel(type: string, disabledLabel: string | undefined): string | undefined {
+  if (type === "openclaw_gateway") return "请在应用内配置 OpenClaw";
+  return disabledLabel;
 }
 
 export function NewAgentDialog() {
@@ -71,11 +92,11 @@ export function NewAgentDialog() {
         return {
           value: a.type,
           label: display.label,
-          desc: display.description,
+          desc: localizeAdapterDescription(a.type, display.description),
           icon: display.icon,
           recommended: display.recommended,
           comingSoon: display.comingSoon,
-          disabledLabel: display.disabledLabel,
+          disabledLabel: localizeDisabledLabel(a.type, display.disabledLabel),
         };
       })
       .sort((a, b) => {
@@ -89,8 +110,8 @@ export function NewAgentDialog() {
     closeNewAgent();
     openNewIssue({
       assigneeAgentId: ceoAgent?.id,
-      title: "Create a new agent",
-      description: "(type in what kind of agent you want here)",
+      title: "创建一个新智能体",
+      description: "（在这里描述你需要什么类型的智能体）",
     });
   }
 
@@ -118,9 +139,10 @@ export function NewAgentDialog() {
         showCloseButton={false}
         className="sm:max-w-md p-0 gap-0 overflow-hidden"
       >
+        <DialogTitle className="sr-only">新建智能体</DialogTitle>
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
-          <span className="text-sm text-muted-foreground">Add a new agent</span>
+          <span className="text-sm text-muted-foreground">新建智能体</span>
           <Button
             variant="ghost"
             size="icon-xs"
@@ -129,6 +151,8 @@ export function NewAgentDialog() {
               setShowAdvancedCards(false);
               closeNewAgent();
             }}
+            title="关闭"
+            aria-label="关闭"
           >
             <span className="text-lg leading-none">&times;</span>
           </Button>
@@ -143,15 +167,13 @@ export function NewAgentDialog() {
                   <Bot className="h-6 w-6 text-foreground" />
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  We recommend letting your CEO handle agent setup — they know the
-                  org structure and can configure reporting, permissions, and
-                  adapters.
+                  建议交给 CEO 智能体处理智能体设置。它了解组织结构，能配置汇报关系、权限和适配器。
                 </p>
               </div>
 
               <Button className="w-full" size="lg" onClick={handleAskCeo}>
                 <Bot className="h-4 w-4 mr-2" />
-                Ask the CEO to create a new agent
+                让 CEO 创建新智能体
               </Button>
 
               {/* Advanced link */}
@@ -160,7 +182,7 @@ export function NewAgentDialog() {
                   className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 transition-colors"
                   onClick={handleAdvancedConfig}
                 >
-                  I want advanced configuration myself
+                  我想自己进行高级配置
                 </button>
               </div>
             </>
@@ -172,10 +194,10 @@ export function NewAgentDialog() {
                   onClick={() => setShowAdvancedCards(false)}
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  Back
+                  返回
                 </button>
                 <p className="text-sm text-muted-foreground">
-                  Choose your adapter type for advanced setup.
+                  选择适配器类型以继续高级设置。
                 </p>
               </div>
 
@@ -195,7 +217,7 @@ export function NewAgentDialog() {
                   >
                     {opt.recommended && (
                       <span className="absolute -top-1.5 right-1.5 bg-green-500 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none">
-                        Recommended
+                        推荐
                       </span>
                     )}
                     <opt.icon className="h-4 w-4" />

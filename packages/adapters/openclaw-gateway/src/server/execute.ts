@@ -312,8 +312,8 @@ function buildWakePayload(ctx: AdapterExecutionContext): WakePayload {
     approvalStatus: nonEmpty(context.approvalStatus),
     issueIds: Array.isArray(context.issueIds)
       ? context.issueIds.filter(
-          (value): value is string => typeof value === "string" && value.trim().length > 0,
-        )
+        (value): value is string => typeof value === "string" && value.trim().length > 0,
+      )
       : [],
   };
 }
@@ -437,9 +437,9 @@ function buildWakeText(
     "- POST /api/companies/{companyId}/issues (when asked to create a new issue)",
     ...(structuredWakePrompt
       ? [
-          "",
-          structuredWakePrompt,
-        ]
+        "",
+        structuredWakePrompt,
+      ]
       : []),
     "",
     "Complete the workflow in this run.",
@@ -477,8 +477,8 @@ function buildStandardPaperclipPayload(
   const configuredWorkspaceRuntime = parseObject(ctx.config.workspaceRuntime);
   const runtimeServiceIntents = Array.isArray(ctx.context.paperclipRuntimeServiceIntents)
     ? ctx.context.paperclipRuntimeServiceIntents.filter(
-        (entry): entry is Record<string, unknown> => Boolean(asRecord(entry)),
-      )
+      (entry): entry is Record<string, unknown> => Boolean(asRecord(entry)),
+    )
     : [];
 
   const standardPaperclip: Record<string, unknown> = {
@@ -537,6 +537,11 @@ function rawDataToString(data: unknown): string {
     ).toString("utf8");
   }
   return String(data ?? "");
+}
+
+export function isPaperclipParamSchemaRejection(message: string) {
+  const normalized = message.toLowerCase();
+  return normalized.includes("unexpected property 'paperclip'") || normalized.includes('unexpected property "paperclip"');
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
@@ -657,7 +662,7 @@ class GatewayWsClient {
       this.resolveChallenge = resolve;
       this.rejectChallenge = reject;
     });
-    this.challengePromise.catch(() => {});
+    this.challengePromise.catch(() => { });
   }
 
   async connect(
@@ -746,9 +751,9 @@ class GatewayWsClient {
       const timer =
         opts.timeoutMs > 0
           ? setTimeout(() => {
-              this.pending.delete(id);
-              reject(new Error(`gateway request timeout (${method})`));
-            }, opts.timeoutMs)
+            this.pending.delete(id);
+            reject(new Error(`gateway request timeout (${method})`));
+          }, opts.timeoutMs)
           : null;
 
       this.pending.set(id, {
@@ -856,7 +861,7 @@ async function autoApproveDevicePairing(params: {
   const client = new GatewayWsClient({
     url: params.url,
     headers: params.headers,
-    onEvent: () => {},
+    onEvent: () => { },
     onLog: params.onLog,
   });
 
@@ -964,8 +969,8 @@ function extractRuntimeServicesFromMeta(meta: Record<string, unknown> | null): A
     const rawScopeType = nonEmpty(entry.scopeType)?.toLowerCase();
     const scopeType =
       rawScopeType === "project_workspace" ||
-      rawScopeType === "execution_workspace" ||
-      rawScopeType === "agent"
+        rawScopeType === "execution_workspace" ||
+        rawScopeType === "agent"
         ? rawScopeType
         : "run";
     const rawHealth = nonEmpty(entry.healthStatus)?.toLowerCase();
@@ -1181,6 +1186,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
 
   const autoPairOnFirstConnect = parseBoolean(ctx.config.autoPairOnFirstConnect, true);
   let autoPairAttempted = false;
+  let paperclipParamSchemaFallbackAttempted = false;
   let latestResultPayload: unknown = null;
 
   while (true) {
@@ -1274,10 +1280,10 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
           auth:
             authToken || password || deviceToken
               ? {
-                  ...(authToken ? { token: authToken } : {}),
-                  ...(deviceToken ? { deviceToken } : {}),
-                  ...(password ? { password } : {}),
-                }
+                ...(authToken ? { token: authToken } : {}),
+                ...(deviceToken ? { deviceToken } : {}),
+                ...(password ? { password } : {}),
+              }
               : undefined,
         };
 
@@ -1434,6 +1440,20 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       const lower = message.toLowerCase();
       const timedOut = lower.includes("timeout");
       const pairingRequired = lower.includes("pairing required");
+
+      if (
+        isPaperclipParamSchemaRejection(message) &&
+        !paperclipParamSchemaFallbackAttempted &&
+        Object.prototype.hasOwnProperty.call(agentParams, "paperclip")
+      ) {
+        paperclipParamSchemaFallbackAttempted = true;
+        delete agentParams.paperclip;
+        await ctx.onLog(
+          "stdout",
+          "[openclaw-gateway] gateway rejected top-level paperclip params; retrying with wake context embedded in message only\n",
+        );
+        continue;
+      }
 
       if (
         pairingRequired &&

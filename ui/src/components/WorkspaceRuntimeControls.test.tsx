@@ -140,7 +140,7 @@ describe("buildWorkspaceRuntimeControlSections", () => {
         statusLabel: "running",
         command: "pnpm dev",
         runtimeServiceId: "service-web",
-        disabledReason: "This runtime service no longer matches a configured workspace command.",
+        disabledReason: "此运行时服务已不再匹配当前配置的工作区命令。",
       }),
     ]);
   });
@@ -178,7 +178,7 @@ describe("buildWorkspaceRuntimeControlSections", () => {
         statusLabel: "running",
         command: "pnpm dev",
         runtimeServiceId: "service-web",
-        disabledReason: "This runtime service no longer matches a configured workspace command.",
+        disabledReason: "此运行时服务已不再匹配当前配置的工作区命令。",
       }),
     ]);
   });
@@ -216,7 +216,7 @@ describe("buildWorkspaceRuntimeControlSections", () => {
         statusLabel: "running",
         command: "pnpm dev",
         runtimeServiceId: "service-web",
-        disabledReason: "This runtime service no longer matches a configured workspace command.",
+        disabledReason: "此运行时服务已不再匹配当前配置的工作区命令。",
       }),
     ]);
   });
@@ -286,9 +286,9 @@ describe("WorkspaceRuntimeControls", () => {
     });
 
     const buttons = Array.from(container.querySelectorAll("button")).map((button) => button.textContent?.trim());
-    expect(buttons).toEqual(["Stop", "Restart", "Run"]);
-    expect(container.textContent).toContain("Services");
-    expect(container.textContent).toContain("Jobs");
+    expect(buttons).toEqual(["停止", "重启", "运行"]);
+    expect(container.textContent).toContain("服务");
+    expect(container.textContent).toContain("作业");
 
     act(() => root.unmount());
   });
@@ -311,7 +311,7 @@ describe("WorkspaceRuntimeControls", () => {
       root.render(
         <WorkspaceRuntimeControls
           sections={sections}
-          disabledHint="Add a workspace path first."
+          disabledHint="请先添加工作区路径。"
           onAction={vi.fn()}
         />,
       );
@@ -319,7 +319,7 @@ describe("WorkspaceRuntimeControls", () => {
 
     const buttons = Array.from(container.querySelectorAll("button"));
     expect(buttons.every((button) => button.hasAttribute("disabled"))).toBe(true);
-    expect(container.textContent).toContain("Add a workspace path first.");
+    expect(container.textContent).toContain("请先添加工作区路径。");
 
     act(() => root.unmount());
   });
@@ -342,13 +342,13 @@ describe("WorkspaceRuntimeControls", () => {
       root.render(
         <WorkspaceRuntimeControls
           sections={sections}
-          disabledHint="Add runtime settings first."
+          disabledHint="请先添加运行时设置。"
           onAction={vi.fn()}
         />,
       );
     });
 
-    expect(container.textContent).not.toContain("Add runtime settings first.");
+    expect(container.textContent).not.toContain("请先添加运行时设置。");
 
     act(() => root.unmount());
   });
@@ -407,7 +407,7 @@ describe("WorkspaceRuntimeControls", () => {
     const servicePanel = Array.from(container.querySelectorAll(".border.border-border\\/80"))
       .find((element) => element.textContent?.includes("web"));
     const startButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.trim() === "Start");
+      .find((button) => button.textContent?.trim() === "启动");
 
     expect(summaryPanel?.className).toContain("rounded-none");
     expect(summaryPanel?.className).not.toContain("bg-background/60");
@@ -433,16 +433,16 @@ describe("WorkspaceRuntimeControls", () => {
       root.render(
         <WorkspaceRuntimeControls
           items={items}
-          emptyMessage="No runtime services have been started yet."
-          disabledHint="Add runtime settings first."
+          emptyMessage="尚未启动任何运行时服务。"
+          disabledHint="请先添加运行时设置。"
           onAction={vi.fn()}
         />,
       );
     });
 
-    expect(container.textContent).toContain("Services");
-    expect(container.textContent).toContain("Add runtime settings first.");
-    expect(Array.from(container.querySelectorAll("button")).map((button) => button.textContent?.trim())).toEqual(["Start"]);
+    expect(container.textContent).toContain("服务");
+    expect(container.textContent).toContain("请先添加运行时设置。");
+    expect(Array.from(container.querySelectorAll("button")).map((button) => button.textContent?.trim())).toEqual(["启动"]);
 
     act(() => root.unmount());
   });

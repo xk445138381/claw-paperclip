@@ -51,17 +51,17 @@ type LedgerRun = RunForIssue & {
 
 type LedgerFeedItem =
   | {
-      kind: "run";
-      id: string;
-      timestamp: string;
-      run: LedgerRun;
-    }
+    kind: "run";
+    id: string;
+    timestamp: string;
+    run: LedgerRun;
+  }
   | {
-      kind: "activity";
-      id: string;
-      timestamp: string;
-      event: ActivityEvent;
-    };
+    kind: "activity";
+    id: string;
+    timestamp: string;
+    event: ActivityEvent;
+  };
 
 type LivenessCopy = {
   label: string;
@@ -116,7 +116,7 @@ const PENDING_LIVENESS_COPY: LivenessCopy = {
 const RETRY_PENDING_LIVENESS_COPY: LivenessCopy = {
   label: "Retry pending",
   tone: "border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
-  description: "Paperclip queued an automatic retry that has not started yet.",
+  description: "Claw Studio 已排队一次自动重试，但还未开始执行。",
 };
 
 const MISSING_LIVENESS_COPY: LivenessCopy = {
@@ -392,7 +392,7 @@ function watchdogDecisionErrorMessage(error: unknown) {
   }
   return error instanceof Error && error.message.trim().length > 0
     ? error.message
-    : "Paperclip could not record the watchdog decision.";
+    : "Claw Studio 未能记录守期进程决定。";
 }
 
 export function IssueRunLedger({
@@ -705,14 +705,14 @@ export function IssueRunLedgerContent({
                   >
                     {run.runId.slice(0, 8)}
                   </Link>
-                  <span>by {agentName}</span>
+                  <span>由 {agentName} 执行</span>
                   <span className="rounded-md border border-border px-1.5 py-0.5 text-[11px] capitalize text-muted-foreground">
                     {statusLabel(run.status)}
                   </span>
                   {run.isLive ? (
                     <span className="inline-flex items-center gap-1 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[11px] text-cyan-700 dark:text-cyan-300">
                       <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
-                      live
+                      实时
                     </span>
                   ) : null}
                   <span

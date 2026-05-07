@@ -801,11 +801,11 @@ async function recordGitOperation(
         metadata:
           result.stdoutTruncated || result.stderrTruncated
             ? {
-                stdoutTruncated: result.stdoutTruncated,
-                stderrTruncated: result.stderrTruncated,
-                stdoutBytes: result.stdoutBytes,
-                stderrBytes: result.stderrBytes,
-              }
+              stdoutTruncated: result.stdoutTruncated,
+              stderrTruncated: result.stderrTruncated,
+              stdoutBytes: result.stdoutBytes,
+              stderrBytes: result.stderrBytes,
+            }
             : null,
       };
     },
@@ -868,11 +868,11 @@ async function recordWorkspaceCommandOperation(
         metadata:
           result.stdoutTruncated || result.stderrTruncated
             ? {
-                stdoutTruncated: result.stdoutTruncated,
-                stderrTruncated: result.stderrTruncated,
-                stdoutBytes: result.stdoutBytes,
-                stderrBytes: result.stderrBytes,
-              }
+              stdoutTruncated: result.stdoutTruncated,
+              stderrTruncated: result.stderrTruncated,
+              stdoutBytes: result.stdoutBytes,
+              stderrBytes: result.stderrBytes,
+            }
             : null,
       };
     },
@@ -1233,7 +1233,7 @@ export async function ensurePersistedExecutionWorkspaceAvailable(input: {
   }
 
   await fs.mkdir(path.dirname(worktreePath), { recursive: true });
-  await runGit(["worktree", "prune"], repoRoot).catch(() => {});
+  await runGit(["worktree", "prune"], repoRoot).catch(() => { });
 
   let created = false;
   try {
@@ -1425,9 +1425,9 @@ export async function cleanupExecutionWorkspaceArtifacts(input: {
     const resolvedWorkspacePath = path.resolve(workspacePath);
     const containsProjectWorkspace = projectWorkspaceCwd
       ? (
-          resolvedWorkspacePath === projectWorkspaceCwd ||
-          projectWorkspaceCwd.startsWith(`${resolvedWorkspacePath}${path.sep}`)
-        )
+        resolvedWorkspacePath === projectWorkspaceCwd ||
+        projectWorkspaceCwd.startsWith(`${resolvedWorkspacePath}${path.sep}`)
+      )
       : false;
     if (containsProjectWorkspace) {
       warnings.push(`Refusing to remove path "${workspacePath}" because it contains the project workspace.`);
@@ -1568,18 +1568,18 @@ function resolveRuntimeServiceReuseIdentity(input: {
   const reuseKey =
     lifecycle === "shared"
       ? createHash("sha256")
-          .update(
-            stableStringify({
-              scopeType: input.scopeType,
-              scopeId: input.scopeId,
-              serviceName,
-              command,
-              cwd: serviceCwd,
-              port: identityPort,
-              env: renderedEnv,
-            }),
-          )
-          .digest("hex")
+        .update(
+          stableStringify({
+            scopeType: input.scopeType,
+            scopeId: input.scopeId,
+            serviceName,
+            command,
+            cwd: serviceCwd,
+            port: identityPort,
+            env: renderedEnv,
+          }),
+        )
+        .digest("hex")
       : null;
 
   return {
@@ -1686,8 +1686,8 @@ function resolveServiceScopeId(input: {
   const scopeTypeRaw = asString(input.service.reuseScope, input.service.lifecycle === "shared" ? "project_workspace" : "run");
   const scopeType =
     scopeTypeRaw === "project_workspace" ||
-    scopeTypeRaw === "execution_workspace" ||
-    scopeTypeRaw === "agent"
+      scopeTypeRaw === "execution_workspace" ||
+      scopeTypeRaw === "agent"
       ? scopeTypeRaw
       : "run";
   if (scopeType === "project_workspace") return { scopeType, scopeId: input.workspace.workspaceId ?? input.workspace.projectId };
@@ -2586,10 +2586,10 @@ export async function stopRuntimeServicesForProjectWorkspace(input: {
         input.runtimeServiceId
           ? eq(workspaceRuntimeServices.id, input.runtimeServiceId)
           : and(
-              eq(workspaceRuntimeServices.projectWorkspaceId, input.projectWorkspaceId),
-              eq(workspaceRuntimeServices.scopeType, "project_workspace"),
-              inArray(workspaceRuntimeServices.status, ["starting", "running"]),
-            ),
+            eq(workspaceRuntimeServices.projectWorkspaceId, input.projectWorkspaceId),
+            eq(workspaceRuntimeServices.scopeType, "project_workspace"),
+            inArray(workspaceRuntimeServices.status, ["starting", "running"]),
+          ),
       );
   }
 }
@@ -2734,7 +2734,7 @@ export async function restartDesiredRuntimeServicesOnStartup(db: Db) {
     try {
       const refs = await startRuntimeServicesForWorkspaceControl({
         db,
-        actor: { id: null, name: "Paperclip", companyId: row.companyId },
+        actor: { id: null, name: "Claw Studio", companyId: row.companyId },
         issue: null,
         workspace: {
           baseCwd: row.cwd,
@@ -2773,8 +2773,8 @@ export async function restartDesiredRuntimeServicesOnStartup(db: Db) {
     const config = readExecutionWorkspaceConfig((row.metadata as Record<string, unknown> | null) ?? null);
     const inheritedRuntimeConfig = row.projectWorkspaceId
       ? readProjectWorkspaceRuntimeConfig(
-          (projectWorkspaceRowsById.get(row.projectWorkspaceId)?.metadata as Record<string, unknown> | null) ?? null,
-        )?.workspaceRuntime ?? null
+        (projectWorkspaceRowsById.get(row.projectWorkspaceId)?.metadata as Record<string, unknown> | null) ?? null,
+      )?.workspaceRuntime ?? null
       : null;
     const effectiveRuntimeConfig = config?.workspaceRuntime ?? inheritedRuntimeConfig;
     if (config?.desiredState !== "running" || !effectiveRuntimeConfig || !row.cwd) continue;
@@ -2782,13 +2782,13 @@ export async function restartDesiredRuntimeServicesOnStartup(db: Db) {
     try {
       const refs = await startRuntimeServicesForWorkspaceControl({
         db,
-        actor: { id: null, name: "Paperclip", companyId: row.companyId },
+        actor: { id: null, name: "Claw Studio", companyId: row.companyId },
         issue: row.sourceIssueId
           ? {
-              id: row.sourceIssueId,
-              identifier: null,
-              title: row.name,
-            }
+            id: row.sourceIssueId,
+            identifier: null,
+            title: row.name,
+          }
           : null,
         workspace: {
           baseCwd: row.cwd,

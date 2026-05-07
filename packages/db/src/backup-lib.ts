@@ -478,8 +478,8 @@ export function createBufferedTextFileWriter(filePath: string, maxBufferedBytes 
       closed = true;
       bufferedLines = [];
       bufferedBytes = 0;
-      await pendingWrite.catch(() => {});
-      await filePromise.then((file) => file.close()).catch(() => {});
+      await pendingWrite.catch(() => { });
+      await filePromise.then((file) => file.close()).catch(() => { });
       if (existsSync(filePath)) {
         try {
           unlinkSync(filePath);
@@ -552,7 +552,7 @@ export async function runDatabaseBackup(opts: RunDatabaseBackupOptions): Promise
       emit(STATEMENT_BREAKPOINT);
     };
 
-    emit("-- Paperclip database backup");
+    emit("-- Claw Studio database backup");
     emit(`-- Created: ${new Date().toISOString()}`);
     emit("");
     emitStatement("BEGIN;");
@@ -914,7 +914,7 @@ export async function runDatabaseBackup(opts: RunDatabaseBackupOptions): Promise
         );
         const skipSequenceValue =
           seq.owner_table !== null
-            && excludedTableNames.has(seq.owner_table);
+          && excludedTableNames.has(seq.owner_table);
         if (val[0] && !skipSequenceValue) {
           emitStatement(`SELECT setval('${qualifiedSequenceName.replaceAll("'", "''")}', ${val[0].last_value}, ${val[0].is_called ? "true" : "false"});`);
         }

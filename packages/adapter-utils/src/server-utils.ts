@@ -88,7 +88,7 @@ const MATERIALIZED_SKILL_LOCK_OWNER = "owner.json";
 const MATERIALIZED_SKILL_LOCK_STALE_MS = 30_000;
 
 export const DEFAULT_PAPERCLIP_AGENT_PROMPT_TEMPLATE = [
-  "You are agent {{agent.id}} ({{agent.name}}). Continue your Paperclip work.",
+  "You are agent {{agent.id}} ({{agent.name}}). Continue your Claw Studio work.",
   "",
   "Execution contract:",
   "- Start actionable work in this heartbeat; do not stop at a plan unless the issue asks for planning.",
@@ -157,13 +157,13 @@ function buildManagedSkillOrigin(entry: { required?: boolean }): Pick<
   if (entry.required) {
     return {
       origin: "paperclip_required",
-      originLabel: "Required by Paperclip",
+      originLabel: "Required by Claw Studio",
       readOnly: false,
     };
   }
   return {
     origin: "company_managed",
-    originLabel: "Managed by Paperclip",
+    originLabel: "Managed by Claw Studio",
     readOnly: false,
   };
 }
@@ -495,8 +495,8 @@ function normalizePaperclipWakeExecutionStage(value: unknown): PaperclipWakeExec
       : null;
   const allowedActions = Array.isArray(stage.allowedActions)
     ? stage.allowedActions
-        .filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0)
-        .map((entry) => entry.trim())
+      .filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0)
+      .map((entry) => entry.trim())
     : [];
   const currentParticipant = normalizePaperclipWakeExecutionPrincipal(stage.currentParticipant);
   const returnAssignee = normalizePaperclipWakeExecutionPrincipal(stage.returnAssignee);
@@ -527,32 +527,32 @@ export function normalizePaperclipWakePayload(value: unknown): PaperclipWakePayl
   const payload = parseObject(value);
   const comments = Array.isArray(payload.comments)
     ? payload.comments
-        .map((entry) => normalizePaperclipWakeComment(entry))
-        .filter((entry): entry is PaperclipWakeComment => Boolean(entry))
+      .map((entry) => normalizePaperclipWakeComment(entry))
+      .filter((entry): entry is PaperclipWakeComment => Boolean(entry))
     : [];
   const commentWindow = parseObject(payload.commentWindow);
   const commentIds = Array.isArray(payload.commentIds)
     ? payload.commentIds
-        .filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0)
-        .map((entry) => entry.trim())
+      .filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0)
+      .map((entry) => entry.trim())
     : [];
   const executionStage = normalizePaperclipWakeExecutionStage(payload.executionStage);
   const continuationSummary = normalizePaperclipWakeContinuationSummary(payload.continuationSummary);
   const livenessContinuation = normalizePaperclipWakeLivenessContinuation(payload.livenessContinuation);
   const childIssueSummaries = Array.isArray(payload.childIssueSummaries)
     ? payload.childIssueSummaries
-        .map((entry) => normalizePaperclipWakeChildIssueSummary(entry))
-        .filter((entry): entry is PaperclipWakeChildIssueSummary => Boolean(entry))
+      .map((entry) => normalizePaperclipWakeChildIssueSummary(entry))
+      .filter((entry): entry is PaperclipWakeChildIssueSummary => Boolean(entry))
     : [];
   const unresolvedBlockerIssueIds = Array.isArray(payload.unresolvedBlockerIssueIds)
     ? payload.unresolvedBlockerIssueIds
-        .map((entry) => asString(entry, "").trim())
-        .filter(Boolean)
+      .map((entry) => asString(entry, "").trim())
+      .filter(Boolean)
     : [];
   const unresolvedBlockerSummaries = Array.isArray(payload.unresolvedBlockerSummaries)
     ? payload.unresolvedBlockerSummaries
-        .map((entry) => normalizePaperclipWakeBlockerSummary(entry))
-        .filter((entry): entry is PaperclipWakeBlockerSummary => Boolean(entry))
+      .map((entry) => normalizePaperclipWakeBlockerSummary(entry))
+      .filter((entry): entry is PaperclipWakeBlockerSummary => Boolean(entry))
     : [];
 
   const activeTreeHold = normalizePaperclipWakeTreeHoldSummary(payload.activeTreeHold);
@@ -606,39 +606,39 @@ export function renderPaperclipWakePrompt(
   };
 
   const lines = resumedSession
-      ? [
-        "## Paperclip Resume Delta",
-        "",
-        "You are resuming an existing Paperclip session.",
-        "This heartbeat is scoped to the issue below. Do not switch to another issue until you have handled this wake.",
-        "Focus on the new wake delta below and continue the current task without restating the full heartbeat boilerplate.",
-        "Fetch the API thread only when `fallbackFetchNeeded` is true or you need broader history than this batch.",
-        "",
-        "Execution contract: take concrete action in this heartbeat when the issue is actionable; do not stop at a plan unless planning was requested. Leave durable progress with a clear next action, use child issues instead of polling for long or parallel work, and mark blocked work with the unblock owner/action.",
-        "",
-        `- reason: ${normalized.reason ?? "unknown"}`,
-        `- issue: ${normalized.issue?.identifier ?? normalized.issue?.id ?? "unknown"}${normalized.issue?.title ? ` ${normalized.issue.title}` : ""}`,
-        `- pending comments: ${normalized.includedCount}/${normalized.requestedCount}`,
-        `- latest comment id: ${normalized.latestCommentId ?? "unknown"}`,
-        `- fallback fetch needed: ${normalized.fallbackFetchNeeded ? "yes" : "no"}`,
-      ]
+    ? [
+      "## Claw Studio Resume Delta",
+      "",
+      "You are resuming an existing Claw Studio session.",
+      "This heartbeat is scoped to the issue below. Do not switch to another issue until you have handled this wake.",
+      "Focus on the new wake delta below and continue the current task without restating the full heartbeat boilerplate.",
+      "Fetch the API thread only when `fallbackFetchNeeded` is true or you need broader history than this batch.",
+      "",
+      "Execution contract: take concrete action in this heartbeat when the issue is actionable; do not stop at a plan unless planning was requested. Leave durable progress with a clear next action, use child issues instead of polling for long or parallel work, and mark blocked work with the unblock owner/action.",
+      "",
+      `- reason: ${normalized.reason ?? "unknown"}`,
+      `- issue: ${normalized.issue?.identifier ?? normalized.issue?.id ?? "unknown"}${normalized.issue?.title ? ` ${normalized.issue.title}` : ""}`,
+      `- pending comments: ${normalized.includedCount}/${normalized.requestedCount}`,
+      `- latest comment id: ${normalized.latestCommentId ?? "unknown"}`,
+      `- fallback fetch needed: ${normalized.fallbackFetchNeeded ? "yes" : "no"}`,
+    ]
     : [
-        "## Paperclip Wake Payload",
-        "",
-        "Treat this wake payload as the highest-priority change for the current heartbeat.",
-        "This heartbeat is scoped to the issue below. Do not switch to another issue until you have handled this wake.",
-        "Before generic repo exploration or boilerplate heartbeat updates, acknowledge the latest comment and explain how it changes your next action.",
-        "Use this inline wake data first before refetching the issue thread.",
-        "Only fetch the API thread when `fallbackFetchNeeded` is true or you need broader history than this batch.",
-        "",
-        "Execution contract: take concrete action in this heartbeat when the issue is actionable; do not stop at a plan unless planning was requested. Leave durable progress with a clear next action, use child issues instead of polling for long or parallel work, and mark blocked work with the unblock owner/action.",
-        "",
-        `- reason: ${normalized.reason ?? "unknown"}`,
-        `- issue: ${normalized.issue?.identifier ?? normalized.issue?.id ?? "unknown"}${normalized.issue?.title ? ` ${normalized.issue.title}` : ""}`,
-        `- pending comments: ${normalized.includedCount}/${normalized.requestedCount}`,
-        `- latest comment id: ${normalized.latestCommentId ?? "unknown"}`,
-        `- fallback fetch needed: ${normalized.fallbackFetchNeeded ? "yes" : "no"}`,
-      ];
+      "## Claw Studio Wake Payload",
+      "",
+      "Treat this wake payload as the highest-priority change for the current heartbeat.",
+      "This heartbeat is scoped to the issue below. Do not switch to another issue until you have handled this wake.",
+      "Before generic repo exploration or boilerplate heartbeat updates, acknowledge the latest comment and explain how it changes your next action.",
+      "Use this inline wake data first before refetching the issue thread.",
+      "Only fetch the API thread when `fallbackFetchNeeded` is true or you need broader history than this batch.",
+      "",
+      "Execution contract: take concrete action in this heartbeat when the issue is actionable; do not stop at a plan unless planning was requested. Leave durable progress with a clear next action, use child issues instead of polling for long or parallel work, and mark blocked work with the unblock owner/action.",
+      "",
+      `- reason: ${normalized.reason ?? "unknown"}`,
+      `- issue: ${normalized.issue?.identifier ?? normalized.issue?.id ?? "unknown"}${normalized.issue?.title ? ` ${normalized.issue.title}` : ""}`,
+      `- pending comments: ${normalized.includedCount}/${normalized.requestedCount}`,
+      `- latest comment id: ${normalized.latestCommentId ?? "unknown"}`,
+      `- fallback fetch needed: ${normalized.fallbackFetchNeeded ? "yes" : "no"}`,
+    ];
 
   if (normalized.issue?.status) {
     lines.push(`- issue status: ${normalized.issue.status}`);
@@ -1120,7 +1120,7 @@ export async function listPaperclipSkillEntries(
         source: skillDir,
         required,
         requiredReason: required
-          ? "Bundled Paperclip skills are always available for local adapters."
+          ? "Bundled Claw Studio skills are always available for local adapters."
           : null,
       };
     }));
@@ -1196,7 +1196,7 @@ export function buildPersistentSkillSnapshot(
 
   for (const desiredSkill of desiredSkills) {
     if (availableByKey.has(desiredSkill)) continue;
-    warnings.push(`Desired skill "${desiredSkill}" is not available from the Paperclip skills directory.`);
+    warnings.push(`Desired skill "${desiredSkill}" is not available from the Claw Studio skills directory.`);
     entries.push({
       key: desiredSkill,
       runtimeName: null,
@@ -1205,7 +1205,7 @@ export function buildPersistentSkillSnapshot(
       state: "missing",
       sourcePath: null,
       targetPath: null,
-      detail: "Paperclip cannot find this skill in the local runtime skills directory.",
+      detail: "Claw Studio cannot find this skill in the local runtime skills directory.",
       origin: "external_unknown",
       originLabel: "External or unavailable",
       readOnly: false,
@@ -1305,9 +1305,9 @@ export function readPaperclipSkillSyncPreference(config: Record<string, unknown>
   const desiredValues = syncConfig.desiredSkills;
   const desired = Array.isArray(desiredValues)
     ? desiredValues
-        .filter((value): value is string => typeof value === "string")
-        .map((value) => value.trim())
-        .filter(Boolean)
+      .filter((value): value is string => typeof value === "string")
+      .map((value) => value.trim())
+      .filter(Boolean)
     : [];
   return {
     explicit: Object.prototype.hasOwnProperty.call(raw, "desiredSkills"),
@@ -1471,7 +1471,7 @@ async function acquireMaterializeLock(lockDir: string): Promise<() => Promise<vo
       if (code !== "EEXIST") throw err;
       if (await removeStaleMaterializeLock(lockDir, MATERIALIZED_SKILL_LOCK_STALE_MS)) continue;
       if (Date.now() >= deadline) {
-        throw new Error(`Timed out waiting for Paperclip skill materialization lock at ${lockDir}`);
+        throw new Error(`Timed out waiting for Claw Studio skill materialization lock at ${lockDir}`);
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
@@ -1504,7 +1504,7 @@ async function removeStaleMaterializeLock(lockDir: string, staleMs: number): Pro
     shouldRemove = !stat || Date.now() - stat.mtimeMs > staleMs;
   }
   if (!shouldRemove) return false;
-  await fs.rm(lockDir, { recursive: true, force: true }).catch(() => {});
+  await fs.rm(lockDir, { recursive: true, force: true }).catch(() => { });
   return true;
 }
 
@@ -1530,7 +1530,7 @@ export async function materializePaperclipSkillCopy(
     throw new Error("Refusing to materialize a skill root that is itself a symlink.");
   }
   if (!rootStat.isDirectory()) {
-    throw new Error("Paperclip skills must be directories.");
+    throw new Error("Claw Studio skills must be directories.");
   }
 
   const result: MaterializedPaperclipSkillCopyResult = {
@@ -1565,7 +1565,7 @@ export async function materializePaperclipSkillCopy(
       await fs.copyFile(sourcePath, targetPath, fsConstants.COPYFILE_FICLONE).catch(async () => {
         await fs.copyFile(sourcePath, targetPath);
       });
-      await fs.chmod(targetPath, stat.mode).catch(() => {});
+      await fs.chmod(targetPath, stat.mode).catch(() => { });
       result.copiedFiles += 1;
     }
   }
@@ -1589,7 +1589,7 @@ export async function materializePaperclipSkillCopy(
     await fs.rename(tempRoot, targetRoot);
     return result;
   } finally {
-    await fs.rm(tempRoot, { recursive: true, force: true }).catch(() => {});
+    await fs.rm(tempRoot, { recursive: true, force: true }).catch(() => { });
     await releaseLock();
   }
 }
@@ -1774,13 +1774,13 @@ export async function runChildProcess(
         const timeout =
           opts.timeoutSec > 0
             ? setTimeout(() => {
-                timedOut = true;
-                clearTerminalCleanupTimers();
-                signalRunningProcess({ child, processGroupId }, "SIGTERM");
-                setTimeout(() => {
-                  signalRunningProcess({ child, processGroupId }, "SIGKILL");
-                }, Math.max(1, opts.graceSec) * 1000);
-              }, opts.timeoutSec * 1000)
+              timedOut = true;
+              clearTerminalCleanupTimers();
+              signalRunningProcess({ child, processGroupId }, "SIGTERM");
+              setTimeout(() => {
+                signalRunningProcess({ child, processGroupId }, "SIGKILL");
+              }, Math.max(1, opts.graceSec) * 1000);
+            }, opts.timeoutSec * 1000)
             : null;
 
         child.stdout?.on("data", (chunk: unknown) => {
@@ -1850,15 +1850,15 @@ export async function runChildProcess(
             void Promise.resolve()
               .then(() => target.cleanup?.())
               .finally(() => {
-              resolve({
-                exitCode: code,
-                signal,
-                timedOut,
-                stdout,
-                stderr,
-                pid: child.pid ?? null,
-                startedAt,
-              });
+                resolve({
+                  exitCode: code,
+                  signal,
+                  timedOut,
+                  stdout,
+                  stderr,
+                  pid: child.pid ?? null,
+                  startedAt,
+                });
               });
           });
         });

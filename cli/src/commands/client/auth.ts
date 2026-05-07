@@ -17,8 +17,8 @@ interface AuthLoginOptions extends BaseClientOptions {
   instanceAdmin?: boolean;
 }
 
-interface AuthLogoutOptions extends BaseClientOptions {}
-interface AuthWhoamiOptions extends BaseClientOptions {}
+interface AuthLogoutOptions extends BaseClientOptions { }
+interface AuthWhoamiOptions extends BaseClientOptions { }
 
 export function registerClientAuthCommands(auth: Command): void {
   addCommonClientOptions(
@@ -33,7 +33,7 @@ export function registerClientAuthCommands(auth: Command): void {
             apiBase: ctx.api.apiBase,
             requestedAccess: opts.instanceAdmin ? "instance_admin_required" : "board",
             requestedCompanyId: ctx.companyId ?? null,
-            command: "paperclipai auth login",
+            command: "clawstudio auth login",
           });
           printOutput(
             {

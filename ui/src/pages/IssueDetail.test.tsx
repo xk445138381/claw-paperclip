@@ -929,13 +929,13 @@ describe("IssueDetail", () => {
     await flushReact();
 
     await waitForAssertion(() => {
-      expect(container.textContent).toContain("Subtree pause is active.");
+      expect(container.textContent).toContain("子树暂停已生效。");
       expect(mockIssuesListRender.mock.calls.at(-1)?.[0].issueBadgeById.get("child-1")).toBe("Paused");
       expect(mockIssuesListRender.mock.calls.at(-1)?.[0].showProgressSummary).toBe(true);
     });
 
     const resumeButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.trim() === "Resume subtree");
+      .find((button) => button.textContent?.trim() === "恢复子树");
     expect(resumeButton).toBeTruthy();
 
     await act(async () => {
@@ -944,7 +944,7 @@ describe("IssueDetail", () => {
     await flushReact();
 
     const applyResumeButton = Array.from(container.querySelectorAll("button"))
-      .filter((button) => button.textContent?.trim() === "Resume subtree")
+      .filter((button) => button.textContent?.trim() === "恢复子树")
       .at(-1);
     expect(applyResumeButton).toBeTruthy();
     expect(container.textContent).toContain("CodexCoder");
@@ -961,11 +961,11 @@ describe("IssueDetail", () => {
     });
     expect(mockIssuesApi.getTreeControlState.mock.calls.length).toBeGreaterThanOrEqual(2);
     expect(mockPushToast).toHaveBeenCalledWith(expect.objectContaining({
-      title: "Subtree resumed",
+      title: "子树已恢复",
       body: "Ready to continue",
     }));
     await waitForAssertion(() => {
-      expect(container.textContent).not.toContain("Subtree pause is active.");
+      expect(container.textContent).not.toContain("子树暂停已生效。");
       expect(mockIssuesListRender.mock.calls.at(-1)?.[0].issueBadgeById.has("child-1")).toBe(false);
     });
   });
@@ -1008,7 +1008,7 @@ describe("IssueDetail", () => {
     await flushReact();
     await flushReact();
 
-    const moreButton = container.querySelector('button[aria-label="More issue actions"]') as HTMLButtonElement | null;
+    const moreButton = container.querySelector('button[aria-label="更多任务操作"]') as HTMLButtonElement | null;
     expect(moreButton).toBeTruthy();
 
     await act(async () => {
@@ -1017,7 +1017,7 @@ describe("IssueDetail", () => {
     await flushReact();
 
     const pauseMenuButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.trim() === "Pause subtree...");
+      .find((button) => button.textContent?.trim() === "暂停子树...");
     expect(pauseMenuButton).toBeTruthy();
 
     await act(async () => {
@@ -1036,10 +1036,10 @@ describe("IssueDetail", () => {
     expect(container.textContent).not.toContain("Active runs cancelled");
     expect(container.textContent).toContain("Paused child");
     expect(container.textContent).toContain("Completed child");
-    expect(container.textContent).toContain("Complete");
+    expect(container.textContent).toContain("已完成");
 
     const pauseApplyButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.trim() === "Pause and stop work");
+      .find((button) => button.textContent?.trim() === "暂停并停止工作");
     expect(pauseApplyButton).toBeTruthy();
 
     await act(async () => {
@@ -1097,12 +1097,12 @@ describe("IssueDetail", () => {
     await flushReact();
 
     expect(mockIssueChatThreadRender.mock.calls.at(-1)?.[0]).toMatchObject({
-      stopRunLabel: "Pause work",
-      stoppingRunLabel: "Pausing...",
+      stopRunLabel: "暂停工作",
+      stoppingRunLabel: "暂停中...",
     });
 
     const chatPauseButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.trim() === "Pause work");
+      .find((button) => button.textContent?.trim() === "暂停工作");
     expect(chatPauseButton).toBeTruthy();
 
     await act(async () => {
@@ -1117,7 +1117,7 @@ describe("IssueDetail", () => {
       metadata: { source: "issue_active_run_control", runId: "run-active-1" },
     });
 
-    const moreButton = container.querySelector('button[aria-label="More issue actions"]') as HTMLButtonElement | null;
+    const moreButton = container.querySelector('button[aria-label="更多任务操作"]') as HTMLButtonElement | null;
     expect(moreButton).toBeTruthy();
     await act(async () => {
       moreButton!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
@@ -1125,7 +1125,7 @@ describe("IssueDetail", () => {
     await flushReact();
 
     const pauseMenuButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.trim() === "Pause work...");
+      .find((button) => button.textContent?.trim() === "暂停工作...");
     expect(pauseMenuButton).toBeTruthy();
   });
 
@@ -1175,13 +1175,13 @@ describe("IssueDetail", () => {
     await flushReact();
 
     await waitForAssertion(() => {
-      expect(container.textContent).toContain("Paused by board.");
+      expect(container.textContent).toContain("已由看板暂停。");
       expect(container.textContent).toContain("in_review");
-      expect(container.textContent).not.toContain("Subtree pause is active.");
+      expect(container.textContent).not.toContain("子树暂停已生效。");
     });
 
     const resumeButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.trim() === "Resume work");
+      .find((button) => button.textContent?.trim() === "恢复工作");
     expect(resumeButton).toBeTruthy();
 
     await act(async () => {
@@ -1194,7 +1194,7 @@ describe("IssueDetail", () => {
     expect(wakeCheckbox?.checked).toBe(true);
 
     const applyResumeButton = Array.from(container.querySelectorAll("button"))
-      .filter((button) => button.textContent?.trim() === "Resume work")
+      .filter((button) => button.textContent?.trim() === "恢复工作")
       .at(-1);
     expect(applyResumeButton).toBeTruthy();
 
@@ -1260,7 +1260,7 @@ describe("IssueDetail", () => {
     await flushReact();
     await flushReact();
 
-    const moreButton = container.querySelector('button[aria-label="More issue actions"]') as HTMLButtonElement | null;
+    const moreButton = container.querySelector('button[aria-label="更多任务操作"]') as HTMLButtonElement | null;
     expect(moreButton).toBeTruthy();
 
     await act(async () => {
@@ -1269,7 +1269,7 @@ describe("IssueDetail", () => {
     await flushReact();
 
     const restoreMenuButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.trim() === "Restore subtree...");
+      .find((button) => button.textContent?.trim() === "恢复子树...");
     expect(restoreMenuButton).toBeTruthy();
 
     await act(async () => {
@@ -1282,11 +1282,11 @@ describe("IssueDetail", () => {
       mode: "restore",
       releasePolicy: { strategy: "manual" },
     });
-    expect(container.textContent).toContain("Restore issues cancelled by this subtree operation so work can resume.");
+    expect(container.textContent).toContain("恢复由此子树操作取消的任务，让工作可以继续。");
     expect(container.textContent).toContain("Cancelled child");
 
     const restoreApplyButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.trim() === "Restore 1 issues");
+      .find((button) => button.textContent?.trim() === "恢复 1 个任务");
     expect(restoreApplyButton).toBeTruthy();
 
     await act(async () => {
@@ -1332,7 +1332,7 @@ describe("IssueDetail", () => {
     await flushReact();
 
     const cancelMenuButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.trim() === "Cancel subtree...");
+      .find((button) => button.textContent?.trim() === "取消子树...");
     expect(cancelMenuButton).toBeTruthy();
 
     await act(async () => {
@@ -1356,13 +1356,13 @@ describe("IssueDetail", () => {
       .find((element) =>
         typeof element.className === "string"
         && element.className.includes("overflow-y-auto")
-        && element.textContent?.includes("Reason (optional)"),
+        && element.textContent?.includes("原因（可选）"),
       );
     expect(bodyScrollRegion?.className).toContain("min-h-0");
     expect(bodyScrollRegion?.className).toContain("overscroll-contain");
 
     const cancelApplyButton = Array.from(dialogContent!.querySelectorAll("button"))
-      .find((button) => button.textContent?.trim() === "Cancel 24 issues") as HTMLButtonElement | undefined;
+      .find((button) => button.textContent?.trim() === "取消 24 个任务") as HTMLButtonElement | undefined;
     expect(cancelApplyButton).toBeTruthy();
     expect(cancelApplyButton!.disabled).toBe(true);
 
@@ -1378,7 +1378,7 @@ describe("IssueDetail", () => {
       .find((element) =>
         typeof element.className === "string"
         && element.className.includes("border-t")
-        && element.textContent?.includes("Close"),
+        && element.textContent?.includes("关闭"),
       );
     expect(footer?.className).toContain("bg-background");
   });

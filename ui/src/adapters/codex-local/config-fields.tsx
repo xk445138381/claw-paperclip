@@ -16,7 +16,7 @@ import {
 const inputClass =
   "w-full rounded-md border border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40";
 const instructionsFileHint =
-  "Absolute path to a markdown file (e.g. AGENTS.md) that defines this agent's behavior. Injected into the system prompt at runtime. Note: Codex may still auto-apply repo-scoped AGENTS.md files from the workspace.";
+  "定义此智能体行为的 Markdown 文件绝对路径（例如 AGENTS.md），会在运行时注入系统提示。注意：Codex 仍可能自动应用工作区中的仓库级 AGENTS.md。";
 
 export function CodexLocalConfigFields({
   mode,
@@ -42,25 +42,25 @@ export function CodexLocalConfigFields({
   const fastModeSupported = isCodexLocalFastModeSupported(currentModel);
   const supportedModelsLabel = CODEX_LOCAL_FAST_MODE_SUPPORTED_MODELS.join(", ");
   const fastModeMessage = fastModeManualModel
-    ? "Fast mode will be passed through for this manual model. If Codex rejects it, turn the toggle off."
+    ? "快速模式会透传给这个手动模型。如果 Codex 拒绝该参数，请关闭此开关。"
     : fastModeSupported
-      ? "Fast mode consumes credits/tokens much faster than standard Codex runs."
-      : `Fast mode currently only works on ${supportedModelsLabel} or manual model IDs. Paperclip will ignore this toggle until the model is switched.`;
+      ? "快速模式会比标准 Codex 运行更快消耗额度/Token。"
+      : `快速模式目前仅适用于 ${supportedModelsLabel} 或手动模型 ID。切换模型前，Claw Studio 会忽略此开关。`;
 
   return (
     <>
       {!hideInstructionsFile && (
-        <Field label="Agent instructions file" hint={instructionsFileHint}>
+        <Field label="智能体指令文件" hint={instructionsFileHint}>
           <div className="flex items-center gap-2">
             <DraftInput
               value={
                 isCreate
                   ? values!.instructionsFilePath ?? ""
                   : eff(
-                      "adapterConfig",
-                      "instructionsFilePath",
-                      String(config.instructionsFilePath ?? ""),
-                    )
+                    "adapterConfig",
+                    "instructionsFilePath",
+                    String(config.instructionsFilePath ?? ""),
+                  )
               }
               onCommit={(v) =>
                 isCreate
@@ -76,16 +76,16 @@ export function CodexLocalConfigFields({
         </Field>
       )}
       <ToggleField
-        label="Bypass sandbox"
+        label="绕过沙盒"
         hint={help.dangerouslyBypassSandbox}
         checked={
           isCreate
             ? values!.dangerouslyBypassSandbox
             : eff(
-                "adapterConfig",
-                "dangerouslyBypassApprovalsAndSandbox",
-                bypassEnabled,
-              )
+              "adapterConfig",
+              "dangerouslyBypassApprovalsAndSandbox",
+              bypassEnabled,
+            )
         }
         onChange={(v) =>
           isCreate
@@ -94,7 +94,7 @@ export function CodexLocalConfigFields({
         }
       />
       <ToggleField
-        label="Enable search"
+        label="启用搜索"
         hint={help.search}
         checked={
           isCreate
@@ -108,7 +108,7 @@ export function CodexLocalConfigFields({
         }
       />
       <ToggleField
-        label="Fast mode"
+        label="快速模式"
         hint={help.fastMode}
         checked={fastModeEnabled}
         onChange={(v) =>

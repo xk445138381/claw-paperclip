@@ -21,6 +21,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, SlidersHorizontal } from "lucide-react";
 import type { Goal, Project } from "@clawstudio/shared";
 
+const goalLevelLabels: Record<string, string> = {
+  company: "公司",
+  team: "团队",
+  agent: "智能体",
+  task: "任务",
+};
+
 interface GoalPropertiesToggleButtonProps {
   panelVisible: boolean;
   onShowProperties: () => void;
@@ -39,7 +46,7 @@ export function GoalPropertiesToggleButton({
         panelVisible ? "opacity-0 pointer-events-none w-0 overflow-hidden" : "opacity-100",
       )}
       onClick={onShowProperties}
-      title="Show properties"
+      title="显示属性"
     >
       <SlidersHorizontal className="h-4 w-4" />
     </Button>
@@ -99,7 +106,7 @@ export function GoalDetail() {
 
   const uploadImage = useMutation({
     mutationFn: async (file: File) => {
-      if (!resolvedCompanyId) throw new Error("No company selected");
+      if (!resolvedCompanyId) throw new Error("未选择公司");
       return assetsApi.uploadImage(
         resolvedCompanyId,
         file,
@@ -118,8 +125,8 @@ export function GoalDetail() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Goals", href: "/goals" },
-      { label: goal?.title ?? goalId ?? "Goal" }
+      { label: "目标", href: "/goals" },
+      { label: goal?.title ?? goalId ?? "目标" }
     ]);
   }, [setBreadcrumbs, goal, goalId]);
 
@@ -144,7 +151,7 @@ export function GoalDetail() {
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <span className="text-xs uppercase text-muted-foreground">
-            {goal.level}
+            {goalLevelLabels[goal.level] ?? goal.level}
           </span>
           <StatusBadge status={goal.status} />
           <div className="ml-auto">
@@ -167,7 +174,7 @@ export function GoalDetail() {
           onSave={(description) => updateGoal.mutate({ description })}
           as="p"
           className="text-sm text-muted-foreground"
-          placeholder="Add a description..."
+          placeholder="添加描述..."
           multiline
           imageUploadHandler={async (file) => {
             const asset = await uploadImage.mutateAsync(file);
@@ -179,10 +186,10 @@ export function GoalDetail() {
       <Tabs defaultValue="children">
         <TabsList>
           <TabsTrigger value="children">
-            Sub-Goals ({childGoals.length})
+            子目标 ({childGoals.length})
           </TabsTrigger>
           <TabsTrigger value="projects">
-            Projects ({linkedProjects.length})
+            项目 ({linkedProjects.length})
           </TabsTrigger>
         </TabsList>
 
@@ -194,11 +201,11 @@ export function GoalDetail() {
               onClick={() => openNewGoal({ parentId: goalId })}
             >
               <Plus className="h-3.5 w-3.5 mr-1.5" />
-              Sub Goal
+              新建子目标
             </Button>
           </div>
           {childGoals.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No sub-goals.</p>
+            <p className="text-sm text-muted-foreground">暂无子目标。</p>
           ) : (
             <GoalTree goals={childGoals} goalLink={(g) => `/goals/${g.id}`} />
           )}
@@ -206,7 +213,7 @@ export function GoalDetail() {
 
         <TabsContent value="projects" className="mt-4">
           {linkedProjects.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No linked projects.</p>
+            <p className="text-sm text-muted-foreground">暂无关联项目。</p>
           ) : (
             <div className="border border-border">
               {linkedProjects.map((project) => (

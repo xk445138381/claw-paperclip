@@ -16,6 +16,7 @@ const mockAuthApi = vi.hoisted(() => ({
 
 const mockAccessApi = vi.hoisted(() => ({
   getCurrentBoardAccess: vi.fn(),
+  claimInitialInstanceAdmin: vi.fn(),
 }));
 
 vi.mock("./api/health", () => ({
@@ -98,7 +99,7 @@ describe("CloudAccessGate", () => {
     await flushReact();
     await flushReact();
 
-    expect(container.textContent).toContain("No company access");
+    expect(container.textContent).toContain("无公司访问权限");
     expect(container.textContent).not.toContain("Outlet content");
 
     await act(async () => {
@@ -137,7 +138,99 @@ describe("CloudAccessGate", () => {
     await flushReact();
 
     expect(container.textContent).toContain("Outlet content");
-    expect(container.textContent).not.toContain("No company access");
+    expect(container.textContent).not.toContain("无公司访问权限");
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  it("lets a signed-in user claim the initial instance admin role during bootstrap pending", async () => {
+    mockHealthApi.get.mockResolvedValue({
+      status: "ok",
+      deploymentMode: "authenticated",
+      bootstrapStatus: "bootstrap_pending",
+      bootstrapInviteActive: true,
+    });
+    mockAuthApi.getSession.mockResolvedValue({
+      session: { id: "session-1", userId: "user-1" },
+      user: { id: "user-1", email: "user@example.com", name: "User", image: null },
+    });
+    mockAccessApi.getCurrentBoardAccess.mockResolvedValue({
+      user: { id: "user-1", email: "user@example.com", name: "User", image: null },
+      userId: "user-1",
+      isInstanceAdmin: true,
+      companyIds: ["company-1"],
+      source: "session",
+      keyId: null,
+    });
+    mockAccessApi.claimInitialInstanceAdmin.mockResolvedValue({
+      claimed: true,
+      userId: "user-1",
+      roleId: "role-1",
+    });
+
+    const root = createRoot(container);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <CloudAccessGate />
+        </QueryClientProvider>,
+      );
+    });
+    await flushReact();
+    await flushReact();
+    await flushReact();
+
+    const button = Array.from(container.querySelectorAll("button")).find((entry) =>
+      entry.textContent?.includes("认领首个实例管理员"),
+    );
+    expect(button).toBeTruthy();
+
+    await act(async () => {
+      button!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    await flushReact();
+    await flushReact();
+
+    expect(mockAccessApi.claimInitialInstanceAdmin).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  it("redirects unauthenticated users to auth before showing bootstrap pending gate", async () => {
+    mockHealthApi.get.mockResolvedValue({
+      status: "ok",
+      deploymentMode: "authenticated",
+      bootstrapStatus: "bootstrap_pending",
+      bootstrapInviteActive: true,
+    });
+    mockAuthApi.getSession.mockResolvedValue(null);
+
+    const root = createRoot(container);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <CloudAccessGate />
+        </QueryClientProvider>,
+      );
+    });
+    await flushReact();
+    await flushReact();
+    await flushReact();
+
+    expect(container.textContent).toContain("Navigate:/auth?next=%2Finstance%2Fsettings%2Fgeneral");
+    expect(container.textContent).not.toContain("需要完成实例设置");
 
     await act(async () => {
       root.unmount();

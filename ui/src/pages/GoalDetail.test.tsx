@@ -10,7 +10,7 @@ describe("GoalPropertiesToggleButton", () => {
       <GoalPropertiesToggleButton panelVisible={false} onShowProperties={() => {}} />,
     );
 
-    expect(html).toContain('title="Show properties"');
+    expect(html).toContain('title="显示属性"');
     expect(html).toContain("opacity-100");
   });
 

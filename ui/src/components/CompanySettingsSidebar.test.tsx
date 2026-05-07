@@ -103,29 +103,29 @@ describe("CompanySettingsSidebar", () => {
     await flushReact();
 
     expect(container.textContent).toContain("Paperclip");
-    expect(container.textContent).toContain("Company Settings");
-    expect(container.textContent).toContain("General");
-    expect(container.textContent).toContain("Environments");
-    expect(container.textContent).toContain("Access");
-    expect(container.textContent).toContain("Invites");
+    expect(container.textContent).toContain("公司设置");
+    expect(container.textContent).toContain("常规");
+    expect(container.textContent).toContain("环境");
+    expect(container.textContent).toContain("访问权限");
+    expect(container.textContent).toContain("邀请");
     expect(sidebarNavItemMock).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "/company/settings",
-        label: "General",
+        label: "常规",
         end: true,
       }),
     );
     expect(sidebarNavItemMock).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "/company/settings/environments",
-        label: "Environments",
+        label: "环境",
         end: true,
       }),
     );
     expect(sidebarNavItemMock).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "/company/settings/access",
-        label: "Access",
+        label: "访问权限",
         badge: 2,
         end: true,
       }),
@@ -133,7 +133,7 @@ describe("CompanySettingsSidebar", () => {
     expect(sidebarNavItemMock).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "/company/settings/invites",
-        label: "Invites",
+        label: "邀请",
         end: true,
       }),
     );

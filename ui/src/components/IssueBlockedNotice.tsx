@@ -14,7 +14,6 @@ export function IssueBlockedNotice({
 }) {
   if (blockers.length === 0 && issueStatus !== "blocked") return null;
 
-  const blockerLabel = blockers.length === 1 ? "the linked issue" : "the linked issues";
   const terminalBlockers = blockers
     .flatMap((blocker) => blocker.terminalBlockers ?? [])
     .filter((blocker, index, all) => all.findIndex((candidate) => candidate.id === blocker.id) === index);
@@ -70,10 +69,10 @@ export function IssueBlockedNotice({
             {blockers.length > 0
               ? isStalled
                 ? stalledLeafBlockers.length > 1
-                  ? <>Work on this issue is blocked by {blockerLabel}, but the chain is stalled in review without a clear next step. Resolve the stalled reviews below or remove them as blockers.</>
-                  : <>Work on this issue is blocked by {blockerLabel}, but the chain is stalled in review without a clear next step. Resolve the stalled review below or remove it as a blocker.</>
-                : <>Work on this issue is blocked by {blockerLabel} until {blockers.length === 1 ? "it is" : "they are"} complete. Comments still wake the assignee for questions or triage.</>
-              : <>Work on this issue is blocked until it is moved back to todo. Comments still wake the assignee for questions or triage.</>}
+                  ? <>此任务被关联任务阻塞，且阻塞链在复核中停滞，尚无明确下一步。请处理下方停滞的复核，或将它们从阻塞项中移除。</>
+                  : <>此任务被关联任务阻塞，且阻塞链在复核中停滞，尚无明确下一步。请处理下方停滞的复核，或将它从阻塞项中移除。</>
+                : <>此任务被关联任务阻塞，需等{blockers.length === 1 ? "该任务" : "这些任务"}完成后才能继续。评论仍会唤醒负责人处理问题或分诊。</>
+              : <>此任务已阻塞，需移回待办后才能继续。评论仍会唤醒负责人处理问题或分诊。</>}
           </p>
           {blockers.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
@@ -83,14 +82,14 @@ export function IssueBlockedNotice({
           {showStalledRow ? (
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
               <span className="text-xs font-medium text-amber-800 dark:text-amber-200">
-                Stalled in review
+                复核已停滞
               </span>
               {stalledLeafBlockers.map(renderBlockerChip)}
             </div>
           ) : terminalBlockers.length > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
               <span className="text-xs font-medium text-amber-800 dark:text-amber-200">
-                Ultimately waiting on
+                最终等待
               </span>
               {terminalBlockers.map(renderBlockerChip)}
             </div>

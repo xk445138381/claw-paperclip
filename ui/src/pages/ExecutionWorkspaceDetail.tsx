@@ -94,14 +94,14 @@ function parseWorkspaceRuntimeJson(value: string) {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return {
         ok: false as const,
-        error: "Workspace commands JSON must be a JSON object.",
+        error: "工作区命令 JSON 必须是 JSON 对象。",
       };
     }
     return { ok: true as const, value: parsed as Record<string, unknown> };
   } catch (error) {
     return {
       ok: false as const,
-      error: error instanceof Error ? error.message : "Invalid JSON.",
+      error: error instanceof Error ? error.message : "JSON 无效。",
     };
   }
 }
@@ -168,7 +168,7 @@ function validateForm(form: WorkspaceFormState) {
     try {
       new URL(repoUrl);
     } catch {
-      return "Repo URL must be a valid URL.";
+      return "仓库 URL 必须是有效 URL。";
     }
   }
 
@@ -219,12 +219,50 @@ function StatusPill({ children, className }: { children: React.ReactNode; classN
   );
 }
 
+function workspaceModeLabel(mode: string | null | undefined) {
+  const labels: Record<string, string> = {
+    shared_workspace: "共享工作区",
+    isolated_workspace: "隔离工作区",
+    operator_branch: "操作者分支",
+    adapter_managed: "适配器托管",
+    cloud_sandbox: "云沙箱",
+  };
+  return mode ? labels[mode] ?? mode.replace(/_/g, " ") : "工作区";
+}
+
+function providerTypeLabel(providerType: string | null | undefined) {
+  const labels: Record<string, string> = {
+    local: "本地",
+    local_fs: "本地文件系统",
+    local_process: "本地进程",
+    github: "GitHub",
+    external: "外部",
+  };
+  return providerType ? labels[providerType] ?? providerType.replace(/_/g, " ") : "未知提供方";
+}
+
+function workspaceStatusLabel(status: string | null | undefined) {
+  const labels: Record<string, string> = {
+    active: "活跃",
+    idle: "空闲",
+    in_review: "评审中",
+    archived: "已归档",
+    cleanup_failed: "清理失败",
+    pending: "待处理",
+    running: "运行中",
+    succeeded: "成功",
+    failed: "失败",
+    cancelled: "已取消",
+  };
+  return status ? labels[status] ?? status.replace(/_/g, " ") : "未知状态";
+}
+
 function MonoValue({ value, copy }: { value: string; copy?: boolean }) {
   return (
     <div className="inline-flex max-w-full items-start gap-2">
       <span className="break-all font-mono text-xs">{value}</span>
       {copy ? (
-        <CopyText text={value} className="shrink-0 text-muted-foreground hover:text-foreground" copiedLabel="Copied">
+        <CopyText text={value} className="shrink-0 text-muted-foreground hover:text-foreground" copiedLabel="已复制">
           <Copy className="h-3.5 w-3.5" />
         </CopyText>
       ) : null}
@@ -389,9 +427,9 @@ export function ExecutionWorkspaceDetail() {
   useEffect(() => {
     if (!workspace) return;
     const crumbs = [
-      { label: "Projects", href: "/projects" },
+      { label: "项目", href: "/projects" },
       ...(project ? [{ label: project.name, href: `/projects/${projectRef}` }] : []),
-      ...(project ? [{ label: "Workspaces", href: `/projects/${projectRef}/workspaces` }] : []),
+      ...(project ? [{ label: "工作区", href: `/projects/${projectRef}/workspaces` }] : []),
       { label: workspace.name },
     ];
     setBreadcrumbs(crumbs);
@@ -413,7 +451,7 @@ export function ExecutionWorkspaceDetail() {
       setErrorMessage(null);
     },
     onError: (error) => {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to save execution workspace.");
+      setErrorMessage(error instanceof Error ? error.message : "保存执行工作区失败。");
     },
   });
   const workspaceOperationsQuery = useQuery({
@@ -431,25 +469,25 @@ export function ExecutionWorkspaceDetail() {
       setRuntimeActionErrorMessage(null);
       setRuntimeActionMessage(
         request.action === "run"
-          ? "Workspace job completed."
+          ? "工作区作业已完成。"
           : request.action === "stop"
-            ? "Workspace service stopped."
+            ? "工作区服务已停止。"
             : request.action === "restart"
-              ? "Workspace service restarted."
-              : "Workspace service started.",
+              ? "工作区服务已重启。"
+              : "工作区服务已启动。",
       );
     },
     onError: (error) => {
       setRuntimeActionMessage(null);
-      setRuntimeActionErrorMessage(error instanceof Error ? error.message : "Failed to control workspace commands.");
+      setRuntimeActionErrorMessage(error instanceof Error ? error.message : "控制工作区命令失败。");
     },
   });
 
-  if (workspaceQuery.isLoading) return <p className="text-sm text-muted-foreground">Loading workspace…</p>;
+  if (workspaceQuery.isLoading) return <p className="text-sm text-muted-foreground">正在加载工作区...</p>;
   if (workspaceQuery.error) {
     return (
       <p className="text-sm text-destructive">
-        {workspaceQuery.error instanceof Error ? workspaceQuery.error.message : "Failed to load workspace"}
+        {workspaceQuery.error instanceof Error ? workspaceQuery.error.message : "加载工作区失败"}
       </p>
     );
   }
@@ -472,14 +510,14 @@ export function ExecutionWorkspaceDetail() {
       if (storedTab === "issues" || storedTab === "configuration" || storedTab === "runtime_logs") {
         cachedTab = storedTab;
       }
-    } catch {}
+    } catch { }
     return <Navigate to={executionWorkspaceTabPath(workspaceId, cachedTab)} replace />;
   }
 
   const handleTabChange = (tab: ExecutionWorkspaceTab) => {
     try {
       localStorage.setItem(`paperclip:execution-workspace-tab:${workspace.id}`, tab);
-    } catch {}
+    } catch { }
     navigate(executionWorkspaceTabPath(workspace.id, tab));
   };
 
@@ -494,7 +532,7 @@ export function ExecutionWorkspaceDetail() {
     try {
       patch = buildWorkspacePatch(initialState, form);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to build workspace update.");
+      setErrorMessage(error instanceof Error ? error.message : "构建工作区更新失败。");
       return;
     }
 
@@ -509,67 +547,67 @@ export function ExecutionWorkspaceDetail() {
           <Button variant="ghost" size="sm" asChild>
             <Link to={project ? `/projects/${projectRef}/workspaces` : "/projects"}>
               <ArrowLeft className="mr-1 h-4 w-4" />
-              Back to all workspaces
+              返回所有工作区
             </Link>
           </Button>
-          <StatusPill>{workspace.mode}</StatusPill>
-          <StatusPill>{workspace.providerType}</StatusPill>
+          <StatusPill>{workspaceModeLabel(workspace.mode)}</StatusPill>
+          <StatusPill>{providerTypeLabel(workspace.providerType)}</StatusPill>
           <StatusPill className={workspace.status === "active" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : undefined}>
-            {workspace.status}
+            {workspaceStatusLabel(workspace.status)}
           </StatusPill>
         </div>
 
         <div className="space-y-2">
           <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-            Execution workspace
+            执行工作区
           </div>
           <h1 className="truncate text-xl font-semibold sm:text-2xl">{workspace.name}</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Configure the concrete runtime workspace that Paperclip reuses for this issue flow.
-            <span className="hidden sm:inline"> These settings stay attached to the execution workspace so future runs can keep local paths, repo refs, provisioning, teardown, and runtime-service behavior in sync with the actual workspace being reused.</span>
+            配置 Claw Studio 为此议题流复用的具体运行工作区。
+            <span className="hidden sm:inline"> 这些设置会随执行工作区保存，让后续运行能让本地路径、仓库引用、预配、清理和运行时服务行为与实际复用的工作区保持一致。</span>
           </p>
         </div>
 
         <Card className="rounded-none">
           <CardHeader>
-            <CardTitle>Services and jobs</CardTitle>
+            <CardTitle>服务与作业</CardTitle>
             <CardDescription>
-              Source: {runtimeConfigSource === "execution_workspace"
-                ? "execution workspace override"
+              来源：{runtimeConfigSource === "execution_workspace"
+                ? "执行工作区覆盖"
                 : runtimeConfigSource === "project_workspace"
-                  ? "project workspace default"
-                  : "none"}
+                  ? "项目工作区默认值"
+                  : "无"}
             </CardDescription>
           </CardHeader>
           <CardContent>
-          <WorkspaceRuntimeControls
-            sections={runtimeControlSections}
-            isPending={controlRuntimeServices.isPending}
-            pendingRequest={pendingRuntimeAction}
-            serviceEmptyMessage={
-              effectiveRuntimeConfig
-                ? "No services have been started for this execution workspace yet."
-                : "No workspace command config is defined for this execution workspace yet."
-            }
-            jobEmptyMessage="No one-shot jobs are configured for this execution workspace yet."
-            disabledHint={
-              canStartRuntimeServices
-                ? null
-                : "Execution workspaces need a working directory before local commands can run, and services also need runtime config."
-            }
-            onAction={(request) => controlRuntimeServices.mutate(request)}
-          />
-          {runtimeActionErrorMessage ? <p className="mt-4 text-sm text-destructive">{runtimeActionErrorMessage}</p> : null}
-          {!runtimeActionErrorMessage && runtimeActionMessage ? <p className="mt-4 text-sm text-muted-foreground">{runtimeActionMessage}</p> : null}
+            <WorkspaceRuntimeControls
+              sections={runtimeControlSections}
+              isPending={controlRuntimeServices.isPending}
+              pendingRequest={pendingRuntimeAction}
+              serviceEmptyMessage={
+                effectiveRuntimeConfig
+                  ? "此执行工作区尚未启动任何服务。"
+                  : "此执行工作区尚未定义工作区命令配置。"
+              }
+              jobEmptyMessage="此执行工作区尚未配置一次性作业。"
+              disabledHint={
+                canStartRuntimeServices
+                  ? null
+                  : "执行工作区需要工作目录才能运行本地命令；服务还需要运行时配置。"
+              }
+              onAction={(request) => controlRuntimeServices.mutate(request)}
+            />
+            {runtimeActionErrorMessage ? <p className="mt-4 text-sm text-destructive">{runtimeActionErrorMessage}</p> : null}
+            {!runtimeActionErrorMessage && runtimeActionMessage ? <p className="mt-4 text-sm text-muted-foreground">{runtimeActionMessage}</p> : null}
           </CardContent>
         </Card>
 
         <Tabs value={activeTab ?? "configuration"} onValueChange={(value) => handleTabChange(value as ExecutionWorkspaceTab)}>
           <PageTabBar
             items={[
-              { value: "configuration", label: "Configuration" },
-              { value: "runtime_logs", label: "Runtime logs" },
-              { value: "issues", label: "Issues" },
+              { value: "configuration", label: "配置" },
+              { value: "runtime_logs", label: "运行日志" },
+              { value: "issues", label: "任务" },
             ]}
             align="start"
             value={activeTab ?? "configuration"}
@@ -581,9 +619,9 @@ export function ExecutionWorkspaceDetail() {
           <div className="space-y-4 sm:space-y-6">
             <Card className="rounded-none">
               <CardHeader>
-                <CardTitle>Workspace settings</CardTitle>
+                <CardTitle>工作区设置</CardTitle>
                 <CardDescription>
-                  Edit the concrete path, repo, branch, provisioning, teardown, and runtime overrides attached to this execution workspace.
+                  编辑此执行工作区绑定的实际路径、仓库、分支、预配、清理和运行时覆盖项。
                 </CardDescription>
                 <CardAction>
                   <Button
@@ -593,343 +631,343 @@ export function ExecutionWorkspaceDetail() {
                     onClick={() => setCloseDialogOpen(true)}
                     disabled={workspace.status === "archived"}
                   >
-                    {workspace.status === "cleanup_failed" ? "Retry close" : "Close workspace"}
+                    {workspace.status === "cleanup_failed" ? "重试关闭" : "关闭工作区"}
                   </Button>
                 </CardAction>
               </CardHeader>
 
               <CardContent>
 
-              <div className="space-y-6">
-                <div className="space-y-4">
-                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">General</div>
-                  <Field label="Workspace name">
-                    <Input
-                      value={form.name}
-                      onChange={(event) => setForm((current) => current ? { ...current, name: event.target.value } : current)}
-                      placeholder="Execution workspace name"
-                    />
-                  </Field>
-                </div>
-
-                <Separator />
-
-                <div className="space-y-4">
-                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Source control</div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Branch name" hint="Useful for isolated worktrees">
+                <div className="space-y-6">
+                  <div className="space-y-4">
+                    <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">常规</div>
+                    <Field label="工作区名称">
                       <Input
-                        className="font-mono"
-                        value={form.branchName}
-                        onChange={(event) => setForm((current) => current ? { ...current, branchName: event.target.value } : current)}
-                        placeholder="PAP-946-workspace"
-                      />
-                    </Field>
-
-                    <Field label="Base ref">
-                      <Input
-                        className="font-mono"
-                        value={form.baseRef}
-                        onChange={(event) => setForm((current) => current ? { ...current, baseRef: event.target.value } : current)}
-                        placeholder="origin/main"
+                        value={form.name}
+                        onChange={(event) => setForm((current) => current ? { ...current, name: event.target.value } : current)}
+                        placeholder="执行工作区名称"
                       />
                     </Field>
                   </div>
 
-                  <Field label="Repo URL">
-                    <Input
-                      value={form.repoUrl}
-                      onChange={(event) => setForm((current) => current ? { ...current, repoUrl: event.target.value } : current)}
-                      placeholder="https://github.com/org/repo"
-                    />
-                  </Field>
-                </div>
+                  <Separator />
 
-                <Separator />
+                  <div className="space-y-4">
+                    <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">源码控制</div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field label="分支名称" hint="适合隔离 worktree">
+                        <Input
+                          className="font-mono"
+                          value={form.branchName}
+                          onChange={(event) => setForm((current) => current ? { ...current, branchName: event.target.value } : current)}
+                          placeholder="PAP-946-workspace"
+                        />
+                      </Field>
 
-                <div className="space-y-4">
-                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Paths</div>
-                  <Field label="Working directory">
-                    <Input
-                      className="font-mono"
-                      value={form.cwd}
-                      onChange={(event) => setForm((current) => current ? { ...current, cwd: event.target.value } : current)}
-                      placeholder="/absolute/path/to/workspace"
-                    />
-                  </Field>
-
-                  <Field label="Provider path / ref">
-                    <Input
-                      className="font-mono"
-                      value={form.providerRef}
-                      onChange={(event) => setForm((current) => current ? { ...current, providerRef: event.target.value } : current)}
-                      placeholder="/path/to/worktree or provider ref"
-                    />
-                  </Field>
-                </div>
-
-                <Separator />
-
-                <div className="space-y-4">
-                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Lifecycle commands</div>
-                  <Field label="Provision command" hint="Runs when Paperclip prepares this execution workspace">
-                    <Textarea
-                      className="min-h-20 font-mono"
-                      value={form.provisionCommand}
-                      onChange={(event) => setForm((current) => current ? { ...current, provisionCommand: event.target.value } : current)}
-                      placeholder="bash ./scripts/provision-worktree.sh"
-                    />
-                  </Field>
-
-                  <Field label="Teardown command" hint="Runs when the execution workspace is archived or cleaned up">
-                    <Textarea
-                      className="min-h-20 font-mono"
-                      value={form.teardownCommand}
-                      onChange={(event) => setForm((current) => current ? { ...current, teardownCommand: event.target.value } : current)}
-                      placeholder="bash ./scripts/teardown-worktree.sh"
-                    />
-                  </Field>
-
-                  <Field label="Cleanup command" hint="Workspace-specific cleanup before teardown">
-                    <Textarea
-                      className="min-h-16 font-mono"
-                      value={form.cleanupCommand}
-                      onChange={(event) => setForm((current) => current ? { ...current, cleanupCommand: event.target.value } : current)}
-                      placeholder="pkill -f vite || true"
-                    />
-                  </Field>
-                </div>
-
-                <Separator />
-
-                <div className="space-y-4">
-                  <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Runtime config</div>
-                  <div className="rounded-md border border-dashed border-border/70 bg-background px-4 py-3">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-                      <div className="space-y-1">
-                        <div className="text-sm font-medium text-foreground">
-                          Runtime config source
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          {runtimeConfigSource === "execution_workspace"
-                            ? "This execution workspace currently overrides the project workspace runtime config."
-                            : runtimeConfigSource === "project_workspace"
-                              ? "This execution workspace is inheriting the project workspace runtime config."
-                              : "No runtime config is currently defined on this execution workspace or its project workspace."}
-                        </p>
-                      </div>
-                      <Button
-                        variant="outline"
-                        className="w-full sm:w-auto"
-                        size="sm"
-                        disabled={!linkedProjectWorkspace?.runtimeConfig?.workspaceRuntime}
-                        onClick={() =>
-                          setForm((current) => current ? {
-                            ...current,
-                            inheritRuntime: true,
-                            workspaceRuntime: "",
-                          } : current)
-                        }
-                      >
-                        Reset to inherit
-                      </Button>
-                    </div>
-                  </div>
-
-                  <details className="rounded-md border border-dashed border-border/70 bg-background px-4 py-3">
-                    <summary className="cursor-pointer text-sm font-medium">Advanced runtime JSON</summary>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      Override the inherited workspace command model only when this execution workspace truly needs different service or job behavior.
-                    </p>
-                    <div className="mt-3">
-                      <Field label="Workspace commands JSON" hint="Legacy `services` arrays still work, but `commands` supports both services and jobs.">
-                        <div className="mb-2 flex items-center gap-2 text-sm text-muted-foreground">
-                          <input
-                            id="inherit-runtime-config"
-                            type="checkbox"
-                            className="rounded border-border"
-                            checked={form.inheritRuntime}
-                            onChange={(event) => {
-                              const checked = event.target.checked;
-                              setForm((current) => {
-                                if (!current) return current;
-                                if (!checked && !current.workspaceRuntime.trim() && inheritedRuntimeConfig) {
-                                  return { ...current, inheritRuntime: checked, workspaceRuntime: formatJson(inheritedRuntimeConfig) };
-                                }
-                                return { ...current, inheritRuntime: checked };
-                              });
-                            }}
-                          />
-                          <label htmlFor="inherit-runtime-config">Inherit project workspace runtime config</label>
-                        </div>
-                        <Textarea
-                          className="min-h-64 font-mono sm:min-h-96"
-                          value={form.workspaceRuntime}
-                          onChange={(event) => setForm((current) => current ? { ...current, workspaceRuntime: event.target.value } : current)}
-                          disabled={form.inheritRuntime}
-                          placeholder={'{\n  "commands": [\n    {\n      "id": "web",\n      "name": "web",\n      "kind": "service",\n      "command": "pnpm dev",\n      "cwd": ".",\n      "port": { "type": "auto" }\n    },\n    {\n      "id": "db-migrate",\n      "name": "db:migrate",\n      "kind": "job",\n      "command": "pnpm db:migrate",\n      "cwd": "."\n    }\n  ]\n}'}
+                      <Field label="基准 ref">
+                        <Input
+                          className="font-mono"
+                          value={form.baseRef}
+                          onChange={(event) => setForm((current) => current ? { ...current, baseRef: event.target.value } : current)}
+                          placeholder="origin/main"
                         />
                       </Field>
                     </div>
-                  </details>
-                </div>
-              </div>
 
-              <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <Button className="w-full sm:w-auto" disabled={!isDirty || updateWorkspace.isPending} onClick={saveChanges}>
-                  {updateWorkspace.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Save changes
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full sm:w-auto"
-                  disabled={!isDirty || updateWorkspace.isPending}
-                  onClick={() => {
-                    setForm(initialState);
-                    setErrorMessage(null);
-                    setRuntimeActionErrorMessage(null);
-                    setRuntimeActionMessage(null);
-                  }}
-                >
-                  Reset
-                </Button>
-                {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
-                {!errorMessage && !isDirty ? <p className="text-sm text-muted-foreground">No unsaved changes.</p> : null}
-              </div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-none">
-              <CardHeader>
-                <CardTitle>Workspace context</CardTitle>
-                <CardDescription>Linked objects and relationships</CardDescription>
-              </CardHeader>
-              <CardContent>
-              <DetailRow label="Project">
-                {project ? <Link to={`/projects/${projectRef}`} className="hover:underline">{project.name}</Link> : <MonoValue value={workspace.projectId} />}
-              </DetailRow>
-              <DetailRow label="Project workspace">
-                {project && linkedProjectWorkspace ? (
-                  <WorkspaceLink project={project} workspace={linkedProjectWorkspace} />
-                ) : workspace.projectWorkspaceId ? (
-                  <MonoValue value={workspace.projectWorkspaceId} />
-                ) : (
-                  "None"
-                )}
-              </DetailRow>
-              <DetailRow label="Source issue">
-                {sourceIssue ? (
-                  <Link to={issueUrl(sourceIssue)} className="hover:underline">
-                    {sourceIssue.identifier ?? sourceIssue.id} · {sourceIssue.title}
-                  </Link>
-                ) : workspace.sourceIssueId ? (
-                  <MonoValue value={workspace.sourceIssueId} />
-                ) : (
-                  "None"
-                )}
-              </DetailRow>
-              <DetailRow label="Derived from">
-                {derivedWorkspace ? (
-                  <Link to={executionWorkspaceTabPath(derivedWorkspace.id, "configuration")} className="hover:underline">
-                    {derivedWorkspace.name}
-                  </Link>
-                ) : workspace.derivedFromExecutionWorkspaceId ? (
-                  <MonoValue value={workspace.derivedFromExecutionWorkspaceId} />
-                ) : (
-                  "None"
-                )}
-              </DetailRow>
-              <DetailRow label="Workspace ID">
-                <MonoValue value={workspace.id} />
-              </DetailRow>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-none">
-              <CardHeader>
-                <CardTitle>Concrete location</CardTitle>
-                <CardDescription>Paths and refs</CardDescription>
-              </CardHeader>
-              <CardContent>
-              <DetailRow label="Working dir">
-                {workspace.cwd ? <MonoValue value={workspace.cwd} copy /> : "None"}
-              </DetailRow>
-              <DetailRow label="Provider ref">
-                {workspace.providerRef ? <MonoValue value={workspace.providerRef} copy /> : "None"}
-              </DetailRow>
-              <DetailRow label="Repo URL">
-                {workspace.repoUrl && isSafeExternalUrl(workspace.repoUrl) ? (
-                  <div className="inline-flex max-w-full items-start gap-2">
-                    <a href={workspace.repoUrl} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 break-all hover:underline">
-                      {workspace.repoUrl}
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                    </a>
-                    <CopyText text={workspace.repoUrl} className="shrink-0 text-muted-foreground hover:text-foreground" copiedLabel="Copied">
-                      <Copy className="h-3.5 w-3.5" />
-                    </CopyText>
+                    <Field label="仓库 URL">
+                      <Input
+                        value={form.repoUrl}
+                        onChange={(event) => setForm((current) => current ? { ...current, repoUrl: event.target.value } : current)}
+                        placeholder="https://github.com/org/repo"
+                      />
+                    </Field>
                   </div>
-                ) : workspace.repoUrl ? (
-                  <MonoValue value={workspace.repoUrl} copy />
-                ) : (
-                  "None"
-                )}
-              </DetailRow>
-              <DetailRow label="Base ref">
-                {workspace.baseRef ? <MonoValue value={workspace.baseRef} copy /> : "None"}
-              </DetailRow>
-              <DetailRow label="Branch">
-                {workspace.branchName ? <MonoValue value={workspace.branchName} copy /> : "None"}
-              </DetailRow>
-              <DetailRow label="Opened">{formatDateTime(workspace.openedAt)}</DetailRow>
-              <DetailRow label="Last used">{formatDateTime(workspace.lastUsedAt)}</DetailRow>
-              <DetailRow label="Cleanup">
-                {workspace.cleanupEligibleAt
-                  ? `${formatDateTime(workspace.cleanupEligibleAt)}${workspace.cleanupReason ? ` · ${workspace.cleanupReason}` : ""}`
-                  : "Not scheduled"}
-              </DetailRow>
+
+                  <Separator />
+
+                  <div className="space-y-4">
+                    <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">路径</div>
+                    <Field label="工作目录">
+                      <Input
+                        className="font-mono"
+                        value={form.cwd}
+                        onChange={(event) => setForm((current) => current ? { ...current, cwd: event.target.value } : current)}
+                        placeholder="/absolute/path/to/workspace"
+                      />
+                    </Field>
+
+                    <Field label="提供方路径 / ref">
+                      <Input
+                        className="font-mono"
+                        value={form.providerRef}
+                        onChange={(event) => setForm((current) => current ? { ...current, providerRef: event.target.value } : current)}
+                        placeholder="/path/to/worktree 或提供方 ref"
+                      />
+                    </Field>
+                  </div>
+
+                  <Separator />
+
+                  <div className="space-y-4">
+                    <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">生命周期命令</div>
+                    <Field label="预配命令" hint="Claw Studio 准备此执行工作区时运行">
+                      <Textarea
+                        className="min-h-20 font-mono"
+                        value={form.provisionCommand}
+                        onChange={(event) => setForm((current) => current ? { ...current, provisionCommand: event.target.value } : current)}
+                        placeholder="bash ./scripts/provision-worktree.sh"
+                      />
+                    </Field>
+
+                    <Field label="清理拆除命令" hint="执行工作区归档或清理时运行">
+                      <Textarea
+                        className="min-h-20 font-mono"
+                        value={form.teardownCommand}
+                        onChange={(event) => setForm((current) => current ? { ...current, teardownCommand: event.target.value } : current)}
+                        placeholder="bash ./scripts/teardown-worktree.sh"
+                      />
+                    </Field>
+
+                    <Field label="清理命令" hint="拆除前执行的工作区专用清理">
+                      <Textarea
+                        className="min-h-16 font-mono"
+                        value={form.cleanupCommand}
+                        onChange={(event) => setForm((current) => current ? { ...current, cleanupCommand: event.target.value } : current)}
+                        placeholder="pkill -f vite || true"
+                      />
+                    </Field>
+                  </div>
+
+                  <Separator />
+
+                  <div className="space-y-4">
+                    <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">运行时配置</div>
+                    <div className="rounded-md border border-dashed border-border/70 bg-background px-4 py-3">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                        <div className="space-y-1">
+                          <div className="text-sm font-medium text-foreground">
+                            运行时配置来源
+                          </div>
+                          <p className="text-sm text-muted-foreground">
+                            {runtimeConfigSource === "execution_workspace"
+                              ? "此执行工作区当前覆盖项目工作区运行时配置。"
+                              : runtimeConfigSource === "project_workspace"
+                                ? "此执行工作区正在继承项目工作区运行时配置。"
+                                : "此执行工作区及其项目工作区当前都未定义运行时配置。"}
+                          </p>
+                        </div>
+                        <Button
+                          variant="outline"
+                          className="w-full sm:w-auto"
+                          size="sm"
+                          disabled={!linkedProjectWorkspace?.runtimeConfig?.workspaceRuntime}
+                          onClick={() =>
+                            setForm((current) => current ? {
+                              ...current,
+                              inheritRuntime: true,
+                              workspaceRuntime: "",
+                            } : current)
+                          }
+                        >
+                          重置为继承
+                        </Button>
+                      </div>
+                    </div>
+
+                    <details className="rounded-md border border-dashed border-border/70 bg-background px-4 py-3">
+                      <summary className="cursor-pointer text-sm font-medium">高级运行时 JSON</summary>
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        仅当此执行工作区确实需要不同的服务或作业行为时，才覆盖继承的工作区命令模型。
+                      </p>
+                      <div className="mt-3">
+                        <Field label="工作区命令 JSON" hint="旧版 `services` 数组仍可使用，但 `commands` 同时支持服务和作业。">
+                          <div className="mb-2 flex items-center gap-2 text-sm text-muted-foreground">
+                            <input
+                              id="inherit-runtime-config"
+                              type="checkbox"
+                              className="rounded border-border"
+                              checked={form.inheritRuntime}
+                              onChange={(event) => {
+                                const checked = event.target.checked;
+                                setForm((current) => {
+                                  if (!current) return current;
+                                  if (!checked && !current.workspaceRuntime.trim() && inheritedRuntimeConfig) {
+                                    return { ...current, inheritRuntime: checked, workspaceRuntime: formatJson(inheritedRuntimeConfig) };
+                                  }
+                                  return { ...current, inheritRuntime: checked };
+                                });
+                              }}
+                            />
+                            <label htmlFor="inherit-runtime-config">继承项目工作区运行时配置</label>
+                          </div>
+                          <Textarea
+                            className="min-h-64 font-mono sm:min-h-96"
+                            value={form.workspaceRuntime}
+                            onChange={(event) => setForm((current) => current ? { ...current, workspaceRuntime: event.target.value } : current)}
+                            disabled={form.inheritRuntime}
+                            placeholder={'{\n  "commands": [\n    {\n      "id": "web",\n      "name": "web",\n      "kind": "service",\n      "command": "pnpm dev",\n      "cwd": ".",\n      "port": { "type": "auto" }\n    },\n    {\n      "id": "db-migrate",\n      "name": "db:migrate",\n      "kind": "job",\n      "command": "pnpm db:migrate",\n      "cwd": "."\n    }\n  ]\n}'}
+                          />
+                        </Field>
+                      </div>
+                    </details>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                  <Button className="w-full sm:w-auto" disabled={!isDirty || updateWorkspace.isPending} onClick={saveChanges}>
+                    {updateWorkspace.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                    保存更改
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full sm:w-auto"
+                    disabled={!isDirty || updateWorkspace.isPending}
+                    onClick={() => {
+                      setForm(initialState);
+                      setErrorMessage(null);
+                      setRuntimeActionErrorMessage(null);
+                      setRuntimeActionMessage(null);
+                    }}
+                  >
+                    重置
+                  </Button>
+                  {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
+                  {!errorMessage && !isDirty ? <p className="text-sm text-muted-foreground">没有未保存的更改。</p> : null}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-none">
+              <CardHeader>
+                <CardTitle>工作区上下文</CardTitle>
+                <CardDescription>关联对象与关系</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <DetailRow label="项目">
+                  {project ? <Link to={`/projects/${projectRef}`} className="hover:underline">{project.name}</Link> : <MonoValue value={workspace.projectId} />}
+                </DetailRow>
+                <DetailRow label="项目工作区">
+                  {project && linkedProjectWorkspace ? (
+                    <WorkspaceLink project={project} workspace={linkedProjectWorkspace} />
+                  ) : workspace.projectWorkspaceId ? (
+                    <MonoValue value={workspace.projectWorkspaceId} />
+                  ) : (
+                    "无"
+                  )}
+                </DetailRow>
+                <DetailRow label="来源任务">
+                  {sourceIssue ? (
+                    <Link to={issueUrl(sourceIssue)} className="hover:underline">
+                      {sourceIssue.identifier ?? sourceIssue.id} · {sourceIssue.title}
+                    </Link>
+                  ) : workspace.sourceIssueId ? (
+                    <MonoValue value={workspace.sourceIssueId} />
+                  ) : (
+                    "无"
+                  )}
+                </DetailRow>
+                <DetailRow label="派生自">
+                  {derivedWorkspace ? (
+                    <Link to={executionWorkspaceTabPath(derivedWorkspace.id, "configuration")} className="hover:underline">
+                      {derivedWorkspace.name}
+                    </Link>
+                  ) : workspace.derivedFromExecutionWorkspaceId ? (
+                    <MonoValue value={workspace.derivedFromExecutionWorkspaceId} />
+                  ) : (
+                    "无"
+                  )}
+                </DetailRow>
+                <DetailRow label="工作区 ID">
+                  <MonoValue value={workspace.id} />
+                </DetailRow>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-none">
+              <CardHeader>
+                <CardTitle>实际位置</CardTitle>
+                <CardDescription>路径与 ref</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <DetailRow label="工作目录">
+                  {workspace.cwd ? <MonoValue value={workspace.cwd} copy /> : "无"}
+                </DetailRow>
+                <DetailRow label="提供方 ref">
+                  {workspace.providerRef ? <MonoValue value={workspace.providerRef} copy /> : "无"}
+                </DetailRow>
+                <DetailRow label="仓库 URL">
+                  {workspace.repoUrl && isSafeExternalUrl(workspace.repoUrl) ? (
+                    <div className="inline-flex max-w-full items-start gap-2">
+                      <a href={workspace.repoUrl} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 break-all hover:underline">
+                        {workspace.repoUrl}
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                      </a>
+                      <CopyText text={workspace.repoUrl} className="shrink-0 text-muted-foreground hover:text-foreground" copiedLabel="已复制">
+                        <Copy className="h-3.5 w-3.5" />
+                      </CopyText>
+                    </div>
+                  ) : workspace.repoUrl ? (
+                    <MonoValue value={workspace.repoUrl} copy />
+                  ) : (
+                    "无"
+                  )}
+                </DetailRow>
+                <DetailRow label="基准 ref">
+                  {workspace.baseRef ? <MonoValue value={workspace.baseRef} copy /> : "无"}
+                </DetailRow>
+                <DetailRow label="分支">
+                  {workspace.branchName ? <MonoValue value={workspace.branchName} copy /> : "无"}
+                </DetailRow>
+                <DetailRow label="打开时间">{formatDateTime(workspace.openedAt)}</DetailRow>
+                <DetailRow label="上次使用">{formatDateTime(workspace.lastUsedAt)}</DetailRow>
+                <DetailRow label="清理">
+                  {workspace.cleanupEligibleAt
+                    ? `${formatDateTime(workspace.cleanupEligibleAt)}${workspace.cleanupReason ? ` · ${workspace.cleanupReason}` : ""}`
+                    : "未计划"}
+                </DetailRow>
               </CardContent>
             </Card>
           </div>
         ) : activeTab === "runtime_logs" ? (
           <Card className="rounded-none">
             <CardHeader>
-              <CardTitle>Runtime and cleanup logs</CardTitle>
-              <CardDescription>Recent operations</CardDescription>
+              <CardTitle>运行时与清理日志</CardTitle>
+              <CardDescription>最近操作</CardDescription>
             </CardHeader>
             <CardContent>
-            {workspaceOperationsQuery.isLoading ? (
-              <p className="text-sm text-muted-foreground">Loading workspace operations…</p>
-            ) : workspaceOperationsQuery.error ? (
-              <p className="text-sm text-destructive">
-                {workspaceOperationsQuery.error instanceof Error
-                  ? workspaceOperationsQuery.error.message
-                  : "Failed to load workspace operations."}
-              </p>
-            ) : workspaceOperationsQuery.data && workspaceOperationsQuery.data.length > 0 ? (
-              <div className="space-y-3">
-                {workspaceOperationsQuery.data.map((operation) => (
-                  <div key={operation.id} className="rounded-none border border-border/80 bg-background px-4 py-3">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="space-y-1">
-                        <div className="text-sm font-medium">{operation.command ?? operation.phase}</div>
-                        <div className="text-xs text-muted-foreground">
-                          {formatDateTime(operation.startedAt)}
-                          {operation.finishedAt ? ` → ${formatDateTime(operation.finishedAt)}` : ""}
+              {workspaceOperationsQuery.isLoading ? (
+                <p className="text-sm text-muted-foreground">正在加载工作区操作...</p>
+              ) : workspaceOperationsQuery.error ? (
+                <p className="text-sm text-destructive">
+                  {workspaceOperationsQuery.error instanceof Error
+                    ? workspaceOperationsQuery.error.message
+                    : "加载工作区操作失败。"}
+                </p>
+              ) : workspaceOperationsQuery.data && workspaceOperationsQuery.data.length > 0 ? (
+                <div className="space-y-3">
+                  {workspaceOperationsQuery.data.map((operation) => (
+                    <div key={operation.id} className="rounded-none border border-border/80 bg-background px-4 py-3">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="space-y-1">
+                          <div className="text-sm font-medium">{operation.command ?? operation.phase}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {formatDateTime(operation.startedAt)}
+                            {operation.finishedAt ? ` → ${formatDateTime(operation.finishedAt)}` : ""}
+                          </div>
+                          {operation.stderrExcerpt ? (
+                            <div className="whitespace-pre-wrap break-words text-xs text-destructive">{operation.stderrExcerpt}</div>
+                          ) : operation.stdoutExcerpt ? (
+                            <div className="whitespace-pre-wrap break-words text-xs text-muted-foreground">{operation.stdoutExcerpt}</div>
+                          ) : null}
                         </div>
-                        {operation.stderrExcerpt ? (
-                          <div className="whitespace-pre-wrap break-words text-xs text-destructive">{operation.stderrExcerpt}</div>
-                        ) : operation.stdoutExcerpt ? (
-                          <div className="whitespace-pre-wrap break-words text-xs text-muted-foreground">{operation.stdoutExcerpt}</div>
-                        ) : null}
+                        <StatusPill className="self-start">{workspaceStatusLabel(operation.status)}</StatusPill>
                       </div>
-                      <StatusPill className="self-start">{operation.status}</StatusPill>
                     </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">No workspace operations have been recorded yet.</p>
-            )}
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">尚未记录任何工作区操作。</p>
+              )}
             </CardContent>
           </Card>
         ) : (

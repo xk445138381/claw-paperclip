@@ -356,18 +356,18 @@ describe("IssueDocumentsSection", () => {
     expect(container.textContent).not.toContain("Restored plan body");
 
     const revisionButtons = Array.from(container.querySelectorAll("button"));
-    const historicalRevisionButton = revisionButtons.find((button) => button.textContent?.includes("rev 3"));
+    const historicalRevisionButton = revisionButtons.find((button) => button.textContent?.includes("版本 3"));
     expect(historicalRevisionButton).toBeTruthy();
 
     await act(async () => {
       historicalRevisionButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
-    expect(container.textContent).toContain("Viewing revision 3");
+    expect(container.textContent).toContain("正在查看版本 3");
     expect(container.textContent).toContain("Restored plan body");
 
     const restoreButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.includes("Restore this revision"));
+      .find((button) => button.textContent?.includes("恢复此版本"));
     expect(restoreButton).toBeTruthy();
 
     await act(async () => {
@@ -376,7 +376,7 @@ describe("IssueDocumentsSection", () => {
 
     expect(mockIssuesApi.restoreDocumentRevision).toHaveBeenCalledWith("issue-1", "plan", "revision-3");
     expect(container.textContent).toContain("Restored plan body");
-    expect(container.textContent).not.toContain("Viewing revision 3");
+    expect(container.textContent).not.toContain("正在查看版本 3");
 
     pendingDocuments.resolve([restoredDocument]);
     await flush();
@@ -432,25 +432,25 @@ describe("IssueDocumentsSection", () => {
     expect(container.textContent).toContain("Current plan body");
 
     const revisionButtons = Array.from(container.querySelectorAll("button"));
-    const historicalRevisionButton = revisionButtons.find((button) => button.textContent?.includes("rev 3"));
+    const historicalRevisionButton = revisionButtons.find((button) => button.textContent?.includes("版本 3"));
     expect(historicalRevisionButton).toBeTruthy();
 
     await act(async () => {
       historicalRevisionButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
-    expect(container.textContent).toContain("Viewing revision 3");
+    expect(container.textContent).toContain("正在查看版本 3");
     expect(container.textContent).toContain("Historical plan body");
 
     const currentRevisionButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.includes("rev 4"));
+      .find((button) => button.textContent?.includes("版本 4"));
     expect(currentRevisionButton).toBeTruthy();
 
     await act(async () => {
       currentRevisionButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
-    expect(container.textContent).not.toContain("Viewing revision 3");
+    expect(container.textContent).not.toContain("正在查看版本 3");
     expect(container.textContent).toContain("Current plan body");
 
     await act(async () => {
@@ -511,25 +511,25 @@ describe("IssueDocumentsSection", () => {
     expect(container.textContent).toContain("Current plan body");
 
     const revisionButtons = Array.from(container.querySelectorAll("button"));
-    const historicalRevisionButton = revisionButtons.find((button) => button.textContent?.includes("rev 2"));
+    const historicalRevisionButton = revisionButtons.find((button) => button.textContent?.includes("版本 2"));
     expect(historicalRevisionButton).toBeTruthy();
 
     await act(async () => {
       historicalRevisionButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
-    expect(container.textContent).toContain("Viewing revision 2");
+    expect(container.textContent).toContain("正在查看版本 2");
     expect(container.textContent).toContain("Original plan body");
 
     const currentRevisionButton = Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent?.includes("rev 3"));
+      .find((button) => button.textContent?.includes("版本 3"));
     expect(currentRevisionButton).toBeTruthy();
 
     await act(async () => {
       currentRevisionButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
-    expect(container.textContent).not.toContain("Viewing revision 2");
+    expect(container.textContent).not.toContain("正在查看版本 2");
     expect(container.textContent).toContain("Current plan body");
 
     await act(async () => {
@@ -571,7 +571,7 @@ describe("IssueDocumentsSection", () => {
     await flush();
 
     expect(container.textContent).toContain("Loaded plan body");
-    expect(container.textContent).not.toContain("Markdown body");
+    expect(container.textContent).not.toContain("Markdown 正文");
 
     await act(async () => {
       root.unmount();

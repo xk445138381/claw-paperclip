@@ -20,28 +20,28 @@ const platforms: { id: Platform; label: string; icon: typeof Apple }[] = [
 const instructions: Record<Platform, { steps: string[]; tip?: string }> = {
   mac: {
     steps: [
-      "Open Finder and navigate to the folder.",
-      "Right-click (or Control-click) the folder.",
-      "Hold the Option (⌥) key — \"Copy\" changes to \"Copy as Pathname\".",
-      "Click \"Copy as Pathname\", then paste here.",
+      "打开 Finder 并进入目标文件夹。",
+      "右键点击文件夹，或按住 Control 点击文件夹。",
+      "按住 Option (⌥) 键，此时“复制”会变为“复制为路径名称”。",
+      "点击“复制为路径名称”，然后粘贴到这里。",
     ],
-    tip: "You can also open Terminal, type cd, drag the folder into the terminal window, and press Enter. Then type pwd to see the full path.",
+    tip: "也可以打开终端，输入 cd，把文件夹拖入终端窗口并按回车。随后输入 pwd 查看完整路径。",
   },
   windows: {
     steps: [
-      "Open File Explorer and navigate to the folder.",
-      "Click in the address bar at the top — the full path will appear.",
-      "Copy the path, then paste here.",
+      "打开文件资源管理器并进入目标文件夹。",
+      "点击顶部地址栏，完整路径会显示出来。",
+      "复制路径，然后粘贴到这里。",
     ],
-    tip: "Alternatively, hold Shift and right-click the folder, then select \"Copy as path\".",
+    tip: "也可以按住 Shift 并右键点击文件夹，然后选择“复制为路径”。",
   },
   linux: {
     steps: [
-      "Open a terminal and navigate to the directory with cd.",
-      "Run pwd to print the full path.",
-      "Copy the output and paste here.",
+      "打开终端并使用 cd 进入目标目录。",
+      "运行 pwd 打印完整路径。",
+      "复制输出内容，然后粘贴到这里。",
     ],
-    tip: "In most file managers, Ctrl+L reveals the full path in the address bar.",
+    tip: "多数文件管理器中，Ctrl+L 可以在地址栏显示完整路径。",
   },
 };
 
@@ -69,11 +69,11 @@ export function PathInstructionsModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-base">How to get a full path</DialogTitle>
+          <DialogTitle className="text-base">如何获取完整路径</DialogTitle>
           <DialogDescription>
-            Paste the absolute path (e.g.{" "}
+            将绝对路径，例如{" "}
             <code className="text-xs bg-muted px-1 py-0.5 rounded">/Users/you/project</code>
-            ) into the input field.
+            ，粘贴到输入框中。
           </DialogDescription>
         </DialogHeader>
 
@@ -120,8 +120,7 @@ export function PathInstructionsModal({
 }
 
 /**
- * Small "Choose" button that opens the PathInstructionsModal.
- * Drop-in replacement for the old showDirectoryPicker buttons.
+ * Small path help button that opens the PathInstructionsModal.
  */
 export function ChoosePathButton({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
@@ -135,7 +134,7 @@ export function ChoosePathButton({ className }: { className?: string }) {
         )}
         onClick={() => setOpen(true)}
       >
-        Choose
+        选择
       </button>
       <PathInstructionsModal open={open} onOpenChange={setOpen} />
     </>

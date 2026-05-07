@@ -664,7 +664,7 @@ export function ProjectDetail() {
             />
           )
         ) : (
-          <p className="text-sm text-muted-foreground">Loading workspaces...</p>
+          <p className="text-sm text-muted-foreground">正在加载工作区...</p>
         )
       ) : null}
 

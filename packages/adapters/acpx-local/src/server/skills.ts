@@ -42,8 +42,8 @@ async function buildAcpxSkillSnapshot(config: Record<string, unknown>): Promise<
   const warnings: string[] = supported
     ? []
     : [
-        "Custom ACP commands do not expose a Paperclip skill integration contract yet; selected skills are tracked only.",
-      ];
+      "Custom ACP commands do not expose a Paperclip skill integration contract yet; selected skills are tracked only.",
+    ];
 
   const entries: AdapterSkillEntry[] = availableEntries.map((entry) => {
     const desired = desiredSet.has(entry.key);
@@ -54,7 +54,7 @@ async function buildAcpxSkillSnapshot(config: Record<string, unknown>): Promise<
       managed: true,
       state: desired ? "configured" : "available",
       origin: entry.required ? "paperclip_required" : "company_managed",
-      originLabel: entry.required ? "Required by Paperclip" : "Managed by Paperclip",
+      originLabel: entry.required ? "Required by Claw Studio" : "Managed by Claw Studio",
       readOnly: false,
       sourcePath: entry.source,
       targetPath: null,

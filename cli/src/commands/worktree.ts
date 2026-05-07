@@ -51,7 +51,7 @@ import { ensureAgentJwtSecret, loadPaperclipEnvFile, mergePaperclipEnvEntries, r
 import { expandHomePrefix } from "../config/home.js";
 import type { PaperclipConfig } from "../config/schema.js";
 import { readConfig, resolveConfigPath, writeConfig } from "../config/store.js";
-import { printPaperclipCliBanner } from "../utils/banner.js";
+import { printClawStudioCliBanner } from "../utils/banner.js";
 import { resolveRuntimeLikePath } from "../utils/path-resolver.js";
 import {
   buildWorktreeConfig,
@@ -1491,13 +1491,13 @@ async function runWorktreeInit(opts: WorktreeInitOptions): Promise<void> {
 }
 
 export async function worktreeInitCommand(opts: WorktreeInitOptions): Promise<void> {
-  printPaperclipCliBanner();
+  printClawStudioCliBanner();
   p.intro(pc.bgCyan(pc.black(" clawstudio worktree init ")));
   await runWorktreeInit(opts);
 }
 
 export async function worktreeMakeCommand(nameArg: string, opts: WorktreeMakeOptions): Promise<void> {
-  printPaperclipCliBanner();
+  printClawStudioCliBanner();
   p.intro(pc.bgCyan(pc.black(" clawstudio worktree:make ")));
 
   const name = resolveWorktreeMakeName(nameArg);
@@ -1710,7 +1710,7 @@ function worktreePathHasUncommittedChanges(worktreePath: string): boolean {
 }
 
 export async function worktreeCleanupCommand(nameArg: string, opts: WorktreeCleanupOptions): Promise<void> {
-  printPaperclipCliBanner();
+  printClawStudioCliBanner();
   p.intro(pc.bgCyan(pc.black(" clawstudio worktree:cleanup ")));
 
   const name = resolveWorktreeMakeName(nameArg);
@@ -3148,13 +3148,13 @@ async function runWorktreeReseed(opts: WorktreeReseedOptions): Promise<void> {
 }
 
 export async function worktreeReseedCommand(opts: WorktreeReseedOptions): Promise<void> {
-  printPaperclipCliBanner();
+  printClawStudioCliBanner();
   p.intro(pc.bgCyan(pc.black(" clawstudio worktree reseed ")));
   await runWorktreeReseed(opts);
 }
 
 export async function worktreeRepairCommand(opts: WorktreeRepairOptions): Promise<void> {
-  printPaperclipCliBanner();
+  printClawStudioCliBanner();
   p.intro(pc.bgCyan(pc.black(" clawstudio worktree repair ")));
 
   const seedMode = opts.seedMode ?? "minimal";

@@ -1559,7 +1559,7 @@ async function listUnresolvedBlockerSummaries(
 export function formatRuntimeWorkspaceWarningLog(warning: string) {
   return {
     stream: "stdout" as const,
-    chunk: `[paperclip] ${warning}\n`,
+    chunk: `[clawstudio] ${warning}\n`,
   };
 }
 
@@ -5670,7 +5670,7 @@ export function heartbeatService(db: Db, options: HeartbeatServiceOptions = {}) 
         if (runScopedMentionedSkillKeys.length > 0) {
           await onLog(
             "stdout",
-            `[paperclip] Enabled run-scoped skills from issue mentions: ${runScopedMentionedSkillKeys.join(", ")}\n`,
+            `[clawstudio] Enabled run-scoped skills from issue mentions: ${runScopedMentionedSkillKeys.join(", ")}\n`,
           );
         }
         for (const warning of runtimeWorkspaceWarnings) {
@@ -5722,7 +5722,7 @@ export function heartbeatService(db: Db, options: HeartbeatServiceOptions = {}) 
           } catch (err) {
             await onLog(
               "stderr",
-              `[paperclip] Failed to post workspace-ready comment: ${err instanceof Error ? err.message : String(err)}\n`,
+              `[clawstudio] Failed to post workspace-ready comment: ${err instanceof Error ? err.message : String(err)}\n`,
             );
           }
         }
@@ -5827,7 +5827,7 @@ export function heartbeatService(db: Db, options: HeartbeatServiceOptions = {}) 
             } catch (err) {
               await onLog(
                 "stderr",
-                `[paperclip] Failed to post adapter-managed runtime comment: ${err instanceof Error ? err.message : String(err)}\n`,
+                `[clawstudio] Failed to post adapter-managed runtime comment: ${err instanceof Error ? err.message : String(err)}\n`,
               );
             }
           }
@@ -5988,7 +5988,7 @@ export function heartbeatService(db: Db, options: HeartbeatServiceOptions = {}) 
             } catch (err) {
               await onLog(
                 "stderr",
-                `[paperclip] Failed to post run summary comment: ${err instanceof Error ? err.message : String(err)}\n`,
+                `[clawstudio] Failed to post run summary comment: ${err instanceof Error ? err.message : String(err)}\n`,
               );
             }
           }

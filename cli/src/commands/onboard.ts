@@ -37,7 +37,7 @@ import {
   resolvePaperclipInstanceId,
 } from "../config/home.js";
 import { bootstrapCeoInvite } from "./auth-bootstrap-ceo.js";
-import { printPaperclipCliBanner } from "../utils/banner.js";
+import { printClawStudioCliBanner } from "../utils/banner.js";
 import {
   getTelemetryClient,
   trackInstallStarted,
@@ -327,7 +327,7 @@ export async function onboard(opts: OnboardOptions): Promise<void> {
     throw new Error(`onboard 不支持的 bind 预设：${opts.bind}。请使用 loopback、lan 或 tailnet。`);
   }
 
-  printPaperclipCliBanner();
+  printClawStudioCliBanner();
   p.intro(pc.bgCyan(pc.black(" clawstudio onboard ")));
   const configPath = resolveConfigPath(opts.config);
   const instance = describeLocalInstancePaths(resolvePaperclipInstanceId());

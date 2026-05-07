@@ -11,7 +11,7 @@ const CLAW_STUDIO_ART = [
 
 const TAGLINE = "面向无人公司的开源智能体编排平台";
 
-export function printPaperclipCliBanner(): void {
+export function printClawStudioCliBanner(): void {
   const lines = [
     "",
     ...CLAW_STUDIO_ART.map((line) => pc.cyan(line)),

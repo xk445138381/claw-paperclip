@@ -420,7 +420,7 @@ export async function startSandboxCallbackBridgeWorker(input: {
       });
     } catch (error) {
       console.warn(
-        `[paperclip] sandbox callback bridge handler failed for ${request.id}: ${error instanceof Error ? error.message : String(error)}`,
+        `[clawstudio] sandbox callback bridge handler failed for ${request.id}: ${error instanceof Error ? error.message : String(error)}`,
       );
       await writeBridgeResponse(input.client, responsePath, {
         id: request.id,
@@ -454,7 +454,7 @@ export async function startSandboxCallbackBridgeWorker(input: {
         });
       } catch (error) {
         console.warn(
-          `[paperclip] sandbox callback bridge failed to abort pending request ${requestId}: ${error instanceof Error ? error.message : String(error)}`,
+          `[clawstudio] sandbox callback bridge failed to abort pending request ${requestId}: ${error instanceof Error ? error.message : String(error)}`,
         );
       } finally {
         await input.client.remove(requestPath).catch(() => undefined);

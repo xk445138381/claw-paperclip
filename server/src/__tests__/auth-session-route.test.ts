@@ -58,4 +58,29 @@ describe("actorMiddleware authenticated session profile", () => {
       isInstanceAdmin: false,
     });
   });
+
+  it("keeps run attribution for local trusted requests with an empty bearer header", async () => {
+    const app = express();
+    app.use(
+      actorMiddleware(createDb(), {
+        deploymentMode: "local_trusted",
+      }),
+    );
+    app.get("/actor", (req, res) => {
+      res.json(req.actor);
+    });
+
+    const res = await request(app)
+      .get("/actor")
+      .set("X-Paperclip-Run-Id", "run-123")
+      .set("Authorization", "Bearer ");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      type: "board",
+      userId: "local-board",
+      runId: "run-123",
+      source: "local_implicit",
+    });
+  });
 });

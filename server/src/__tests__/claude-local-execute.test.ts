@@ -164,7 +164,7 @@ function createLocalSandboxRunner() {
           stdin: input.stdin,
           timeoutSec: Math.max(1, Math.ceil((input.timeoutMs ?? 30_000) / 1000)),
           graceSec: 5,
-          onLog: input.onLog ?? (async () => {}),
+          onLog: input.onLog ?? (async () => { }),
           onSpawn: input.onSpawn
             ? async (meta) => input.onSpawn?.({ pid: meta.pid, startedAt: meta.startedAt })
             : undefined,
@@ -201,8 +201,8 @@ describe("claude execute", () => {
         },
         context: {},
         authToken: "tok",
-        onLog: async () => {},
-        onMeta: async () => {},
+        onLog: async () => { },
+        onMeta: async () => { },
       });
       const captured = JSON.parse(await fs.readFile(capturePath, "utf-8"));
       expect(captured.argv).toContain("--append-system-prompt-file");
@@ -231,8 +231,8 @@ describe("claude execute", () => {
         },
         context: {},
         authToken: "tok",
-        onLog: async () => {},
-        onMeta: async () => {},
+        onLog: async () => { },
+        onMeta: async () => { },
       });
       const captured = JSON.parse(await fs.readFile(capturePath, "utf-8"));
       expect(captured.argv).not.toContain("--append-system-prompt-file");
@@ -269,7 +269,7 @@ describe("claude execute", () => {
         },
         context: {},
         authToken: "tok",
-        onLog: async () => {},
+        onLog: async () => { },
         onMeta: async (meta) => { capturedNotes = (meta.commandNotes as string[]) ?? []; },
       });
       expect(capturedNotes.some((n) => n.includes("--append-system-prompt-file"))).toBe(true);
@@ -299,7 +299,7 @@ describe("claude execute", () => {
         },
         context: {},
         authToken: "tok",
-        onLog: async () => {},
+        onLog: async () => { },
         onMeta: async (meta) => { capturedNotes = (meta.commandNotes as string[]) ?? []; },
       });
       expect(capturedNotes).toHaveLength(0);
@@ -334,7 +334,7 @@ describe("claude execute", () => {
         },
         context: {},
         authToken: "tok",
-        onLog: async () => {},
+        onLog: async () => { },
         onMeta: async (meta) => {
           metaEvents.push({
             commandArgs: ((meta.commandArgs as string[]) ?? []).slice(),
@@ -419,7 +419,7 @@ describe("claude execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
         onMeta: async (meta) => {
           loggedCommand = meta.command;
           loggedEnv = meta.env ?? {};
@@ -500,7 +500,7 @@ describe("claude execute", () => {
           runner: createLocalSandboxRunner(),
         },
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(0);
@@ -565,7 +565,7 @@ describe("claude execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(first.exitCode).toBe(0);
@@ -636,7 +636,7 @@ describe("claude execute", () => {
           },
         },
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(second.exitCode).toBe(0);
@@ -664,7 +664,7 @@ describe("claude execute", () => {
       expect(capture1.skillEntries).toContain("paperclip");
       expect(capture2.argv).toContain("--resume");
       expect(capture2.argv).toContain("claude-session-1");
-      expect(capture2.prompt).toContain("## Paperclip Resume Delta");
+      expect(capture2.prompt).toContain("## Claw Studio Resume Delta");
       expect(capture2.prompt).not.toContain("Follow the paperclip heartbeat.");
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
@@ -724,7 +724,7 @@ describe("claude execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       await fs.writeFile(instructionsPath, "Version two instructions.\n", "utf8");
@@ -826,7 +826,7 @@ describe("claude execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(1);
@@ -889,7 +889,7 @@ describe("claude execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(1);
@@ -946,7 +946,7 @@ describe("claude execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(1);

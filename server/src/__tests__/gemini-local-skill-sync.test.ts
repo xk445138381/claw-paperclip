@@ -49,7 +49,7 @@ describe("gemini local skill sync", () => {
     expect((await fs.lstat(path.join(home, ".gemini", "skills", "paperclip"))).isSymbolicLink()).toBe(true);
   });
 
-  it("keeps required bundled Paperclip skills installed even when the desired set is emptied", async () => {
+  it("keeps required bundled Claw Studio skills installed even when the desired set is emptied", async () => {
     const home = await makeTempDir("paperclip-gemini-skill-prune-");
     cleanupDirs.add(home);
 

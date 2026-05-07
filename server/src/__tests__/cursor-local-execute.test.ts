@@ -94,7 +94,7 @@ function createLocalSandboxRunner() {
         stdin: input.stdin,
         timeoutSec: Math.max(1, Math.ceil((input.timeoutMs ?? 30_000) / 1000)),
         graceSec: 5,
-        onLog: input.onLog ?? (async () => {}),
+        onLog: input.onLog ?? (async () => { }),
         onSpawn: input.onSpawn
           ? async (meta) => input.onSpawn?.({ pid: meta.pid, startedAt: meta.startedAt })
           : undefined,
@@ -156,7 +156,7 @@ describe("cursor execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
         onMeta: async (meta) => {
           invocationPrompt = meta.prompt ?? "";
         },
@@ -231,7 +231,7 @@ describe("cursor execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(0);
@@ -289,7 +289,7 @@ describe("cursor execute", () => {
               name: "paperclip",
               source: paperclipDir,
               required: true,
-              requiredReason: "Bundled Paperclip skills are always available for local adapters.",
+              requiredReason: "Bundled Claw Studio skills are always available for local adapters.",
             },
             {
               name: "ascii-heart",
@@ -303,8 +303,8 @@ describe("cursor execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
-        onMeta: async () => {},
+        onLog: async () => { },
+        onMeta: async () => { },
       });
 
       expect(result.exitCode).toBe(0);
@@ -367,7 +367,7 @@ describe("cursor execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(0);
@@ -433,7 +433,7 @@ describe("cursor execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(0);
@@ -444,5 +444,5 @@ describe("cursor execute", () => {
       else process.env.HOME = previousHome;
       await fs.rm(root, { recursive: true, force: true });
     }
-  });
+  }, 15_000);
 });

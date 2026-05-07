@@ -66,10 +66,10 @@ async function createApp(actor: any, db: any = {} as any) {
       companyIds: Array.isArray(actor.companyIds) ? [...actor.companyIds] : actor.companyIds,
       memberships: Array.isArray(actor.memberships)
         ? actor.memberships.map((membership: unknown) =>
-            typeof membership === "object" && membership !== null
-              ? { ...membership }
-              : membership,
-          )
+          typeof membership === "object" && membership !== null
+            ? { ...membership }
+            : membership,
+        )
         : actor.memberships,
     };
     next();
@@ -112,8 +112,8 @@ describe.sequential("cli auth routes", () => {
     const res = await request(app)
       .post("/api/cli-auth/challenges")
       .send({
-        command: "paperclipai company import",
-        clientName: "paperclipai cli",
+        command: "clawstudio company import",
+        clientName: "clawstudio cli",
         requestedAccess: "board",
       });
 
@@ -175,8 +175,8 @@ describe.sequential("cli auth routes", () => {
     mockBoardAuthService.describeCliAuthChallenge.mockResolvedValue({
       id: "challenge-1",
       status: "pending",
-      command: "paperclipai company import",
-      clientName: "paperclipai cli",
+      command: "clawstudio company import",
+      clientName: "clawstudio cli",
       requestedAccess: "board",
       requestedCompanyId: null,
       requestedCompanyName: null,

@@ -148,11 +148,27 @@ function createApp() {
   return app;
 }
 
+let cachedIssueRoutesModule: Awaited<ReturnType<typeof import("../routes/issues.js")>> | null = null;
+let cachedMiddlewareModule: Awaited<ReturnType<typeof import("../middleware/index.js")>> | null = null;
+
+async function getRouteModules() {
+  if (!cachedIssueRoutesModule || !cachedMiddlewareModule) {
+    const [issueRoutesModule, middlewareModule] = await Promise.all([
+      import("../routes/issues.js"),
+      import("../middleware/index.js"),
+    ]);
+    cachedIssueRoutesModule = issueRoutesModule;
+    cachedMiddlewareModule = middlewareModule;
+  }
+
+  return {
+    issueRoutes: cachedIssueRoutesModule.issueRoutes,
+    errorHandler: cachedMiddlewareModule.errorHandler,
+  };
+}
+
 async function installActor(app: express.Express, actor?: Record<string, unknown>) {
-  const [{ issueRoutes }, { errorHandler }] = await Promise.all([
-    import("../routes/issues.js"),
-    import("../middleware/index.js"),
-  ]);
+  const { issueRoutes, errorHandler } = await getRouteModules();
   app.use((req, _res, next) => {
     (req as any).actor = actor ?? {
       type: "board",

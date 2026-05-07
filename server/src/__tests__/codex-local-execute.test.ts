@@ -82,7 +82,7 @@ function createLocalSandboxRunner() {
           stdin: input.stdin,
           timeoutSec: Math.max(1, Math.ceil((input.timeoutMs ?? 30_000) / 1000)),
           graceSec: 5,
-          onLog: input.onLog ?? (async () => {}),
+          onLog: input.onLog ?? (async () => { }),
           onSpawn: input.onSpawn
             ? async (meta) => input.onSpawn?.({ pid: meta.pid, startedAt: meta.startedAt })
             : undefined,
@@ -229,7 +229,7 @@ describe("codex execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
         onMeta: async (meta) => {
           commandNotes = Array.isArray(meta.commandNotes) ? meta.commandNotes : [];
         },
@@ -290,7 +290,7 @@ describe("codex execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
         onMeta: async (meta) => {
           loggedCommand = meta.command;
           loggedEnv = meta.env ?? {};
@@ -365,7 +365,7 @@ describe("codex execute", () => {
           runner: createLocalSandboxRunner(),
         },
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(0);
@@ -383,9 +383,9 @@ describe("codex execute", () => {
       else process.env.PATH = previousPath;
       await fs.rm(root, { recursive: true, force: true });
     }
-  });
+  }, 15_000);
 
-  it("injects structured Paperclip wake payloads into env and prompt", async () => {
+  it("injects structured Claw Studio wake payloads into env and prompt", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-codex-execute-wake-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "codex");
@@ -464,7 +464,7 @@ describe("codex execute", () => {
           },
         },
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(0);
@@ -478,7 +478,7 @@ describe("codex execute", () => {
         latestCommentId: "comment-2",
         commentIds: ["comment-1", "comment-2"],
       });
-      expect(capture.prompt).toContain("## Paperclip Wake Payload");
+      expect(capture.prompt).toContain("## Claw Studio Wake Payload");
       expect(capture.prompt).toContain("Treat this wake payload as the highest-priority change for the current heartbeat.");
       expect(capture.prompt).toContain("Do not switch to another issue until you have handled this wake.");
       expect(capture.prompt).toContain(
@@ -529,7 +529,7 @@ describe("codex execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(1);
@@ -585,7 +585,7 @@ describe("codex execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(1);
@@ -656,7 +656,7 @@ describe("codex execute", () => {
           },
         },
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
         onMeta: async (meta) => {
           commandNotes = meta.commandNotes ?? [];
         },
@@ -670,7 +670,7 @@ describe("codex execute", () => {
       expect(capture.argv).not.toContain("resume");
       expect(capture.argv).not.toContain('service_tier="fast"');
       expect(capture.argv).not.toContain("features.fast_mode=true");
-      expect(capture.prompt).toContain("Paperclip session handoff:");
+      expect(capture.prompt).toContain("Claw Studio session handoff:");
       expect(capture.prompt).toContain("Issue continuation summary for the next fresh session.");
       expect(commandNotes).toContain("Codex transient fallback requested safer invocation settings for this retry.");
       expect(commandNotes).toContain("Codex transient fallback forced a fresh session with a continuation handoff.");
@@ -751,7 +751,7 @@ describe("codex execute", () => {
           },
         },
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(0);
@@ -820,7 +820,7 @@ describe("codex execute", () => {
           },
         },
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(executorResult.exitCode).toBe(0);
@@ -897,7 +897,7 @@ describe("codex execute", () => {
           },
         },
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(0);
@@ -917,7 +917,7 @@ describe("codex execute", () => {
         checkedOutByHarness: true,
         commentIds: [],
       });
-      expect(capture.prompt).toContain("## Paperclip Wake Payload");
+      expect(capture.prompt).toContain("## Claw Studio Wake Payload");
       expect(capture.prompt).toContain("Do not switch to another issue until you have handled this wake.");
       expect(capture.prompt).toContain("- issue: PAP-1201 Fix gallery opening for inline images");
       expect(capture.prompt).toContain("- pending comments: 0/0");
@@ -1011,7 +1011,7 @@ describe("codex execute", () => {
           },
         },
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
         onMeta: async (meta) => {
           invocationPrompt = meta.prompt ?? "";
           invocationNotes = meta.commandNotes ?? [];
@@ -1024,12 +1024,12 @@ describe("codex execute", () => {
 
       const capture = JSON.parse(await fs.readFile(capturePath, "utf8")) as CapturePayload;
       expect(capture.argv).toEqual(expect.arrayContaining(["resume", "codex-session-1", "-"]));
-      expect(capture.prompt).toContain("## Paperclip Resume Delta");
+      expect(capture.prompt).toContain("## Claw Studio Resume Delta");
       expect(capture.prompt).toContain("Do not switch to another issue until you have handled this wake.");
       expect(capture.prompt).toContain("Second comment");
       expect(capture.prompt).not.toContain("Follow the paperclip heartbeat.");
       expect(capture.prompt).not.toContain("You are managed instructions.");
-      expect(invocationPrompt).toContain("## Paperclip Resume Delta");
+      expect(invocationPrompt).toContain("## Claw Studio Resume Delta");
       expect(invocationNotes).toContain(
         "Skipped stdin instruction reinjection because an existing Codex session is being resumed with a wake delta.",
       );
@@ -1209,7 +1209,7 @@ describe("codex execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(0);

@@ -76,7 +76,7 @@ describe("codex local skill sync", () => {
     });
   });
 
-  it("keeps required bundled Paperclip skills configured even when the desired set is emptied", async () => {
+  it("keeps required bundled Claw Studio skills configured even when the desired set is emptied", async () => {
     const codexHome = await makeTempDir("paperclip-codex-skill-required-");
     cleanupDirs.add(codexHome);
 

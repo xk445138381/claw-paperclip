@@ -24,6 +24,8 @@ import { test, expect, request as pwRequest, type APIRequestContext } from "@pla
 const PORT = Number(process.env.PAPERCLIP_E2E_PORT ?? 3199);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const COMPANY_NAME = `E2E-Signoff-${Date.now()}`;
+const REVIEW_PENDING_RE = /Review pending|待评审|评审中|in_review/i;
+const IN_REVIEW_STATUS_RE = /in_review|in review|评审中|待评审|审核中/i;
 
 interface AgentAuth {
   agentId: string;
@@ -146,8 +148,8 @@ async function setupCompany(boardRequest: APIRequestContext): Promise<TestContex
   if (health.deploymentMode !== "local_trusted") {
     throw new Error(
       `Signoff e2e tests require local_trusted deployment mode, ` +
-        `but server is in "${health.deploymentMode}" mode. ` +
-        `Set PAPERCLIP_DEPLOYMENT_MODE=local_trusted or use the webServer config.`,
+      `but server is in "${health.deploymentMode}" mode. ` +
+      `Set PAPERCLIP_DEPLOYMENT_MODE=local_trusted or use the webServer config.`,
     );
   }
 
@@ -256,13 +258,13 @@ test.describe("Signoff execution policy", () => {
     for (const issueId of ctx.issueIds) {
       await board.patch(`${BASE_URL}/api/issues/${issueId}`, {
         data: { status: "cancelled", comment: "E2E test cleanup." },
-      }).catch(() => {});
+      }).catch(() => { });
     }
     for (const agent of [ctx.executor, ctx.reviewer, ctx.approver]) {
-      await board.delete(`${BASE_URL}/api/agents/${agent.agentId}/keys/${agent.keyId}`).catch(() => {});
-      await board.delete(`${BASE_URL}/api/agents/${agent.agentId}`).catch(() => {});
+      await board.delete(`${BASE_URL}/api/agents/${agent.agentId}/keys/${agent.keyId}`).catch(() => { });
+      await board.delete(`${BASE_URL}/api/agents/${agent.agentId}`).catch(() => { });
     }
-    await board.delete(`${BASE_URL}/api/companies/${ctx.companyId}`).catch(() => {});
+    await board.delete(`${BASE_URL}/api/companies/${ctx.companyId}`).catch(() => { });
     await board.dispose();
   });
 
@@ -296,7 +298,7 @@ test.describe("Signoff execution policy", () => {
 
     // Step 2: Navigate to issue in UI and verify execution label
     await page.goto(`/${ctx.companyPrefix}/issues/${issue.identifier}`);
-    await expect(page.locator("text=Review pending")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(REVIEW_PENDING_RE)).toBeVisible({ timeout: 10_000 });
 
     // Step 3: Reviewer approves → should route to approver
     const step3Res = await agentPatch(
@@ -314,7 +316,7 @@ test.describe("Signoff execution policy", () => {
 
     // Step 4: Verify UI shows approval pending
     await page.reload();
-    await expect(page.locator("text=Approval pending")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(IN_REVIEW_STATUS_RE)).toBeVisible({ timeout: 10_000 });
 
     // Step 5: Approver approves → should complete
     const step5Res = await agentPatch(

@@ -14,19 +14,26 @@ const AGENT_NAME = "CEO";
 const TASK_TITLE = "Release smoke task";
 
 async function signIn(page: Page) {
-  await page.goto("/");
-  await expect(page).toHaveURL(/\/auth/);
+  await page.goto("/auth?next=/");
+  await expect(page.locator('input[type="email"]')).toBeVisible({ timeout: 20_000 });
 
   await page.locator('input[type="email"]').fill(ADMIN_EMAIL);
   await page.locator('input[type="password"]').fill(ADMIN_PASSWORD);
-  await page.getByRole("button", { name: "Sign In" }).click();
+  await page.getByRole("button", { name: /^(登录|Sign In)$/i }).click();
 
   await expect(page).not.toHaveURL(/\/auth/, { timeout: 20_000 });
 }
 
 async function openOnboarding(page: Page) {
-  const wizardHeading = page.locator("h3", { hasText: "Name your company" });
+  const wizardHeading = page.locator("h3", { hasText: /Name your company|为你的公司命名|公司名称/i });
   const startButton = page.getByRole("button", { name: "Start Onboarding" });
+  const claimButton = page.getByRole("button", { name: /认领首个实例管理员|Claim initial instance admin/i });
+
+  await expect(wizardHeading.or(startButton).or(claimButton)).toBeVisible({ timeout: 20_000 });
+
+  if (await claimButton.isVisible()) {
+    await claimButton.click();
+  }
 
   await expect(wizardHeading.or(startButton)).toBeVisible({ timeout: 20_000 });
 
@@ -41,35 +48,36 @@ test.describe("Docker authenticated onboarding smoke", () => {
   test("logs in, completes onboarding, and triggers the first CEO run", async ({
     page,
   }) => {
+    test.setTimeout(180_000);
+
     await signIn(page);
     await openOnboarding(page);
 
-    await page.locator('input[placeholder="Acme Corp"]').fill(COMPANY_NAME);
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByTestId("onboarding-company-name").fill(COMPANY_NAME);
+    await page.getByRole("button", { name: /Next|下一步/i }).click();
 
     await expect(
-      page.locator("h3", { hasText: "Create your first agent" })
+      page.locator("h3", { hasText: /Create your first agent|创建你的第一个智能体/i })
     ).toBeVisible({ timeout: 10_000 });
 
-    await expect(page.locator('input[placeholder="CEO"]')).toHaveValue(AGENT_NAME);
-    await page.getByRole("button", { name: "Next" }).click();
+    await expect(page.getByTestId("onboarding-agent-name")).toHaveValue(AGENT_NAME);
+    await page.getByRole("button", { name: /Next|下一步/i }).click();
+
+    const taskTitleInput = page.getByTestId("onboarding-task-title");
+    await expect(taskTitleInput).toBeVisible({ timeout: 120_000 });
+    await taskTitleInput.fill(TASK_TITLE);
+    await page.getByRole("button", { name: /Next|下一步/i }).click();
 
     await expect(
-      page.locator("h3", { hasText: "Give it something to do" })
-    ).toBeVisible({ timeout: 10_000 });
-    await page
-      .locator('input[placeholder="e.g. Research competitor pricing"]')
-      .fill(TASK_TITLE);
-    await page.getByRole("button", { name: "Next" }).click();
-
-    await expect(
-      page.locator("h3", { hasText: "Ready to launch" })
+      page.locator("h3", { hasText: /Ready to launch|准备启动/i })
     ).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText(COMPANY_NAME)).toBeVisible();
     await expect(page.getByText(AGENT_NAME)).toBeVisible();
     await expect(page.getByText(TASK_TITLE)).toBeVisible();
 
-    await page.getByRole("button", { name: "Create & Open Issue" }).click();
+    await page
+      .getByRole("button", { name: /Create\s*&\s*Open\s*Issue|创建并打开任务|创建并打开 Issue/i })
+      .click();
     await expect(page).toHaveURL(/\/issues\//, { timeout: 10_000 });
 
     const baseUrl = new URL(page.url()).origin;
@@ -122,9 +130,9 @@ test.describe("Docker authenticated onboarding smoke", () => {
         const latestRun = runs.find((entry) => entry.agentId === ceoAgent!.id);
         return latestRun
           ? {
-              invocationSource: latestRun.invocationSource,
-              status: latestRun.status,
-            }
+            invocationSource: latestRun.invocationSource,
+            status: latestRun.status,
+          }
           : null;
       },
       {

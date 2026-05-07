@@ -3,6 +3,7 @@ import {
   summarizeHeartbeatRunResultJson,
   buildHeartbeatRunIssueComment,
   mergeHeartbeatRunResultJson,
+  shouldAutoPostHeartbeatRunIssueComment,
 } from "../services/heartbeat-run-summary.js";
 
 describe("summarizeHeartbeatRunResultJson", () => {
@@ -42,6 +43,16 @@ describe("summarizeHeartbeatRunResultJson", () => {
     expect(summarizeHeartbeatRunResultJson(["nope"] as unknown as Record<string, unknown>)).toBeNull();
     expect(summarizeHeartbeatRunResultJson({ nested: { only: "ignored" } })).toBeNull();
   });
+
+  it("ignores placeholder empty text emitted by adapters", () => {
+    expect(
+      summarizeHeartbeatRunResultJson({
+        summary: "(empty)",
+        result: " (empty) ",
+        message: "done",
+      }),
+    ).toEqual({ message: "done" });
+  });
 });
 
 describe("buildHeartbeatRunIssueComment", () => {
@@ -62,6 +73,24 @@ describe("buildHeartbeatRunIssueComment", () => {
 
   it("returns null when there is no usable final text", () => {
     expect(buildHeartbeatRunIssueComment({ costUsd: 1.2 })).toBeNull();
+  });
+
+  it("ignores placeholder empty text when building issue comments", () => {
+    expect(buildHeartbeatRunIssueComment({ summary: "(empty)", result: " (empty) " })).toBeNull();
+  });
+});
+
+describe("shouldAutoPostHeartbeatRunIssueComment", () => {
+  it("allows auto-comments only for concrete-progress, completed, or blocked runs", () => {
+    expect(shouldAutoPostHeartbeatRunIssueComment("advanced")).toBe(true);
+    expect(shouldAutoPostHeartbeatRunIssueComment("completed")).toBe(true);
+    expect(shouldAutoPostHeartbeatRunIssueComment("blocked")).toBe(true);
+
+    expect(shouldAutoPostHeartbeatRunIssueComment("plan_only")).toBe(false);
+    expect(shouldAutoPostHeartbeatRunIssueComment("needs_followup")).toBe(false);
+    expect(shouldAutoPostHeartbeatRunIssueComment("empty_response")).toBe(false);
+    expect(shouldAutoPostHeartbeatRunIssueComment("failed")).toBe(false);
+    expect(shouldAutoPostHeartbeatRunIssueComment(null)).toBe(false);
   });
 });
 

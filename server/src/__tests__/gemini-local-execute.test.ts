@@ -84,7 +84,7 @@ describe("gemini execute", () => {
         },
         context: {},
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
         onMeta: async (meta) => {
           invocationPrompt = meta.prompt ?? "";
         },
@@ -150,7 +150,7 @@ describe("gemini execute", () => {
         },
         context: {},
         authToken: "t",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       const capture = JSON.parse(await fs.readFile(capturePath, "utf8")) as CapturePayload;
@@ -241,7 +241,7 @@ describe("gemini execute", () => {
           },
         },
         authToken: "run-jwt-token",
-        onLog: async () => {},
+        onLog: async () => { },
       });
 
       expect(result.exitCode).toBe(0);
@@ -252,7 +252,7 @@ describe("gemini execute", () => {
       const promptArg = promptFlagIndex >= 0 ? capture.argv[promptFlagIndex + 1] : "";
       expect(capture.argv).toContain("--resume");
       expect(capture.argv).toContain("gemini-session-1");
-      expect(promptArg).toContain("## Paperclip Resume Delta");
+      expect(promptArg).toContain("## Claw Studio Resume Delta");
       expect(promptArg).toContain("Do not switch to another issue until you have handled this wake.");
       expect(promptArg).toContain("Second comment");
       expect(promptArg).not.toContain("Follow the paperclip heartbeat.");

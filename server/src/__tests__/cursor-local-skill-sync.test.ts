@@ -79,7 +79,7 @@ describe("cursor local skill sync", () => {
             runtimeName: "paperclip",
             source: paperclipDir,
             required: true,
-            requiredReason: "Bundled Paperclip skills are always available for local adapters.",
+            requiredReason: "Bundled Claw Studio skills are always available for local adapters.",
           },
           {
             key: "ascii-heart",
@@ -104,7 +104,7 @@ describe("cursor local skill sync", () => {
     expect((await fs.lstat(path.join(home, ".cursor", "skills", "ascii-heart"))).isSymbolicLink()).toBe(true);
   });
 
-  it("keeps required bundled Paperclip skills installed even when the desired set is emptied", async () => {
+  it("keeps required bundled Claw Studio skills installed even when the desired set is emptied", async () => {
     const home = await makeTempDir("paperclip-cursor-skill-prune-");
     cleanupDirs.add(home);
 

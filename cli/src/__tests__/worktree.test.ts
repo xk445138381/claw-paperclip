@@ -580,8 +580,8 @@ describe("worktree helpers", () => {
           port: targetConfig.database.embeddedPostgresPort,
           persistent: true,
           initdbFlags: ["--encoding=UTF8", "--locale=C", "--lc-messages=C"],
-          onLog: () => {},
-          onError: () => {},
+          onLog: () => { },
+          onError: () => { },
         });
 
         await targetPg.start();
@@ -798,7 +798,7 @@ describe("worktree helpers", () => {
         resolveWorktreeReseedTargetPaths({
           configPath,
           rootPath: worktreeRoot,
-        })).toThrow("does not look like a worktree-local Paperclip instance");
+        })).toThrow("does not look like a worktree-local Claw Studio instance");
     } finally {
       fs.rmSync(tempRoot, { recursive: true, force: true });
     }

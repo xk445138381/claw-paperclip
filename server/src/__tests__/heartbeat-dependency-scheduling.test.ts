@@ -88,24 +88,52 @@ describeEmbeddedPostgres("heartbeat dependency-aware queued run selection", () =
   let heartbeat!: ReturnType<typeof heartbeatService>;
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
+  // Default mock: behaves like a real successful run by also writing an
+  // issue comment for the run, so the heartbeat issue-comment policy
+  // marks it as "satisfied" and does not enqueue a missing-comment retry.
+  function defaultMockExecute() {
+    return async (ctx: { runId: string; agent: { id: string; companyId: string }; context?: unknown }) => {
+      const issueIdFromCtx = (() => {
+        const c = ctx?.context as { issueId?: unknown } | undefined;
+        return typeof c?.issueId === "string" && c.issueId.length > 0 ? c.issueId : null;
+      })();
+      if (issueIdFromCtx) {
+        try {
+          await db.insert(issueComments).values({
+            id: randomUUID(),
+            companyId: ctx.agent.companyId,
+            issueId: issueIdFromCtx,
+            body: "Dependency-aware heartbeat test comment.",
+            authorAgentId: ctx.agent.id,
+            createdByRunId: ctx.runId,
+          });
+        } catch {
+          // best-effort; don't fail the run on insert errors
+        }
+      }
+      return {
+        exitCode: 0,
+        signal: null,
+        timedOut: false,
+        errorMessage: null,
+        summary: "Dependency-aware heartbeat test run.",
+        provider: "test",
+        model: "test-model",
+      };
+    };
+  }
+
   beforeAll(async () => {
     tempDb = await startEmbeddedPostgresTestDatabase("paperclip-heartbeat-dependency-scheduling-");
     db = createDb(tempDb.connectionString);
     heartbeat = heartbeatService(db);
     await ensureIssueRelationsTable(db);
+    mockAdapterExecute.mockImplementation(defaultMockExecute());
   }, 20_000);
 
   afterEach(async () => {
     mockAdapterExecute.mockReset();
-    mockAdapterExecute.mockImplementation(async () => ({
-      exitCode: 0,
-      signal: null,
-      timedOut: false,
-      errorMessage: null,
-      summary: "Dependency-aware heartbeat test run.",
-      provider: "test",
-      model: "test-model",
-    }));
+    mockAdapterExecute.mockImplementation(defaultMockExecute());
     runningProcesses.clear();
     let idlePolls = 0;
     for (let attempt = 0; attempt < 100; attempt += 1) {
@@ -366,8 +394,26 @@ describeEmbeddedPostgres("heartbeat dependency-aware queued run selection", () =
       finishFirstRun = resolve;
     });
 
-    mockAdapterExecute.mockImplementationOnce(async () => {
+    mockAdapterExecute.mockImplementationOnce(async (ctx: any) => {
       await firstRunFinished;
+      const issueIdFromCtx = (() => {
+        const c = ctx?.context as { issueId?: unknown } | undefined;
+        return typeof c?.issueId === "string" && c.issueId.length > 0 ? c.issueId : null;
+      })();
+      if (issueIdFromCtx) {
+        try {
+          await db.insert(issueComments).values({
+            id: randomUUID(),
+            companyId: ctx.agent.companyId,
+            issueId: issueIdFromCtx,
+            body: "First assignment comment.",
+            authorAgentId: ctx.agent.id,
+            createdByRunId: ctx.runId,
+          });
+        } catch {
+          // best-effort
+        }
+      }
       return {
         exitCode: 0,
         signal: null,

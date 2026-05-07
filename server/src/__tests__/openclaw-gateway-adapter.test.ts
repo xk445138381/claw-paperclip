@@ -34,7 +34,7 @@ function buildContext(
       wakeReason: "issue_assigned",
       issueIds: ["issue-123"],
     },
-    onLog: async () => {},
+    onLog: async () => { },
     ...overrides,
   };
 }
@@ -260,11 +260,11 @@ async function createMockGatewayServerWithPairing() {
               pending: approved
                 ? []
                 : [
-                    {
-                      requestId: pendingRequestId,
-                      deviceId: lastSeenDeviceId ?? "device-unknown",
-                    },
-                  ],
+                  {
+                    requestId: pendingRequestId,
+                    deviceId: lastSeenDeviceId ?? "device-unknown",
+                  },
+                ],
               paired: approved && lastSeenDeviceId ? [{ deviceId: lastSeenDeviceId }] : [],
             },
           }),
@@ -493,7 +493,7 @@ describe("openclaw gateway adapter execute", () => {
       expect(String(payload?.message ?? "")).toContain("wake now");
       expect(String(payload?.message ?? "")).toContain("PAPERCLIP_RUN_ID=run-123");
       expect(String(payload?.message ?? "")).toContain("PAPERCLIP_TASK_ID=task-123");
-      expect(String(payload?.message ?? "")).toContain("## Paperclip Wake Payload");
+      expect(String(payload?.message ?? "")).toContain("## Claw Studio Wake Payload");
       expect(String(payload?.message ?? "")).toContain(
         "Treat this wake payload as the highest-priority change for the current heartbeat.",
       );

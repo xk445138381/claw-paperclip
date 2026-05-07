@@ -131,7 +131,7 @@ describe("runChildProcess", () => {
         env: {},
         timeoutSec: 0,
         graceSec: 1,
-        onLog: async () => {},
+        onLog: async () => { },
       },
     );
 
@@ -158,7 +158,7 @@ describe("runChildProcess", () => {
         stdin: "hello from stdin",
         timeoutSec: 5,
         graceSec: 1,
-        onLog: async () => {},
+        onLog: async () => { },
         onSpawn: async () => {
           await new Promise((resolve) => setTimeout(resolve, spawnDelayMs));
           onSpawnCompletedAt = Date.now();
@@ -193,8 +193,8 @@ describe("runChildProcess", () => {
         env: {},
         timeoutSec: 1,
         graceSec: 1,
-        onLog: async () => {},
-        onSpawn: async () => {},
+        onLog: async () => { },
+        onSpawn: async () => { },
       },
     );
 
@@ -224,7 +224,7 @@ describe("runChildProcess", () => {
         env: {},
         timeoutSec: 0,
         graceSec: 1,
-        onLog: async () => {},
+        onLog: async () => { },
         terminalResultCleanup: {
           graceMs: 100,
           hasTerminalResult: ({ stdout }) => stdout.includes('"type":"result"'),
@@ -255,7 +255,7 @@ describe("runChildProcess", () => {
         env: {},
         timeoutSec: 0,
         graceSec: 1,
-        onLog: async () => {},
+        onLog: async () => { },
         terminalResultCleanup: {
           graceMs: 100,
           hasTerminalResult: ({ stdout }) => stdout.includes('"type":"result"'),
@@ -367,7 +367,7 @@ describe("renderPaperclipWakePrompt", () => {
       fallbackFetchNeeded: false,
     });
 
-    expect(prompt).toContain("## Paperclip Wake Payload");
+    expect(prompt).toContain("## Claw Studio Wake Payload");
     expect(prompt).toContain("Execution contract: take concrete action in this heartbeat");
     expect(prompt).toContain("use child issues instead of polling");
     expect(prompt).toContain("mark blocked work with the unblock owner/action");

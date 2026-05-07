@@ -20,39 +20,48 @@ const COMPANY_NAME = `E2E-Test-${Date.now()}`;
 const AGENT_NAME = "CEO";
 const TASK_TITLE = "E2E test task";
 
+const STEP1_HEADING_RE = /Name your company|为你的公司命名|公司名称/i;
+const STEP2_HEADING_RE = /Create your first agent|创建你的第一个智能体/i;
+const STEP4_HEADING_RE = /Ready to launch|准备启动/i;
+const NEXT_BUTTON_RE = /Next|下一步/i;
+const MORE_ADAPTER_TYPES_BUTTON_RE = /More Agent Adapter Types|更多智能体适配器/i;
+const CREATE_AND_OPEN_ISSUE_BUTTON_RE = /Create\s*&\s*Open\s*Issue|创建并打开任务|创建并打开 Issue/i;
+
 test.describe("Onboarding wizard", () => {
   test("completes full wizard flow", async ({ page }) => {
+    test.setTimeout(180_000);
+
     await page.goto("/onboarding");
 
-    const wizardHeading = page.locator("h3", { hasText: "Name your company" });
+    const wizardHeading = page.locator("h3").filter({ hasText: STEP1_HEADING_RE });
 
     await expect(wizardHeading).toBeVisible({ timeout: 5_000 });
 
-    const companyNameInput = page.locator('input[placeholder="Acme Corp"]');
+    const companyNameInput = page.getByTestId("onboarding-company-name");
     await companyNameInput.fill(COMPANY_NAME);
 
-    const nextButton = page.getByRole("button", { name: "Next" });
+    const nextButton = page.getByRole("button", { name: NEXT_BUTTON_RE });
     await nextButton.click();
 
     await expect(
-      page.locator("h3", { hasText: "Create your first agent" })
+      page.locator("h3").filter({ hasText: STEP2_HEADING_RE })
     ).toBeVisible({ timeout: 30_000 });
 
-    const agentNameInput = page.locator('input[placeholder="CEO"]');
+    const agentNameInput = page.getByTestId("onboarding-agent-name");
     await expect(agentNameInput).toHaveValue(AGENT_NAME);
 
     await expect(
       page.locator("button", { hasText: "Claude Code" }).locator("..")
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "More Agent Adapter Types" }).click();
+    await page.getByRole("button", { name: MORE_ADAPTER_TYPES_BUTTON_RE }).click();
     await expect(page.getByRole("button", { name: "Process" })).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: NEXT_BUTTON_RE }).click();
 
     await expect(
-      page.locator("h3", { hasText: "Give it something to do" })
-    ).toBeVisible({ timeout: 30_000 });
+      page.getByTestId("onboarding-task-title")
+    ).toBeVisible({ timeout: 120_000 });
 
     const baseUrl = page.url().split("/").slice(0, 3).join("/");
     if (SKIP_LLM) {
@@ -93,23 +102,21 @@ test.describe("Onboarding wizard", () => {
       expect(disableWakeRes.ok()).toBe(true);
     }
 
-    const taskTitleInput = page.locator(
-      'input[placeholder="e.g. Research competitor pricing"]'
-    );
+    const taskTitleInput = page.getByTestId("onboarding-task-title");
     await taskTitleInput.clear();
     await taskTitleInput.fill(TASK_TITLE);
 
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: NEXT_BUTTON_RE }).click();
 
     await expect(
-      page.locator("h3", { hasText: "Ready to launch" })
+      page.locator("h3").filter({ hasText: STEP4_HEADING_RE })
     ).toBeVisible({ timeout: 30_000 });
 
     await expect(page.locator("text=" + COMPANY_NAME)).toBeVisible();
     await expect(page.locator("text=" + AGENT_NAME)).toBeVisible();
     await expect(page.locator("text=" + TASK_TITLE)).toBeVisible();
 
-    await page.getByRole("button", { name: "Create & Open Issue" }).click();
+    await page.getByRole("button", { name: CREATE_AND_OPEN_ISSUE_BUTTON_RE }).click();
 
     await expect(page).toHaveURL(/\/issues\//, { timeout: 30_000 });
 

@@ -441,6 +441,11 @@ describe("company portability", () => {
     expect(exported.files["skills/paperclipai/paperclip/paperclip/references/api.md"]).toBeUndefined();
     expect(asTextFile(exported.files["skills/company/PAP/company-playbook/SKILL.md"])).toContain("# Company Playbook");
     expect(asTextFile(exported.files["skills/company/PAP/company-playbook/references/checklist.md"])).toContain("# Checklist");
+    expect(asTextFile(exported.files["README.md"])).toContain(
+      "> This is an [Agent Company](https://agentcompanies.io) package from Claw Studio",
+    );
+    expect(asTextFile(exported.files["README.md"])).toContain("See Claw Studio for more information.");
+    expect(asTextFile(exported.files["README.md"])).toContain("Exported from Claw Studio on ");
 
     const extension = asTextFile(exported.files[".paperclip.yaml"]);
     expect(extension).toContain('schema: "paperclip/v1"');

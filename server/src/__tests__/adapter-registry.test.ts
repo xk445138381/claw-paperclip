@@ -299,9 +299,9 @@ describe("server adapter registry", () => {
       runtime: {},
       config: {},
       context: {},
-      onLog: async () => {},
-      onMeta: async () => {},
-      onSpawn: async () => {},
+      onLog: async () => { },
+      onMeta: async () => { },
+      onSpawn: async () => { },
       authToken: "agent-run-jwt",
     });
 
@@ -343,9 +343,9 @@ describe("server adapter registry", () => {
         command: "runtime-hermes",
       },
       context: {},
-      onLog: async () => {},
-      onMeta: async () => {},
-      onSpawn: async () => {},
+      onLog: async () => { },
+      onMeta: async () => { },
+      onSpawn: async () => { },
       authToken: "agent-run-jwt",
     });
 
@@ -376,9 +376,9 @@ describe("server adapter registry", () => {
       runtime: {},
       config: {},
       context: {},
-      onLog: async () => {},
-      onMeta: async () => {},
-      onSpawn: async () => {},
+      onLog: async () => { },
+      onMeta: async () => { },
+      onSpawn: async () => { },
     };
 
     await adapter.execute(ctx);
@@ -408,9 +408,9 @@ describe("server adapter registry", () => {
       runtime: {},
       config: {},
       context: {},
-      onLog: async () => {},
-      onMeta: async () => {},
-      onSpawn: async () => {},
+      onLog: async () => { },
+      onMeta: async () => { },
+      onSpawn: async () => { },
       authToken: "agent-run-jwt",
     });
 
@@ -439,9 +439,9 @@ describe("server adapter registry", () => {
       runtime: {},
       config: {},
       context: {},
-      onLog: async () => {},
-      onMeta: async () => {},
-      onSpawn: async () => {},
+      onLog: async () => { },
+      onMeta: async () => { },
+      onSpawn: async () => { },
       authToken: "agent-run-jwt",
     });
 
@@ -450,6 +450,48 @@ describe("server adapter registry", () => {
     expect(patchedCtx.agent.adapterConfig.promptTemplate).toBeUndefined();
     // Auth token is still injected.
     expect(patchedCtx.agent.adapterConfig.env.PAPERCLIP_API_KEY).toBe("agent-run-jwt");
+  });
+
+  it("clears poisoned Hermes sessions when the adapter returns the literal empty placeholder", async () => {
+    hermesExecuteMock.mockResolvedValueOnce({
+      exitCode: 0,
+      signal: null,
+      timedOut: false,
+      summary: "(empty)",
+      sessionParams: { sessionId: "session-123" },
+      sessionDisplayId: "session-123",
+      resultJson: {
+        result: " (empty) ",
+        session_id: "session-123",
+      },
+    });
+
+    const adapter = requireServerAdapter("hermes_local");
+    const result = await adapter.execute({
+      runId: "run-123",
+      agent: {
+        id: "agent-123",
+        companyId: "company-123",
+        name: "Hermes Agent",
+        role: "engineer",
+        adapterType: "hermes_local",
+        adapterConfig: {},
+      },
+      runtime: {},
+      config: {},
+      context: {},
+      onLog: async () => { },
+      onMeta: async () => { },
+      onSpawn: async () => { },
+    });
+
+    expect(result.clearSession).toBe(true);
+    expect(result.summary).toBeNull();
+    expect(result.sessionParams).toBeNull();
+    expect(result.sessionDisplayId).toBeNull();
+    expect(result.resultJson).toEqual({
+      session_id: "session-123",
+    });
   });
 });
 

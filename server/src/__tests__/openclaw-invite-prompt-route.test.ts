@@ -106,7 +106,11 @@ function createDbStub(...selectResponses: unknown[][]) {
   };
 }
 
-function createApp(actor: Record<string, unknown>, db: Record<string, unknown>) {
+function createApp(
+  actor: Record<string, unknown>,
+  db: Record<string, unknown>,
+  deploymentMode: "local_trusted" | "authenticated" = "local_trusted",
+) {
   const app = express();
   app.use(express.json());
   app.use((req, _res, next) => {
@@ -116,7 +120,7 @@ function createApp(actor: Record<string, unknown>, db: Record<string, unknown>) 
   app.use(
     "/api",
     accessRoutes(db as any, {
-      deploymentMode: "local_trusted",
+      deploymentMode,
       deploymentExposure: "private",
       bindHost: "127.0.0.1",
       allowedHostnames: [],
@@ -273,5 +277,79 @@ describe.sequential("POST /companies/:companyId/openclaw/invite-prompt", () => {
 
     expect(res.status).toBe(403);
     expect(res.body.error).toBe("Permission denied");
+  });
+});
+
+describe.sequential("POST /bootstrap/claim-instance-admin", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockAccessService.promoteInstanceAdmin.mockResolvedValue({ id: "role-1" });
+  });
+
+  it("allows a signed-in board session user to claim the first instance admin", async () => {
+    const db = createDbStub([{ count: 0 }]);
+    const app = createApp(
+      {
+        type: "board",
+        userId: "user-1",
+        companyIds: ["company-1"],
+        source: "session",
+        isInstanceAdmin: false,
+      },
+      db,
+      "authenticated",
+    );
+
+    const res = await request(app).post("/api/bootstrap/claim-instance-admin").send({});
+
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({
+      claimed: true,
+      userId: "user-1",
+      roleId: "role-1",
+    });
+    expect(mockAccessService.promoteInstanceAdmin).toHaveBeenCalledWith("user-1");
+  });
+
+  it("returns conflict when an instance admin already exists", async () => {
+    const db = createDbStub([{ count: 1 }]);
+    const app = createApp(
+      {
+        type: "board",
+        userId: "user-1",
+        companyIds: ["company-1"],
+        source: "session",
+        isInstanceAdmin: false,
+      },
+      db,
+      "authenticated",
+    );
+
+    const res = await request(app).post("/api/bootstrap/claim-instance-admin").send({});
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toContain("already configured");
+    expect(mockAccessService.promoteInstanceAdmin).not.toHaveBeenCalled();
+  });
+
+  it("rejects callers without a signed-in board session", async () => {
+    const db = createDbStub([{ count: 0 }]);
+    const app = createApp(
+      {
+        type: "board",
+        userId: "user-1",
+        companyIds: ["company-1"],
+        source: "board_key",
+        isInstanceAdmin: false,
+      },
+      db,
+      "authenticated",
+    );
+
+    const res = await request(app).post("/api/bootstrap/claim-instance-admin").send({});
+
+    expect(res.status).toBe(401);
+    expect(res.body.error).toContain("Sign in");
+    expect(mockAccessService.promoteInstanceAdmin).not.toHaveBeenCalled();
   });
 });

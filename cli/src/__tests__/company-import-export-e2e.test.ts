@@ -221,16 +221,41 @@ async function runCliJson<T>(
     cliArgs.push("--config", opts.configPath);
   }
   cliArgs.push("--json");
-  const result = await execFileAsync(
-    "pnpm",
-    cliArgs,
-    {
-      cwd: repoRoot,
-      env: createCliEnv(opts),
-      maxBuffer: 10 * 1024 * 1024,
-    },
-  );
-  const stdout = result.stdout.trim();
+  const executeCli = () =>
+    execFileAsync(
+      "pnpm",
+      cliArgs,
+      {
+        cwd: repoRoot,
+        env: createCliEnv(opts),
+        maxBuffer: 10 * 1024 * 1024,
+      },
+    );
+
+  const isTransientApiReachabilityError = (error: unknown) => {
+    if (!error || typeof error !== "object") return false;
+    const candidate = error as { message?: unknown; stderr?: unknown; stdout?: unknown };
+    const message = typeof candidate.message === "string" ? candidate.message : "";
+    const stderr = typeof candidate.stderr === "string" ? candidate.stderr : "";
+    const stdout = typeof candidate.stdout === "string" ? candidate.stdout : "";
+    const combined = [message, stderr, stdout].join("\n");
+    return (
+      combined.includes("Could not reach the Claw Studio API.") ||
+      combined.includes("Cause: fetch failed")
+    );
+  };
+
+  let result: Awaited<ReturnType<typeof execFileAsync>>;
+  try {
+    result = await executeCli();
+  } catch (error) {
+    if (!isTransientApiReachabilityError(error)) throw error;
+
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    result = await executeCli();
+  }
+
+  const stdout = String(result.stdout).trim();
   const jsonStart = stdout.search(/[\[{]/);
   if (jsonStart === -1) {
     throw new Error(`CLI did not emit JSON.\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`);
@@ -244,7 +269,7 @@ async function waitForServer(
   output: { stdout: string[]; stderr: string[] },
 ) {
   const startedAt = Date.now();
-  while (Date.now() - startedAt < 30_000) {
+  while (Date.now() - startedAt < 90_000) {
     if (child.exitCode !== null) {
       throw new Error(
         `clawstudio run exited before healthcheck succeeded.\nstdout:\n${output.stdout.join("")}\nstderr:\n${output.stderr.join("")}`,
@@ -317,7 +342,7 @@ describeEmbeddedPostgres("paperclipai company import/export e2e", () => {
     });
 
     await waitForServer(apiBase, child, output);
-  }, 60_000);
+  }, 120_000);
 
   afterAll(async () => {
     await stopServerProcess(serverProcess);

@@ -9,6 +9,7 @@
 #
 # Goes further than kill-dev.sh alone:
 #   - kills all Paperclip dev processes (delegates to kill-dev.sh)
+#   - cleans stale System V IPC resources (shared memory, semaphores)
 #   - removes ui/dist + ui/node_modules/.vite (survives rm -rf dist on NTFS)
 #   - removes PGlite data dir when --reset-db is passed
 #
@@ -45,7 +46,44 @@ else
   "$SCRIPT_DIR/kill-dev.sh"
 fi
 
-# ── Step 2: Clean build caches ──────────────────────────────────────────────
+# ── Step 2: Clean stale IPC resources ────────────────────────────────────────
+
+echo ""
+echo "=== Cleaning stale IPC resources ==="
+
+CURRENT_USER="$(whoami)"
+if command -v ipcs &>/dev/null && command -v ipcrm &>/dev/null; then
+  IPC_ITEMS=0
+
+  clean_ipc_type() {
+    local type_flag="$1"   # -m, -s, or -q
+    local label="$2"       # "shared memory", "semaphore", "message queue"
+    local ids
+    ids=$(ipcs "$type_flag" 2>/dev/null | awk -v u="$CURRENT_USER" '$5 == u {print $2}')
+    for id in $ids; do
+      if [[ "$DRY_RUN" == true ]]; then
+        echo "  would remove $label: $id"
+      else
+        if ipcrm "$type_flag" "$id" 2>/dev/null; then
+          echo "  removed $label: $id"
+        fi
+      fi
+      IPC_ITEMS=$((IPC_ITEMS + 1))
+    done
+  }
+
+  clean_ipc_type -m "shared memory"
+  clean_ipc_type -s "semaphore set"
+  clean_ipc_type -q "message queue"
+
+  if [[ "$IPC_ITEMS" -eq 0 ]]; then
+    echo "  none found"
+  fi
+else
+  echo "  ipcs/ipcrm not available; skipping"
+fi
+
+# ── Step 3: Clean build caches ──────────────────────────────────────────────
 
 echo ""
 echo "=== Cleaning build caches ==="
@@ -68,7 +106,7 @@ for dir in "${cache_dirs[@]}"; do
   fi
 done
 
-# ── Step 3: PGlite data (only with --reset-db) ──────────────────────────────
+# ── Step 4: PGlite data (only with --reset-db) ──────────────────────────────
 
 echo ""
 echo "=== Database ==="

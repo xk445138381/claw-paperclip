@@ -18,6 +18,7 @@ export const createCompanySchema = z.object({
   description: z.string().optional().nullable(),
   budgetMonthlyCents: z.number().int().nonnegative().optional().default(0),
   attachmentMaxBytes: attachmentMaxBytesSchema.optional(),
+  requireBoardApprovalForNewAgents: z.boolean().optional().default(false),
 });
 
 export type CreateCompany = z.infer<typeof createCompanySchema>;

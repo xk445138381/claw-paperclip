@@ -189,8 +189,10 @@ test.describe("BDD: Issue 高级操作", () => {
     const issue = await issueRes.json();
     ctx.issueIds.push(issue.id);
 
-    // Agent A 签出
+    // Agent A 通过 heartbeat 获取 run ID，然后显式签出
     const runIdA = await invokeHeartbeat(ctx.board, ctx.agentId);
+
+    // 显式签出（可能已被 heartbeat 自动 checkout，也可能尚未处理，两种均可）
     const checkoutA = await ctx.agentRequest.post(
       `${BASE_URL}/api/issues/${issue.id}/checkout`,
       {
@@ -199,12 +201,15 @@ test.describe("BDD: Issue 高级操作", () => {
       },
     );
 
-    if (!checkoutA.ok()) {
-      test.skip(true, "Checkout endpoint not available in this API version");
-      return;
+    // 如果 checkout 返回 409，说明 heartbeat 已自动签出，同样是成功
+    if (checkoutA.status() === 409) {
+      const conflictBody = await checkoutA.json().catch(() => ({})) as any;
+      expect(conflictBody.error || conflictBody.details).toBeTruthy();
+    } else {
+      expect(checkoutA.ok()).toBe(true);
     }
 
-    // 创建 Agent B 并尝试签出同一 Issue
+    // 创建 Agent B 并尝试签出同一 Issue（应被拒绝）
     const hireB = await ctx.board.post(
       `${BASE_URL}/api/companies/${ctx.companyId}/agent-hires`,
       {

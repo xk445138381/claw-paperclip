@@ -38,10 +38,35 @@ async function setupInviteJoinTest(): Promise<InviteJoinContext> {
   expect(companyRes.ok()).toBe(true);
   const company = await companyRes.json();
 
+  // 需要一个 CEO Agent 才能审批 agent join request
+  const hireRes = await board.post(
+    `${BASE_URL}/api/companies/${company.id}/agent-hires`,
+    {
+      data: {
+        name: "CEO-Agent",
+        role: "ceo",
+        title: "CEO",
+        adapterType: "process",
+        adapterConfig: {
+          command: process.execPath,
+          args: ["-e", "process.stdout.write('done\\n')"],
+        },
+      },
+    },
+  );
+  expect(hireRes.ok()).toBe(true);
+  const hire = await hireRes.json();
+  if (hire.approval) {
+    await board.post(`${BASE_URL}/api/approvals/${hire.approval.id}/approve`, {
+      data: { decisionNote: "Auto-approved." },
+    });
+  }
+
   return {
     companyId: company.id,
     board,
     cleanup: async () => {
+      await board.delete(`${BASE_URL}/api/agents/${hire.agent.id}`).catch(() => {});
       await board.delete(`${BASE_URL}/api/companies/${company.id}`).catch(() => {});
       await board.dispose().catch(() => {});
     },

@@ -18,15 +18,17 @@ async function setupApprovalAdvancedTest(): Promise<ApprovalAdvancedContext> {
     throw new Error(`Approvals advanced BDD requires local_trusted mode, got "${h.deploymentMode}"`);
   }
 
-  // 创建需要审批的公司
+  // 创建公司
   const companyRes = await board.post(`${BASE_URL}/api/companies`, {
-    data: {
-      name: `BDD-ApprovalsAdv-${Date.now()}`,
-      requireBoardApprovalForNewAgents: true,
-    },
+    data: { name: `BDD-ApprovalsAdv-${Date.now()}` },
   });
   expect(companyRes.ok()).toBe(true);
   const company = await companyRes.json();
+
+  // 启用审批要求（createSchema 不支持此字段，需 PATCH）
+  await board.patch(`${BASE_URL}/api/companies/${company.id}`, {
+    data: { requireBoardApprovalForNewAgents: true },
+  });
 
   return {
     companyId: company.id,

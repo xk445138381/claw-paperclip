@@ -2,6 +2,14 @@
 
 Guidance for human and AI contributors working in this repository.
 
+> **Claw Studio fork 策略（必读）**
+>
+> 本仓库是 Paperclip 的 Claw Studio 二次开发 fork。限定作业范围：
+> 1. **只做 fork 自定义层**：品牌去 Paperclip 化（安全替换）、中文化、BDD 验收、本地开发体验、中文文档。
+> 2. **不私自实现上游 ⚪ 路线图项**（下文 `ROADMAP.md` 中所有未完成项），跳过上游独立重构 / 插件协议实现 / 公开 API 变更，仅跟随上游合并。
+> 3. **品牌替换严格遵守安全/谨慎/暂缓分级**（见 `.github/agents/claw studio.agent.md`），不盲目全局替换 `paperclip` 字符串，保留数据库字段/插件标识/公开 API 兼容性。
+> 4. **验收默认走 Web 侧 Playwright BDD**（`pnpm test:bdd`），避免只跑后端 curl 就当验证通过。
+
 ## 1. Purpose
 
 Paperclip is a control plane for AI-agent companies.

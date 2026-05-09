@@ -1,5 +1,8 @@
 # Roadmap
 
+> **Claw Studio fork 声明**：本 fork 不私自实现下文任何 ⚪ 状态的上游 roadmap 项。所有 ⚪ 项仅**跟随上游合并**后生效。
+> Claw Studio 自身阶段目标限于：品牌去 Paperclip 化、中文化、BDD 验收、本地开发体验加固、中文文档。详见 `AGENTS.md` 顶部。
+
 This document expands the roadmap preview in `README.md`.
 
 Paperclip is still moving quickly. The list below is directional, not promised, and priorities may shift as we learn from users and from operating real AI companies with the product.

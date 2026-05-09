@@ -232,7 +232,7 @@ export function adapterRoutes() {
     const { packageName, isLocalPath = false, version } = req.body as AdapterInstallRequest;
 
     if (!packageName || typeof packageName !== "string") {
-      res.status(400).json({ error: "packageName is required and must be a string." });
+      res.status(400).json({ error: "需要 packageName 且必须为字符串" });
       return;
     }
 
@@ -365,7 +365,7 @@ export function adapterRoutes() {
     const { disabled } = req.body as { disabled?: boolean };
 
     if (typeof disabled !== "boolean") {
-      res.status(400).json({ error: "Request body must include { \"disabled\": true|false }." });
+      res.status(400).json({ error: "请求体必须包含 { \"disabled\": true|false }" });
       return;
     }
 
@@ -400,7 +400,7 @@ export function adapterRoutes() {
     const { paused } = req.body as { paused?: boolean };
 
     if (typeof paused !== "boolean") {
-      res.status(400).json({ error: "\"paused\" (boolean) is required in request body." });
+      res.status(400).json({ error: "请求体中需要 \"paused\"（布尔值）" });
       return;
     }
 
@@ -427,7 +427,7 @@ export function adapterRoutes() {
     const adapterType = req.params.type;
 
     if (!adapterType) {
-      res.status(400).json({ error: "Adapter type is required." });
+      res.status(400).json({ error: "需要适配器类型" });
       return;
     }
 
@@ -503,7 +503,7 @@ export function adapterRoutes() {
 
     // Built-in adapters cannot be reloaded unless overridden by an external one
     if (BUILTIN_ADAPTER_TYPES.has(type) && !getAdapterPluginByType(type)) {
-      res.status(400).json({ error: "Cannot reload built-in adapter." });
+      res.status(400).json({ error: "无法重新加载内置适配器" });
       return;
     }
 
@@ -554,7 +554,7 @@ export function adapterRoutes() {
     const type = req.params.type;
 
     if (BUILTIN_ADAPTER_TYPES.has(type) && !getAdapterPluginByType(type)) {
-      res.status(400).json({ error: "Cannot reinstall built-in adapter." });
+      res.status(400).json({ error: "无法重新安装内置适配器" });
       return;
     }
 
@@ -565,7 +565,7 @@ export function adapterRoutes() {
     }
 
     if (record.localPath) {
-      res.status(400).json({ error: "Local-path adapters cannot be reinstalled. Use Reload instead." });
+      res.status(400).json({ error: "本地路径适配器无法重新安装，请使用 Reload" });
       return;
     }
 
@@ -582,7 +582,7 @@ export function adapterRoutes() {
       // Reload the freshly installed adapter
       const newModule = await reloadExternalAdapter(type);
       if (!newModule) {
-        res.status(500).json({ error: "npm install succeeded but adapter reload failed." });
+        res.status(500).json({ error: "npm 安装成功但适配器重新加载失败" });
         return;
       }
 

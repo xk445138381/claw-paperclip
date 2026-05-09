@@ -46,7 +46,7 @@ export function issueTreeControlRoutes(db: Db) {
     assertBoard(req);
     const root = await resolveRootIssue(req);
     if (!root) {
-      res.status(404).json({ error: "Root issue not found" });
+      res.status(404).json({ error: "根 Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, root.companyId);
@@ -76,7 +76,7 @@ export function issueTreeControlRoutes(db: Db) {
     assertBoard(req);
     const root = await resolveRootIssue(req);
     if (!root) {
-      res.status(404).json({ error: "Root issue not found" });
+      res.status(404).json({ error: "根 Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, root.companyId);
@@ -301,7 +301,7 @@ export function issueTreeControlRoutes(db: Db) {
     const issueId = req.params.id as string;
     const issue = await issuesSvc.getById(issueId);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -313,7 +313,7 @@ export function issueTreeControlRoutes(db: Db) {
     assertBoard(req);
     const root = await resolveRootIssue(req);
     if (!root) {
-      res.status(404).json({ error: "Root issue not found" });
+      res.status(404).json({ error: "根 Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, root.companyId);
@@ -335,14 +335,14 @@ export function issueTreeControlRoutes(db: Db) {
     assertBoard(req);
     const root = await resolveRootIssue(req);
     if (!root) {
-      res.status(404).json({ error: "Root issue not found" });
+      res.status(404).json({ error: "根 Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, root.companyId);
 
     const hold = await treeControlSvc.getHold(root.companyId, req.params.holdId as string);
     if (!hold || hold.rootIssueId !== root.id) {
-      res.status(404).json({ error: "Issue tree hold not found" });
+      res.status(404).json({ error: "Issue 树持有未找到" });
       return;
     }
     res.json(hold);
@@ -355,7 +355,7 @@ export function issueTreeControlRoutes(db: Db) {
       assertBoard(req);
       const root = await resolveRootIssue(req);
       if (!root) {
-        res.status(404).json({ error: "Root issue not found" });
+        res.status(404).json({ error: "根 Issue 未找到" });
         return;
       }
       assertCompanyAccess(req, root.companyId);

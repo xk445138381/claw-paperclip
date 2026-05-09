@@ -471,15 +471,15 @@ export function pluginRoutes(
     }
     if (route.auth === "agent") {
       assertAuthenticated(req);
-      if (req.actor.type !== "agent") throw forbidden("Agent access required");
+      if (req.actor.type !== "agent") throw forbidden("需要 Agent 访问权限");
       return;
     }
     if (route.auth === "webhook") {
-      throw unprocessable("Webhook-scoped plugin API routes require a signature verifier and are not enabled");
+      throw unprocessable("Webhook 作用域插件 API 路由需要签名验证器且未启用");
     }
     assertAuthenticated(req);
     if (req.actor.type !== "board" && req.actor.type !== "agent") {
-      throw forbidden("Board or agent access required");
+      throw forbidden("需要看板或 Agent 访问权限");
     }
   }
 
@@ -493,21 +493,21 @@ export function pluginRoutes(
     if (policy === "none" || req.actor.type !== "agent") return;
     const issueId = params.issueId;
     if (!issueId) {
-      throw unprocessable("Checkout-protected plugin API routes require an issueId route parameter");
+      throw unprocessable("受签出保护的插件 API 路由需要 issueId 路由参数");
     }
     const issue = await issuesSvc.getById(issueId);
     if (!issue || issue.companyId !== companyId) {
-      throw notFound("Issue not found");
+      throw notFound("Issue 未找到");
     }
     if (policy === "required-for-agent-in-progress") {
       if (issue.status !== "in_progress" || issue.assigneeAgentId !== req.actor.agentId) return;
     }
     const runId = req.actor.runId?.trim();
     if (!runId) {
-      throw unauthorized("Agent run id required");
+      throw unauthorized("需要 Agent Run ID");
     }
     if (!req.actor.agentId) {
-      throw forbidden("Agent authentication required");
+      throw forbidden("需要 Agent 认证");
     }
     await issuesSvc.assertCheckoutOwner(issueId, req.actor.agentId, runId);
   }
@@ -561,7 +561,7 @@ export function pluginRoutes(
       return undefined;
     }
     if (typeof companyId !== "string" || companyId.trim().length === 0) {
-      throw badRequest('"companyId" must be a non-empty string when provided');
+      throw badRequest('"companyId" 提供时必须为非空字符串');
     }
     assertCompanyAccess(req, companyId);
     return companyId;
@@ -730,7 +730,7 @@ export function pluginRoutes(
     assertBoardOrgAccess(req);
 
     if (!toolDeps) {
-      res.status(501).json({ error: "Plugin tool dispatch is not enabled" });
+      res.status(501).json({ error: "插件工具调度未启用" });
       return;
     }
 
@@ -764,13 +764,13 @@ export function pluginRoutes(
     assertBoardOrgAccess(req);
 
     if (!toolDeps) {
-      res.status(501).json({ error: "Plugin tool dispatch is not enabled" });
+      res.status(501).json({ error: "插件工具调度未启用" });
       return;
     }
 
     const body = (req.body as PluginToolExecuteRequest | undefined);
     if (!body) {
-      res.status(400).json({ error: "Request body is required" });
+      res.status(400).json({ error: "需要请求体" });
       return;
     }
 
@@ -858,30 +858,30 @@ export function pluginRoutes(
 
     // Input validation
     if (!packageName || typeof packageName !== "string") {
-      res.status(400).json({ error: "packageName is required and must be a string" });
+      res.status(400).json({ error: "需要 packageName 且必须为字符串" });
       return;
     }
 
     if (version !== undefined && typeof version !== "string") {
-      res.status(400).json({ error: "version must be a string if provided" });
+      res.status(400).json({ error: "version 如果提供必须为字符串" });
       return;
     }
 
     if (isLocalPath !== undefined && typeof isLocalPath !== "boolean") {
-      res.status(400).json({ error: "isLocalPath must be a boolean if provided" });
+      res.status(400).json({ error: "isLocalPath 如果提供必须为布尔值" });
       return;
     }
 
     // Validate package name format
     const trimmedPackage = packageName.trim();
     if (trimmedPackage.length === 0) {
-      res.status(400).json({ error: "packageName cannot be empty" });
+      res.status(400).json({ error: "packageName 不能为空" });
       return;
     }
 
     // Basic security check for package name (prevent injection)
     if (!isLocalPath && /[<>:"|?*]/.test(trimmedPackage)) {
-      res.status(400).json({ error: "packageName contains invalid characters" });
+      res.status(400).json({ error: "packageName 包含无效字符" });
       return;
     }
 
@@ -893,7 +893,7 @@ export function pluginRoutes(
       const discovered = await loader.installPlugin(installOptions);
 
       if (!discovered.manifest) {
-        res.status(500).json({ error: "Plugin installed but manifest is missing" });
+        res.status(500).json({ error: "插件已安装但清单缺失" });
         return;
       }
 
@@ -913,7 +913,7 @@ export function pluginRoutes(
         res.json(updated);
       } else {
         // This shouldn't happen since installPlugin already registers in the DB
-        res.status(500).json({ error: "Plugin installed but not found in registry" });
+        res.status(500).json({ error: "插件已安装但未在注册表中找到" });
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -1048,7 +1048,7 @@ export function pluginRoutes(
     assertBoardOrgAccess(req);
 
     if (!bridgeDeps) {
-      res.status(501).json({ error: "Plugin bridge is not enabled" });
+      res.status(501).json({ error: "插件桥接未启用" });
       return;
     }
 
@@ -1057,7 +1057,7 @@ export function pluginRoutes(
     // Resolve plugin
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1129,7 +1129,7 @@ export function pluginRoutes(
     assertBoardOrgAccess(req);
 
     if (!bridgeDeps) {
-      res.status(501).json({ error: "Plugin bridge is not enabled" });
+      res.status(501).json({ error: "插件桥接未启用" });
       return;
     }
 
@@ -1138,7 +1138,7 @@ export function pluginRoutes(
     // Resolve plugin
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1211,7 +1211,7 @@ export function pluginRoutes(
     assertBoardOrgAccess(req);
 
     if (!bridgeDeps) {
-      res.status(501).json({ error: "Plugin bridge is not enabled" });
+      res.status(501).json({ error: "插件桥接未启用" });
       return;
     }
 
@@ -1220,7 +1220,7 @@ export function pluginRoutes(
     // Resolve plugin
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1288,7 +1288,7 @@ export function pluginRoutes(
     assertBoardOrgAccess(req);
 
     if (!bridgeDeps) {
-      res.status(501).json({ error: "Plugin bridge is not enabled" });
+      res.status(501).json({ error: "插件桥接未启用" });
       return;
     }
 
@@ -1297,7 +1297,7 @@ export function pluginRoutes(
     // Resolve plugin
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1367,7 +1367,7 @@ export function pluginRoutes(
     assertBoardOrgAccess(req);
 
     if (!bridgeDeps?.streamBus) {
-      res.status(501).json({ error: "Plugin stream bridge is not enabled" });
+      res.status(501).json({ error: "插件流桥接未启用" });
       return;
     }
 
@@ -1381,7 +1381,7 @@ export function pluginRoutes(
 
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1431,14 +1431,14 @@ export function pluginRoutes(
 
   router.use("/plugins/:pluginId/api", async (req, res) => {
     if (!bridgeDeps) {
-      res.status(501).json({ error: "Plugin scoped API routes are not enabled" });
+      res.status(501).json({ error: "插件 scoped API 路由未启用" });
       return;
     }
 
     const { pluginId } = req.params;
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
     if (plugin.status !== "ready") {
@@ -1449,11 +1449,11 @@ export function pluginRoutes(
       ? bridgeDeps.workerManager.isRunning(plugin.id)
       : true;
     if (!isWorkerRunning) {
-      res.status(503).json({ error: "Plugin worker is not running" });
+      res.status(503).json({ error: "插件工作器未运行" });
       return;
     }
     if (!plugin.manifestJson.capabilities.includes("api.routes.register")) {
-      res.status(404).json({ error: "Plugin does not expose scoped API routes" });
+      res.status(404).json({ error: "插件未暴露 scoped API 路由" });
       return;
     }
 
@@ -1463,7 +1463,7 @@ export function pluginRoutes(
       .map((route) => ({ route, params: matchScopedApiRoute(route, req.method, requestPath) }))
       .find((candidate) => candidate.params !== null);
     if (!match || !match.params) {
-      res.status(404).json({ error: "Plugin API route not found" });
+      res.status(404).json({ error: "插件 API 路由未找到" });
       return;
     }
 
@@ -1471,19 +1471,19 @@ export function pluginRoutes(
       assertScopedApiAuth(req, match.route);
       const companyId = await resolveScopedApiCompanyId(match.route, match.params, req);
       if (!companyId) {
-        res.status(400).json({ error: "Unable to resolve company for plugin API route" });
+        res.status(400).json({ error: "无法为插件 API 路由解析公司" });
         return;
       }
       assertCompanyAccess(req, companyId);
       await enforceScopedApiCheckout(req, match.route, match.params, companyId);
       if (req.method !== "GET" && req.headers["content-type"] && !req.is("application/json")) {
-        res.status(415).json({ error: "Plugin API routes accept JSON requests only" });
+        res.status(415).json({ error: "插件 API 路由仅接受 JSON 请求" });
         return;
       }
       const requestBody = req.body ?? null;
       const bodySize = Buffer.byteLength(JSON.stringify(requestBody));
       if (bodySize > PLUGIN_API_BODY_LIMIT_BYTES) {
-        res.status(413).json({ error: "Plugin API request body is too large" });
+        res.status(413).json({ error: "插件 API 请求体过大" });
         return;
       }
 
@@ -1553,7 +1553,7 @@ export function pluginRoutes(
     const { pluginId } = req.params;
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1585,7 +1585,7 @@ export function pluginRoutes(
 
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1620,7 +1620,7 @@ export function pluginRoutes(
 
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1660,7 +1660,7 @@ export function pluginRoutes(
 
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1699,7 +1699,7 @@ export function pluginRoutes(
 
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1767,7 +1767,7 @@ export function pluginRoutes(
 
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1822,7 +1822,7 @@ export function pluginRoutes(
 
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1869,7 +1869,7 @@ export function pluginRoutes(
 
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1899,7 +1899,7 @@ export function pluginRoutes(
 
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -1926,7 +1926,7 @@ export function pluginRoutes(
       const validation = validateInstanceConfig(body.configJson, schema);
       if (!validation.valid) {
         res.status(400).json({
-          error: "Configuration does not match the plugin's instanceConfigSchema",
+          error: "配置与插件的 instanceConfigSchema 不匹配",
           fieldErrors: validation.errors,
         });
         return;
@@ -2002,7 +2002,7 @@ export function pluginRoutes(
     assertBoardOrgAccess(req);
 
     if (!bridgeDeps) {
-      res.status(501).json({ error: "Plugin bridge is not enabled" });
+      res.status(501).json({ error: "插件桥接未启用" });
       return;
     }
 
@@ -2010,7 +2010,7 @@ export function pluginRoutes(
 
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -2033,7 +2033,7 @@ export function pluginRoutes(
       const validation = validateInstanceConfig(body.configJson, schema);
       if (!validation.valid) {
         res.status(400).json({
-          error: "Configuration does not match the plugin's instanceConfigSchema",
+          error: "配置与插件的 instanceConfigSchema 不匹配",
           fieldErrors: validation.errors,
         });
         return;
@@ -2098,14 +2098,14 @@ export function pluginRoutes(
   router.get("/plugins/:pluginId/jobs", async (req, res) => {
     assertBoardOrgAccess(req);
     if (!jobDeps) {
-      res.status(501).json({ error: "Job scheduling is not enabled" });
+      res.status(501).json({ error: "任务调度未启用" });
       return;
     }
 
     const { pluginId } = req.params;
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -2144,26 +2144,26 @@ export function pluginRoutes(
   router.get("/plugins/:pluginId/jobs/:jobId/runs", async (req, res) => {
     assertBoardOrgAccess(req);
     if (!jobDeps) {
-      res.status(501).json({ error: "Job scheduling is not enabled" });
+      res.status(501).json({ error: "任务调度未启用" });
       return;
     }
 
     const { pluginId, jobId } = req.params;
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
     const job = await jobDeps.jobStore.getJobByIdForPlugin(plugin.id, jobId);
     if (!job) {
-      res.status(404).json({ error: "Job not found" });
+      res.status(404).json({ error: "任务未找到" });
       return;
     }
 
     const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 25;
     if (isNaN(limit) || limit < 1 || limit > 500) {
-      res.status(400).json({ error: "limit must be a number between 1 and 500" });
+      res.status(400).json({ error: "limit 必须为 1 到 500 之间的数字" });
       return;
     }
 
@@ -2192,20 +2192,20 @@ export function pluginRoutes(
   router.post("/plugins/:pluginId/jobs/:jobId/trigger", async (req, res) => {
     assertInstanceAdmin(req);
     if (!jobDeps) {
-      res.status(501).json({ error: "Job scheduling is not enabled" });
+      res.status(501).json({ error: "任务调度未启用" });
       return;
     }
 
     const { pluginId, jobId } = req.params;
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
     const job = await jobDeps.jobStore.getJobByIdForPlugin(plugin.id, jobId);
     if (!job) {
-      res.status(404).json({ error: "Job not found" });
+      res.status(404).json({ error: "任务未找到" });
       return;
     }
 
@@ -2248,7 +2248,7 @@ export function pluginRoutes(
    */
   router.post("/plugins/:pluginId/webhooks/:endpointKey", async (req, res) => {
     if (!webhookDeps) {
-      res.status(501).json({ error: "Webhook ingestion is not enabled" });
+      res.status(501).json({ error: "Webhook 摄入未启用" });
       return;
     }
 
@@ -2257,7 +2257,7 @@ export function pluginRoutes(
     // Step 1: Resolve the plugin
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 
@@ -2272,14 +2272,14 @@ export function pluginRoutes(
     // Step 3: Validate the plugin has webhooks.receive capability
     const manifest = plugin.manifestJson;
     if (!manifest) {
-      res.status(400).json({ error: "Plugin manifest is missing" });
+      res.status(400).json({ error: "插件清单缺失" });
       return;
     }
 
     const capabilities = manifest.capabilities ?? [];
     if (!capabilities.includes("webhooks.receive")) {
       res.status(400).json({
-        error: "Plugin does not have the webhooks.receive capability",
+        error: "插件没有 webhooks.receive 能力",
       });
       return;
     }
@@ -2401,7 +2401,7 @@ export function pluginRoutes(
 
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
-      res.status(404).json({ error: "Plugin not found" });
+      res.status(404).json({ error: "插件未找到" });
       return;
     }
 

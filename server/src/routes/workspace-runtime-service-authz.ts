@@ -57,7 +57,7 @@ async function assertAgentCanManageRuntimeServicesForWorkspace(
   },
 ) {
   if (req.actor.type !== "agent" || !req.actor.agentId) {
-    throw forbidden("Agent authentication required");
+    throw forbidden("需要 Agent 认证");
   }
 
   const actorAgent = await db
@@ -86,7 +86,7 @@ async function assertAgentCanManageRuntimeServicesForWorkspace(
   ].filter((condition): condition is NonNullable<typeof condition> => condition !== null);
 
   if (workspaceScopeConditions.length === 0) {
-    throw forbidden("Missing permission to manage workspace runtime services");
+    throw forbidden("缺少管理工作区运行时服务的权限");
   }
 
   const linkedIssue = await db
@@ -107,7 +107,7 @@ async function assertAgentCanManageRuntimeServicesForWorkspace(
     return;
   }
 
-  throw forbidden("Missing permission to manage workspace runtime services");
+  throw forbidden("缺少管理工作区运行时服务的权限");
 }
 
 export async function assertCanManageProjectWorkspaceRuntimeServices(

@@ -17,11 +17,11 @@ export function inboxDismissalRoutes(db: Db) {
     const companyId = req.params.companyId as string;
     assertCompanyAccess(req, companyId);
     if (req.actor.type !== "board") {
-      res.status(403).json({ error: "Board authentication required" });
+      res.status(403).json({ error: "需要看板认证" });
       return;
     }
     if (!req.actor.userId) {
-      res.status(403).json({ error: "Board user context required" });
+      res.status(403).json({ error: "需要看板用户上下文" });
       return;
     }
     const dismissals = await svc.list(companyId, req.actor.userId);
@@ -35,11 +35,11 @@ export function inboxDismissalRoutes(db: Db) {
       const companyId = req.params.companyId as string;
       assertCompanyAccess(req, companyId);
       if (req.actor.type !== "board") {
-        res.status(403).json({ error: "Board authentication required" });
+        res.status(403).json({ error: "需要看板认证" });
         return;
       }
       if (!req.actor.userId) {
-        res.status(403).json({ error: "Board user context required" });
+        res.status(403).json({ error: "需要看板用户上下文" });
         return;
       }
 

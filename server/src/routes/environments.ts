@@ -62,13 +62,13 @@ export function environmentRoutes(
       if (req.actor.source === "local_implicit" || req.actor.isInstanceAdmin) return;
       const allowed = await access.canUser(companyId, req.actor.userId, "environments:manage");
       if (!allowed) {
-        throw forbidden("Missing permission: environments:manage");
+        throw forbidden("缺少权限：管理环境");
       }
       return;
     }
 
     if (!req.actor.agentId) {
-      throw forbidden("Agent authentication required");
+      throw forbidden("需要 Agent 认证");
     }
 
     const actorAgent = await agents.getById(req.actor.agentId);
@@ -81,7 +81,7 @@ export function environmentRoutes(
       return;
     }
 
-    throw forbidden("Missing permission: environments:manage");
+    throw forbidden("缺少权限：管理环境");
   }
 
   async function actorCanReadEnvironmentConfigurations(req: Request, companyId: string) {
@@ -232,7 +232,7 @@ export function environmentRoutes(
   router.get("/environments/:id", async (req, res) => {
     const environment = await svc.getById(req.params.id as string);
     if (!environment) {
-      res.status(404).json({ error: "Environment not found" });
+      res.status(404).json({ error: "环境未找到" });
       return;
     }
     assertCompanyAccess(req, environment.companyId);
@@ -247,13 +247,13 @@ export function environmentRoutes(
   router.get("/environments/:id/leases", async (req, res) => {
     const environment = await svc.getById(req.params.id as string);
     if (!environment) {
-      res.status(404).json({ error: "Environment not found" });
+      res.status(404).json({ error: "环境未找到" });
       return;
     }
     assertCompanyAccess(req, environment.companyId);
     const canReadConfigs = await actorCanReadEnvironmentConfigurations(req, environment.companyId);
     if (!canReadConfigs) {
-      throw forbidden("Missing permission: environments:manage");
+      throw forbidden("缺少权限：管理环境");
     }
     const leases = await svc.listLeases(environment.id, {
       status: req.query.status as string | undefined,
@@ -264,13 +264,13 @@ export function environmentRoutes(
   router.get("/environment-leases/:leaseId", async (req, res) => {
     const lease = await svc.getLeaseById(req.params.leaseId as string);
     if (!lease) {
-      res.status(404).json({ error: "Environment lease not found" });
+      res.status(404).json({ error: "环境租约未找到" });
       return;
     }
     assertCompanyAccess(req, lease.companyId);
     const canReadConfigs = await actorCanReadEnvironmentConfigurations(req, lease.companyId);
     if (!canReadConfigs) {
-      throw forbidden("Missing permission: environments:manage");
+      throw forbidden("缺少权限：管理环境");
     }
     res.json(lease);
   });
@@ -278,7 +278,7 @@ export function environmentRoutes(
   router.patch("/environments/:id", validate(updateEnvironmentSchema), async (req, res) => {
     const existing = await svc.getById(req.params.id as string);
     if (!existing) {
-      res.status(404).json({ error: "Environment not found" });
+      res.status(404).json({ error: "环境未找到" });
       return;
     }
     await assertCanMutateEnvironments(req, existing.companyId);
@@ -317,7 +317,7 @@ export function environmentRoutes(
     };
     const environment = await svc.update(existing.id, patch);
     if (!environment) {
-      res.status(404).json({ error: "Environment not found" });
+      res.status(404).json({ error: "环境未找到" });
       return;
     }
     await logActivity(db, {
@@ -337,7 +337,7 @@ export function environmentRoutes(
   router.delete("/environments/:id", async (req, res) => {
     const existing = await svc.getById(req.params.id as string);
     if (!existing) {
-      res.status(404).json({ error: "Environment not found" });
+      res.status(404).json({ error: "环境未找到" });
       return;
     }
     await assertCanMutateEnvironments(req, existing.companyId);
@@ -348,7 +348,7 @@ export function environmentRoutes(
     ]);
     const removed = await svc.remove(existing.id);
     if (!removed) {
-      res.status(404).json({ error: "Environment not found" });
+      res.status(404).json({ error: "环境未找到" });
       return;
     }
     const secretId = readSshEnvironmentPrivateKeySecretId(existing);
@@ -377,7 +377,7 @@ export function environmentRoutes(
   router.post("/environments/:id/probe", async (req, res) => {
     const environment = await svc.getById(req.params.id as string);
     if (!environment) {
-      res.status(404).json({ error: "Environment not found" });
+      res.status(404).json({ error: "环境未找到" });
       return;
     }
     await assertCanMutateEnvironments(req, environment.companyId);

@@ -58,7 +58,7 @@ export function executionWorkspaceRoutes(db: Db) {
     const id = req.params.id as string;
     const workspace = await svc.getById(id);
     if (!workspace) {
-      res.status(404).json({ error: "Execution workspace not found" });
+      res.status(404).json({ error: "执行工作区未找到" });
       return;
     }
     assertCompanyAccess(req, workspace.companyId);
@@ -69,13 +69,13 @@ export function executionWorkspaceRoutes(db: Db) {
     const id = req.params.id as string;
     const workspace = await svc.getById(id);
     if (!workspace) {
-      res.status(404).json({ error: "Execution workspace not found" });
+      res.status(404).json({ error: "执行工作区未找到" });
       return;
     }
     assertCompanyAccess(req, workspace.companyId);
     const readiness = await svc.getCloseReadiness(id);
     if (!readiness) {
-      res.status(404).json({ error: "Execution workspace not found" });
+      res.status(404).json({ error: "执行工作区未找到" });
       return;
     }
     res.json(readiness);
@@ -85,7 +85,7 @@ export function executionWorkspaceRoutes(db: Db) {
     const id = req.params.id as string;
     const workspace = await svc.getById(id);
     if (!workspace) {
-      res.status(404).json({ error: "Execution workspace not found" });
+      res.status(404).json({ error: "执行工作区未找到" });
       return;
     }
     assertCompanyAccess(req, workspace.companyId);
@@ -97,13 +97,13 @@ export function executionWorkspaceRoutes(db: Db) {
     const id = req.params.id as string;
     const action = String(req.params.action ?? "").trim().toLowerCase();
     if (action !== "start" && action !== "stop" && action !== "restart" && action !== "run") {
-      res.status(404).json({ error: "Workspace command action not found" });
+      res.status(404).json({ error: "工作区命令动作未找到" });
       return;
     }
 
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Execution workspace not found" });
+      res.status(404).json({ error: "执行工作区未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
@@ -116,7 +116,7 @@ export function executionWorkspaceRoutes(db: Db) {
 
     const workspaceCwd = existing.cwd;
     if (!workspaceCwd) {
-      res.status(422).json({ error: "Execution workspace needs a local path before Paperclip can run workspace commands" });
+      res.status(422).json({ error: "执行工作区需要本地路径才能运行工作区命令" });
       return;
     }
 
@@ -165,11 +165,11 @@ export function executionWorkspaceRoutes(db: Db) {
       ? findWorkspaceCommandDefinition(effectiveRuntimeConfig, target.workspaceCommandId ?? null)
       : null;
     if (target.workspaceCommandId && !workspaceCommand) {
-      res.status(404).json({ error: "Workspace command not found for this execution workspace" });
+      res.status(404).json({ error: "未找到此执行工作区的工作区命令" });
       return;
     }
     if (target.runtimeServiceId && !(existing.runtimeServices ?? []).some((service) => service.id === target.runtimeServiceId)) {
-      res.status(404).json({ error: "Runtime service not found for this execution workspace" });
+      res.status(404).json({ error: "未找到此执行工作区的运行时服务" });
       return;
     }
     const matchedRuntimeService =
@@ -186,7 +186,7 @@ export function executionWorkspaceRoutes(db: Db) {
       && selectedServiceIndex !== null
       && (selectedServiceIndex < 0 || selectedServiceIndex >= configuredServices.length)
     ) {
-      res.status(422).json({ error: "Selected runtime service is not defined in this execution workspace runtime config" });
+      res.status(422).json({ error: "所选运行时服务未在此执行工作区运行时配置中定义" });
       return;
     }
     if (workspaceCommand?.kind === "job" && action !== "run") {
@@ -198,12 +198,12 @@ export function executionWorkspaceRoutes(db: Db) {
       return;
     }
     if (action === "run" && !workspaceCommand) {
-      res.status(422).json({ error: "Select a workspace job to run" });
+      res.status(422).json({ error: "选择要运行的工作区任务" });
       return;
     }
 
     if ((action === "start" || action === "restart") && !effectiveRuntimeConfig) {
-      res.status(422).json({ error: "Execution workspace has no workspace command configuration or inherited project workspace default" });
+      res.status(422).json({ error: "执行工作区没有工作区命令配置或继承的项目工作区默认值" });
       return;
     }
 
@@ -275,11 +275,11 @@ export function executionWorkspaceRoutes(db: Db) {
 
         if (action === "run") {
           if (!workspaceCommand || workspaceCommand.kind !== "job") {
-            throw new Error("Workspace job selection is required");
+            throw new Error("需要工作区任务选择");
           }
           const availableWorkspace = await ensureWorkspaceAvailable();
           if (!availableWorkspace) {
-            throw new Error("Execution workspace needs a local path before Paperclip can run workspace commands");
+            throw new Error("执行工作区需要本地路径才能运行工作区命令");
           }
           return await runWorkspaceJobForControl({
             actor: {
@@ -330,7 +330,7 @@ export function executionWorkspaceRoutes(db: Db) {
         if (action === "start" || action === "restart") {
           const availableWorkspace = await ensureWorkspaceAvailable();
           if (!availableWorkspace) {
-            throw new Error("Execution workspace needs a local path before Paperclip can manage local runtime services");
+            throw new Error("执行工作区需要本地路径才能管理本地运行时服务");
           }
           const startedServices = await startRuntimeServicesForWorkspaceControl({
             db,
@@ -406,7 +406,7 @@ export function executionWorkspaceRoutes(db: Db) {
 
     const workspace = await svc.getById(id);
     if (!workspace) {
-      res.status(404).json({ error: "Execution workspace not found" });
+      res.status(404).json({ error: "执行工作区未找到" });
       return;
     }
 
@@ -442,7 +442,7 @@ export function executionWorkspaceRoutes(db: Db) {
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Execution workspace not found" });
+      res.status(404).json({ error: "执行工作区未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
@@ -483,7 +483,7 @@ export function executionWorkspaceRoutes(db: Db) {
     if (req.body.status === "archived" && existing.status !== "archived") {
       const readiness = await svc.getCloseReadiness(existing.id);
       if (!readiness) {
-        res.status(404).json({ error: "Execution workspace not found" });
+        res.status(404).json({ error: "执行工作区未找到" });
         return;
       }
 
@@ -503,7 +503,7 @@ export function executionWorkspaceRoutes(db: Db) {
         cleanupReason: null,
       });
       if (!archivedWorkspace) {
-        res.status(404).json({ error: "Execution workspace not found" });
+        res.status(404).json({ error: "执行工作区未找到" });
         return;
       }
       workspace = archivedWorkspace;
@@ -590,7 +590,7 @@ export function executionWorkspaceRoutes(db: Db) {
     } else {
       const updatedWorkspace = await svc.update(id, patch);
       if (!updatedWorkspace) {
-        res.status(404).json({ error: "Execution workspace not found" });
+        res.status(404).json({ error: "执行工作区未找到" });
         return;
       }
       workspace = updatedWorkspace;

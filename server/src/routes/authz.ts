@@ -9,7 +9,7 @@ export function assertAuthenticated(req: Request) {
 
 export function assertBoard(req: Request) {
   if (req.actor.type !== "board") {
-    throw forbidden("Board access required");
+    throw forbidden("需要看板访问权限");
   }
 }
 
@@ -28,7 +28,7 @@ export function assertBoardOrgAccess(req: Request) {
   if (hasBoardOrgAccess(req)) {
     return;
   }
-  throw forbidden("Company membership or instance admin access required");
+  throw forbidden("需要公司成员资格或实例管理员访问权限");
 }
 
 export function assertInstanceAdmin(req: Request) {
@@ -36,7 +36,7 @@ export function assertInstanceAdmin(req: Request) {
   if (req.actor.source === "local_implicit" || req.actor.isInstanceAdmin) {
     return;
   }
-  throw forbidden("Instance admin access required");
+  throw forbidden("需要实例管理员访问权限");
 }
 
 export function assertCompanyAccess(req: Request, companyId: string) {

@@ -59,13 +59,13 @@ export function companySkillRoutes(db: Db) {
       if (req.actor.source === "local_implicit" || req.actor.isInstanceAdmin) return;
       const allowed = await access.canUser(companyId, req.actor.userId, "agents:create");
       if (!allowed) {
-        throw forbidden("Missing permission: agents:create");
+        throw forbidden("缺少权限：创建 Agent");
       }
       return;
     }
 
     if (!req.actor.agentId) {
-      throw forbidden("Agent authentication required");
+      throw forbidden("需要 Agent 认证");
     }
 
     const actorAgent = await agents.getById(req.actor.agentId);
@@ -78,7 +78,7 @@ export function companySkillRoutes(db: Db) {
       return;
     }
 
-    throw forbidden("Missing permission: can create agents");
+    throw forbidden("缺少权限：无法创建 Agent");
   }
 
   router.get("/companies/:companyId/skills", async (req, res) => {
@@ -94,7 +94,7 @@ export function companySkillRoutes(db: Db) {
     assertCompanyAccess(req, companyId);
     const result = await svc.detail(companyId, skillId);
     if (!result) {
-      res.status(404).json({ error: "Skill not found" });
+      res.status(404).json({ error: "技能未找到" });
       return;
     }
     res.json(result);
@@ -106,7 +106,7 @@ export function companySkillRoutes(db: Db) {
     assertCompanyAccess(req, companyId);
     const result = await svc.updateStatus(companyId, skillId);
     if (!result) {
-      res.status(404).json({ error: "Skill not found" });
+      res.status(404).json({ error: "技能未找到" });
       return;
     }
     res.json(result);
@@ -119,7 +119,7 @@ export function companySkillRoutes(db: Db) {
     assertCompanyAccess(req, companyId);
     const result = await svc.readFile(companyId, skillId, relativePath);
     if (!result) {
-      res.status(404).json({ error: "Skill not found" });
+      res.status(404).json({ error: "技能未找到" });
       return;
     }
     res.json(result);
@@ -266,7 +266,7 @@ export function companySkillRoutes(db: Db) {
     await assertCanMutateCompanySkills(req, companyId);
     const result = await svc.deleteSkill(companyId, skillId);
     if (!result) {
-      res.status(404).json({ error: "Skill not found" });
+      res.status(404).json({ error: "技能未找到" });
       return;
     }
 
@@ -295,7 +295,7 @@ export function companySkillRoutes(db: Db) {
     await assertCanMutateCompanySkills(req, companyId);
     const result = await svc.installUpdate(companyId, skillId);
     if (!result) {
-      res.status(404).json({ error: "Skill not found" });
+      res.status(404).json({ error: "技能未找到" });
       return;
     }
 

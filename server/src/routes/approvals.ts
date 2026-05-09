@@ -61,7 +61,7 @@ export function approvalRoutes(
     const id = req.params.id as string;
     const approval = await svc.getById(id);
     if (!approval) {
-      res.status(404).json({ error: "Approval not found" });
+      res.status(404).json({ error: "审批未找到" });
       return;
     }
     assertCompanyAccess(req, approval.companyId);
@@ -125,7 +125,7 @@ export function approvalRoutes(
     const id = req.params.id as string;
     const approval = await svc.getById(id);
     if (!approval) {
-      res.status(404).json({ error: "Approval not found" });
+      res.status(404).json({ error: "审批未找到" });
       return;
     }
     assertCompanyAccess(req, approval.companyId);
@@ -137,7 +137,7 @@ export function approvalRoutes(
     assertBoard(req);
     const id = req.params.id as string;
     if (!(await requireApprovalAccess(req, id))) {
-      res.status(404).json({ error: "Approval not found" });
+      res.status(404).json({ error: "审批未找到" });
       return;
     }
     const decidedByUserId = req.actor.userId ?? "board";
@@ -233,7 +233,7 @@ export function approvalRoutes(
     assertBoard(req);
     const id = req.params.id as string;
     if (!(await requireApprovalAccess(req, id))) {
-      res.status(404).json({ error: "Approval not found" });
+      res.status(404).json({ error: "审批未找到" });
       return;
     }
     const decidedByUserId = req.actor.userId ?? "board";
@@ -261,7 +261,7 @@ export function approvalRoutes(
       assertBoard(req);
       const id = req.params.id as string;
       if (!(await requireApprovalAccess(req, id))) {
-        res.status(404).json({ error: "Approval not found" });
+        res.status(404).json({ error: "审批未找到" });
         return;
       }
       const decidedByUserId = req.actor.userId ?? "board";
@@ -285,13 +285,13 @@ export function approvalRoutes(
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Approval not found" });
+      res.status(404).json({ error: "审批未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
 
     if (req.actor.type === "agent" && req.actor.agentId !== existing.requestedByAgentId) {
-      res.status(403).json({ error: "Only requesting agent can resubmit this approval" });
+      res.status(403).json({ error: "仅发起请求的 Agent 可以重新提交此审批" });
       return;
     }
 
@@ -323,7 +323,7 @@ export function approvalRoutes(
     const id = req.params.id as string;
     const approval = await svc.getById(id);
     if (!approval) {
-      res.status(404).json({ error: "Approval not found" });
+      res.status(404).json({ error: "审批未找到" });
       return;
     }
     assertCompanyAccess(req, approval.companyId);
@@ -335,7 +335,7 @@ export function approvalRoutes(
     const id = req.params.id as string;
     const approval = await svc.getById(id);
     if (!approval) {
-      res.status(404).json({ error: "Approval not found" });
+      res.status(404).json({ error: "审批未找到" });
       return;
     }
     assertCompanyAccess(req, approval.companyId);

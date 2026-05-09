@@ -73,7 +73,7 @@ export function costRoutes(
     assertCompanyAccess(req, companyId);
 
     if (req.actor.type === "agent" && req.actor.agentId !== req.body.agentId) {
-      res.status(403).json({ error: "Agent can only report its own costs" });
+      res.status(403).json({ error: "Agent 只能报告自己的成本" });
       return;
     }
 
@@ -139,7 +139,7 @@ export function costRoutes(
     const rawId = req.params.id as string;
     const issue = await resolveIssueByRef(rawId);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -227,7 +227,7 @@ export function costRoutes(
     // and any forged ids are rejected before we touch provider credentials
     const company = await companies.getById(companyId);
     if (!company) {
-      res.status(404).json({ error: "Company not found" });
+      res.status(404).json({ error: "公司未找到" });
       return;
     }
     const results = await fetchAllQuotaWindows();
@@ -280,7 +280,7 @@ export function costRoutes(
     assertCompanyAccess(req, companyId);
     const company = await companies.update(companyId, { budgetMonthlyCents: req.body.budgetMonthlyCents });
     if (!company) {
-      res.status(404).json({ error: "Company not found" });
+      res.status(404).json({ error: "公司未找到" });
       return;
     }
 
@@ -312,7 +312,7 @@ export function costRoutes(
     const agentId = req.params.agentId as string;
     const agent = await agents.getById(agentId);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
 
@@ -321,7 +321,7 @@ export function costRoutes(
 
     const updated = await agents.update(agentId, { budgetMonthlyCents: req.body.budgetMonthlyCents });
     if (!updated) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
 

@@ -20,10 +20,10 @@ export async function assertEnvironmentSelectionForCompany(
   if (environmentId === undefined || environmentId === null) return;
   const environment = await environmentsSvc.getById(environmentId);
   if (!environment || environment.companyId !== companyId) {
-    throw unprocessable("Environment not found.");
+    throw unprocessable("环境未找到");
   }
   if (environment.status === "archived") {
-    throw unprocessable("Environment is archived.");
+    throw unprocessable("环境已归档");
   }
   if (options?.allowedDrivers && !options.allowedDrivers.includes(environment.driver)) {
     throw unprocessable(

@@ -83,7 +83,7 @@ export function projectRoutes(db: Db) {
     if (!companyId) return rawId;
     const resolved = await svc.resolveByReference(companyId, rawId);
     if (resolved.ambiguous) {
-      throw conflict("Project shortname is ambiguous in this company. Use the project ID.");
+      throw conflict("项目简称在公司内存在歧义，请使用项目 ID");
     }
     return resolved.project?.id ?? rawId;
   }
@@ -108,7 +108,7 @@ export function projectRoutes(db: Db) {
     const id = req.params.id as string;
     const project = await svc.getById(id);
     if (!project) {
-      res.status(404).json({ error: "Project not found" });
+      res.status(404).json({ error: "项目未找到" });
       return;
     }
     assertCompanyAccess(req, project.companyId);
@@ -147,7 +147,7 @@ export function projectRoutes(db: Db) {
       const createdWorkspace = await svc.createWorkspace(project.id, workspace);
       if (!createdWorkspace) {
         await svc.remove(project.id);
-        res.status(422).json({ error: "Invalid project workspace payload" });
+        res.status(422).json({ error: "无效的项目工作区载荷" });
         return;
       }
       createdWorkspaceId = createdWorkspace.id;
@@ -180,7 +180,7 @@ export function projectRoutes(db: Db) {
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Project not found" });
+      res.status(404).json({ error: "项目未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
@@ -204,7 +204,7 @@ export function projectRoutes(db: Db) {
     }
     const project = await svc.update(id, body);
     if (!project) {
-      res.status(404).json({ error: "Project not found" });
+      res.status(404).json({ error: "项目未找到" });
       return;
     }
 
@@ -233,7 +233,7 @@ export function projectRoutes(db: Db) {
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Project not found" });
+      res.status(404).json({ error: "项目未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
@@ -245,7 +245,7 @@ export function projectRoutes(db: Db) {
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Project not found" });
+      res.status(404).json({ error: "项目未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
@@ -255,7 +255,7 @@ export function projectRoutes(db: Db) {
     );
     const workspace = await svc.createWorkspace(id, req.body);
     if (!workspace) {
-      res.status(422).json({ error: "Invalid project workspace payload" });
+      res.status(422).json({ error: "无效的项目工作区载荷" });
       return;
     }
 
@@ -287,7 +287,7 @@ export function projectRoutes(db: Db) {
       const workspaceId = req.params.workspaceId as string;
       const existing = await svc.getById(id);
       if (!existing) {
-        res.status(404).json({ error: "Project not found" });
+        res.status(404).json({ error: "项目未找到" });
         return;
       }
       assertCompanyAccess(req, existing.companyId);
@@ -297,12 +297,12 @@ export function projectRoutes(db: Db) {
       );
       const workspaceExists = (await svc.listWorkspaces(id)).some((workspace) => workspace.id === workspaceId);
       if (!workspaceExists) {
-        res.status(404).json({ error: "Project workspace not found" });
+        res.status(404).json({ error: "项目工作区未找到" });
         return;
       }
       const workspace = await svc.updateWorkspace(id, workspaceId, req.body);
       if (!workspace) {
-        res.status(422).json({ error: "Invalid project workspace payload" });
+        res.status(422).json({ error: "无效的项目工作区载荷" });
         return;
       }
 
@@ -330,20 +330,20 @@ export function projectRoutes(db: Db) {
     const workspaceId = req.params.workspaceId as string;
     const action = String(req.params.action ?? "").trim().toLowerCase();
     if (action !== "start" && action !== "stop" && action !== "restart" && action !== "run") {
-      res.status(404).json({ error: "Workspace command action not found" });
+      res.status(404).json({ error: "工作区命令动作未找到" });
       return;
     }
 
     const project = await svc.getById(id);
     if (!project) {
-      res.status(404).json({ error: "Project not found" });
+      res.status(404).json({ error: "项目未找到" });
       return;
     }
     assertCompanyAccess(req, project.companyId);
 
     const workspace = project.workspaces.find((entry) => entry.id === workspaceId) ?? null;
     if (!workspace) {
-      res.status(404).json({ error: "Project workspace not found" });
+      res.status(404).json({ error: "项目工作区未找到" });
       return;
     }
 
@@ -353,7 +353,7 @@ export function projectRoutes(db: Db) {
       && isSharedWorkspace
       && SHARED_WORKSPACE_STOP_AND_RESTART_ACTIONS.has(action)
     ) {
-      throw forbidden("Missing permission to manage workspace runtime services");
+      throw forbidden("缺少管理工作区运行时服务的权限");
     }
 
     await assertCanManageProjectWorkspaceRuntimeServices(db, req, {
@@ -363,7 +363,7 @@ export function projectRoutes(db: Db) {
 
     const workspaceCwd = workspace.cwd;
     if (!workspaceCwd) {
-      res.status(422).json({ error: "Project workspace needs a local path before Paperclip can run workspace commands" });
+      res.status(422).json({ error: "项目工作区需要本地路径才能运行工作区命令" });
       return;
     }
 
@@ -374,11 +374,11 @@ export function projectRoutes(db: Db) {
       ? findWorkspaceCommandDefinition(runtimeConfig, target.workspaceCommandId ?? null)
       : null;
     if (target.workspaceCommandId && !workspaceCommand) {
-      res.status(404).json({ error: "Workspace command not found for this project workspace" });
+      res.status(404).json({ error: "未找到此项目工作区的工作区命令" });
       return;
     }
     if (target.runtimeServiceId && !(workspace.runtimeServices ?? []).some((service) => service.id === target.runtimeServiceId)) {
-      res.status(404).json({ error: "Runtime service not found for this project workspace" });
+      res.status(404).json({ error: "未找到此项目工作区的运行时服务" });
       return;
     }
     const matchedRuntimeService =
@@ -395,7 +395,7 @@ export function projectRoutes(db: Db) {
       && selectedServiceIndex !== null
       && (selectedServiceIndex < 0 || selectedServiceIndex >= configuredServices.length)
     ) {
-      res.status(422).json({ error: "Selected runtime service is not defined in this project workspace runtime config" });
+      res.status(422).json({ error: "所选运行时服务未在项目工作区运行时配置中定义" });
       return;
     }
     if (workspaceCommand?.kind === "job" && action !== "run") {
@@ -407,11 +407,11 @@ export function projectRoutes(db: Db) {
       return;
     }
     if (action === "run" && !workspaceCommand) {
-      res.status(422).json({ error: "Select a workspace job to run" });
+      res.status(422).json({ error: "选择要运行的工作区任务" });
       return;
     }
     if ((action === "start" || action === "restart") && !runtimeConfig) {
-      res.status(422).json({ error: "Project workspace has no workspace command configuration" });
+      res.status(422).json({ error: "项目工作区没有工作区命令配置" });
       return;
     }
 
@@ -438,7 +438,7 @@ export function projectRoutes(db: Db) {
       run: async () => {
         if (action === "run") {
           if (!workspaceCommand || workspaceCommand.kind !== "job") {
-            throw new Error("Workspace job selection is required");
+            throw new Error("需要工作区任务选择");
           }
           return await runWorkspaceJobForControl({
             actor: {
@@ -608,13 +608,13 @@ export function projectRoutes(db: Db) {
     const workspaceId = req.params.workspaceId as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Project not found" });
+      res.status(404).json({ error: "项目未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
     const workspace = await svc.removeWorkspace(id, workspaceId);
     if (!workspace) {
-      res.status(404).json({ error: "Project workspace not found" });
+      res.status(404).json({ error: "项目工作区未找到" });
       return;
     }
 
@@ -640,13 +640,13 @@ export function projectRoutes(db: Db) {
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Project not found" });
+      res.status(404).json({ error: "项目未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
     const project = await svc.remove(id);
     if (!project) {
-      res.status(404).json({ error: "Project not found" });
+      res.status(404).json({ error: "项目未找到" });
       return;
     }
 

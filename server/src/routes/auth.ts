@@ -39,7 +39,7 @@ export function authRoutes(db: Db) {
 
   router.get("/get-session", async (req, res) => {
     if (req.actor.type !== "board" || !req.actor.userId) {
-      throw unauthorized("Board authentication required");
+      throw unauthorized("需要看板认证");
     }
 
     const user = await loadCurrentUserProfile(db, req.actor.userId);
@@ -54,7 +54,7 @@ export function authRoutes(db: Db) {
 
   router.get("/profile", async (req, res) => {
     if (req.actor.type !== "board" || !req.actor.userId) {
-      throw unauthorized("Board authentication required");
+      throw unauthorized("需要看板认证");
     }
 
     res.json(await loadCurrentUserProfile(db, req.actor.userId));
@@ -62,7 +62,7 @@ export function authRoutes(db: Db) {
 
   router.patch("/profile", validate(updateCurrentUserProfileSchema), async (req, res) => {
     if (req.actor.type !== "board" || !req.actor.userId) {
-      throw unauthorized("Board authentication required");
+      throw unauthorized("需要看板认证");
     }
 
     const patch = updateCurrentUserProfileSchema.parse(req.body);

@@ -377,18 +377,18 @@ export function agentRoutes(
       if (req.actor.source === "local_implicit" || req.actor.isInstanceAdmin) return null;
       const allowed = await access.canUser(companyId, req.actor.userId, "agents:create");
       if (!allowed) {
-        throw forbidden("Missing permission: agents:create");
+        throw forbidden("缺少权限：创建 Agent");
       }
       return null;
     }
-    if (!req.actor.agentId) throw forbidden("Agent authentication required");
+    if (!req.actor.agentId) throw forbidden("需要 Agent 认证");
     const actorAgent = await svc.getById(req.actor.agentId);
     if (!actorAgent || actorAgent.companyId !== companyId) {
-      throw forbidden("Agent key cannot access another company");
+      throw forbidden("Agent Key 无法访问其他公司");
     }
     const allowedByGrant = await access.hasPermission(companyId, "agent", actorAgent.id, "agents:create");
     if (!allowedByGrant && !canCreateAgents(actorAgent)) {
-      throw forbidden("Missing permission: can create agents");
+      throw forbidden("缺少权限：无法创建 Agent");
     }
     return actorAgent;
   }
@@ -399,7 +399,7 @@ export function agentRoutes(
     if (req.actor.source === "local_implicit" || req.actor.isInstanceAdmin) return;
     const allowed = await access.canUser(companyId, req.actor.userId, "agents:create");
     if (!allowed) {
-      throw forbidden("Missing permission: agents:create");
+      throw forbidden("缺少权限：创建 Agent");
     }
   }
 
@@ -410,7 +410,7 @@ export function agentRoutes(
   async function getAccessibleAgent(req: Request, res: Response, id: string) {
     const agent = await svc.getById(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return null;
     }
     assertCompanyAccess(req, agent.companyId);
@@ -506,11 +506,11 @@ export function agentRoutes(
       await assertBoardCanManageAgentsForCompany(req, targetAgent.companyId);
       return;
     }
-    if (!req.actor.agentId) throw forbidden("Agent authentication required");
+    if (!req.actor.agentId) throw forbidden("需要 Agent 认证");
 
     const actorAgent = await svc.getById(req.actor.agentId);
     if (!actorAgent || actorAgent.companyId !== targetAgent.companyId) {
-      throw forbidden("Agent key cannot access another company");
+      throw forbidden("Agent Key 无法访问其他公司");
     }
 
     if (actorAgent.id === targetAgent.id) return;
@@ -522,7 +522,7 @@ export function agentRoutes(
       "agents:create",
     );
     if (allowedByGrant || canCreateAgents(actorAgent)) return;
-    throw forbidden("Only CEO or agent creators can modify other agents");
+    throw forbidden("仅 CEO 或 Agent 创建者可以修改其他 Agent");
   }
 
   async function assertCanReadAgent(req: Request, targetAgent: { companyId: string }) {
@@ -531,21 +531,21 @@ export function agentRoutes(
       await assertCanReadConfigurations(req, targetAgent.companyId);
       return;
     }
-    if (!req.actor.agentId) throw forbidden("Agent authentication required");
+    if (!req.actor.agentId) throw forbidden("需要 Agent 认证");
 
     const actorAgent = await svc.getById(req.actor.agentId);
     if (!actorAgent || actorAgent.companyId !== targetAgent.companyId) {
-      throw forbidden("Agent key cannot access another company");
+      throw forbidden("Agent Key 无法访问其他公司");
     }
   }
 
   function assertKnownAdapterType(type: string | null | undefined): string {
     const adapterType = typeof type === "string" ? type.trim() : "";
     if (!adapterType) {
-      throw unprocessable("Adapter type is required");
+      throw unprocessable("需要适配器类型");
     }
     if (!findServerAdapter(adapterType)) {
-      throw unprocessable(`Unknown adapter type: ${adapterType}`);
+      throw unprocessable(`未知的适配器类型：${adapterType}`);
     }
     return adapterType;
   }
@@ -558,10 +558,10 @@ export function agentRoutes(
     if (environmentId === undefined || environmentId === null) return;
     const environment = await environmentsSvc.getById(environmentId);
     if (!environment || environment.companyId !== companyId) {
-      throw unprocessable("Selected environment must belong to the same company");
+      throw unprocessable("所选环境必须属于同一公司");
     }
     if (options?.allowedDrivers && !options.allowedDrivers.includes(environment.driver)) {
-      throw unprocessable(`Environment driver "${environment.driver}" is not allowed here`);
+      throw unprocessable(`环境驱动 "${environment.driver}" 在此处不允许`);
     }
     if (environment.driver === "sandbox" && options?.allowedSandboxProviders) {
       const config = environment.config && typeof environment.config === "object"
@@ -570,12 +570,12 @@ export function agentRoutes(
       const provider = typeof config.provider === "string" ? config.provider : "";
       if (provider === "fake") {
         throw unprocessable(
-          `Selected sandbox provider "${provider}" is not supported for agent defaults yet`,
+          `所选沙箱提供者 "${provider}" 尚不支持 Agent 默认值`,
         );
       }
       if (options.allowedSandboxProviders.length > 0 && !options.allowedSandboxProviders.includes(provider)) {
         throw unprocessable(
-          `Selected sandbox provider "${provider || "unknown"}" is not supported for agent defaults yet`,
+          `所选沙箱提供者 "${provider || "unknown"}" 尚不支持 Agent 默认值`,
         );
       }
     }
@@ -615,15 +615,15 @@ export function agentRoutes(
 
     const companyId = await resolveCompanyIdForAgentReference(req);
     if (!companyId) {
-      throw unprocessable("Agent shortname lookup requires companyId query parameter");
+      throw unprocessable("Agent 简称查询需要 companyId 查询参数");
     }
 
     const resolved = await svc.resolveByReference(companyId, raw);
     if (resolved.ambiguous) {
-      throw conflict("Agent shortname is ambiguous in this company. Use the agent ID.");
+      throw conflict("Agent 简称在公司内存在歧义，请使用 Agent ID");
     }
     if (!resolved.agent) {
-      throw notFound("Agent not found");
+      throw notFound("Agent 未找到");
     }
     return resolved.agent.id;
   }
@@ -888,7 +888,7 @@ export function agentRoutes(
       });
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
-      throw unprocessable(`Invalid opencode_local adapterConfig: ${reason}`);
+      throw unprocessable(`无效的 opencode_local 适配器配置：${reason}`);
     }
   }
 
@@ -903,7 +903,7 @@ export function agentRoutes(
       );
     }
     if (!path.isAbsolute(cwd)) {
-      throw unprocessable("adapterConfig.cwd must be an absolute path to resolve relative instructions path");
+      throw unprocessable("adapterConfig.cwd 必须为绝对路径以解析相对指令路径");
     }
     return path.resolve(cwd, trimmed);
   }
@@ -974,7 +974,7 @@ export function agentRoutes(
     assertCompanyAccess(req, targetAgent.companyId);
     if (req.actor.type !== "board") {
       throw forbidden(
-        "Only board-authenticated callers can manage instructions path or bundle configuration",
+        "仅看板认证的调用者可以管理指令路径或捆绑配置",
       );
     }
     await assertBoardCanManageAgentsForCompany(req, targetAgent.companyId);
@@ -1277,7 +1277,7 @@ export function agentRoutes(
     const id = req.params.id as string;
     const agent = await svc.getById(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertCanReadConfigurations(req, agent.companyId);
@@ -1320,7 +1320,7 @@ export function agentRoutes(
       const id = req.params.id as string;
       const agent = await svc.getById(id);
       if (!agent) {
-        res.status(404).json({ error: "Agent not found" });
+        res.status(404).json({ error: "Agent 未找到" });
         return;
       }
       await assertCanUpdateAgent(req, agent);
@@ -1343,7 +1343,7 @@ export function agentRoutes(
         requestedSkills,
       );
       if (!desiredSkills || !runtimeSkillEntries) {
-        throw unprocessable("Skill sync requires desiredSkills.");
+        throw unprocessable("技能同步需要 desiredSkills");
       }
       const actor = getActorInfo(req);
       const updated = await svc.update(agent.id, {
@@ -1356,7 +1356,7 @@ export function agentRoutes(
         },
       });
       if (!updated) {
-        res.status(404).json({ error: "Agent not found" });
+        res.status(404).json({ error: "Agent 未找到" });
         return;
       }
 
@@ -1414,7 +1414,7 @@ export function agentRoutes(
     const unsupportedQueryParams = Object.keys(req.query).sort();
     if (unsupportedQueryParams.length > 0) {
       res.status(400).json({
-        error: `Unsupported query parameter${unsupportedQueryParams.length === 1 ? "" : "s"}: ${unsupportedQueryParams.join(", ")}`,
+        error: `不支持的查询参数${unsupportedQueryParams.length === 1 ? "" : "s"}: ${unsupportedQueryParams.join(", ")}`,
       });
       return;
     }
@@ -1531,12 +1531,12 @@ export function agentRoutes(
 
   router.get("/agents/me", async (req, res) => {
     if (req.actor.type !== "agent" || !req.actor.agentId) {
-      res.status(401).json({ error: "Agent authentication required" });
+      res.status(401).json({ error: "需要 Agent 认证" });
       return;
     }
     const agent = await svc.getById(req.actor.agentId);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     res.json(await buildAgentDetail(agent));
@@ -1544,7 +1544,7 @@ export function agentRoutes(
 
   router.get("/agents/me/inbox-lite", async (req, res) => {
     if (req.actor.type !== "agent" || !req.actor.agentId || !req.actor.companyId) {
-      res.status(401).json({ error: "Agent authentication required" });
+      res.status(401).json({ error: "需要 Agent 认证" });
       return;
     }
 
@@ -1581,7 +1581,7 @@ export function agentRoutes(
 
   router.get("/agents/me/inbox/mine", async (req, res) => {
     if (req.actor.type !== "agent" || !req.actor.agentId || !req.actor.companyId) {
-      res.status(401).json({ error: "Agent authentication required" });
+      res.status(401).json({ error: "需要 Agent 认证" });
       return;
     }
 
@@ -1601,7 +1601,7 @@ export function agentRoutes(
     const id = req.params.id as string;
     const agent = await svc.getById(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     assertCompanyAccess(req, agent.companyId);
@@ -1620,7 +1620,7 @@ export function agentRoutes(
     const id = req.params.id as string;
     const agent = await svc.getById(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertCanReadConfigurations(req, agent.companyId);
@@ -1631,7 +1631,7 @@ export function agentRoutes(
     const id = req.params.id as string;
     const agent = await svc.getById(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertCanReadConfigurations(req, agent.companyId);
@@ -1644,13 +1644,13 @@ export function agentRoutes(
     const revisionId = req.params.revisionId as string;
     const agent = await svc.getById(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertCanReadConfigurations(req, agent.companyId);
     const revision = await svc.getConfigRevision(id, revisionId);
     if (!revision) {
-      res.status(404).json({ error: "Revision not found" });
+      res.status(404).json({ error: "版本未找到" });
       return;
     }
     res.json(redactConfigRevision(revision));
@@ -1661,7 +1661,7 @@ export function agentRoutes(
     const revisionId = req.params.revisionId as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertCanUpdateAgent(req, existing);
@@ -1672,7 +1672,7 @@ export function agentRoutes(
       userId: actor.actorType === "user" ? actor.actorId : null,
     });
     if (!updated) {
-      res.status(404).json({ error: "Revision not found" });
+      res.status(404).json({ error: "版本未找到" });
       return;
     }
 
@@ -1696,7 +1696,7 @@ export function agentRoutes(
     const id = req.params.id as string;
     const agent = await svc.getById(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertBoardCanManageAgentsForCompany(req, agent.companyId);
@@ -1711,7 +1711,7 @@ export function agentRoutes(
     const id = req.params.id as string;
     const agent = await svc.getById(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertBoardCanManageAgentsForCompany(req, agent.companyId);
@@ -1731,7 +1731,7 @@ export function agentRoutes(
     const id = req.params.id as string;
     const agent = await svc.getById(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertBoardCanManageAgentsForCompany(req, agent.companyId);
@@ -1808,7 +1808,7 @@ export function agentRoutes(
       .where(eq(companies.id, companyId))
       .then((rows) => rows[0] ?? null);
     if (!company) {
-      res.status(404).json({ error: "Company not found" });
+      res.status(404).json({ error: "公司未找到" });
       return;
     }
 
@@ -1939,7 +1939,7 @@ export function agentRoutes(
       .where(eq(companies.id, companyId))
       .then((rows) => rows[0] ?? null);
     if (!company) {
-      res.status(404).json({ error: "Company not found" });
+      res.status(404).json({ error: "公司未找到" });
       return;
     }
     if (company.requireBoardApprovalForNewAgents) {
@@ -2045,7 +2045,7 @@ export function agentRoutes(
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
@@ -2053,11 +2053,11 @@ export function agentRoutes(
     if (req.actor.type === "agent") {
       const actorAgent = req.actor.agentId ? await svc.getById(req.actor.agentId) : null;
       if (!actorAgent || actorAgent.companyId !== existing.companyId) {
-        res.status(403).json({ error: "Forbidden" });
+        res.status(403).json({ error: "无权限" });
         return;
       }
       if (actorAgent.role !== "ceo") {
-        res.status(403).json({ error: "Only CEO can manage permissions" });
+        res.status(403).json({ error: "仅 CEO 可以管理权限" });
         return;
       }
     } else {
@@ -2066,7 +2066,7 @@ export function agentRoutes(
 
     const agent = await svc.updatePermissions(id, req.body);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
 
@@ -2103,13 +2103,13 @@ export function agentRoutes(
 
   router.patch("/agents/:id/instructions-path", validate(updateAgentInstructionsPathSchema), async (req, res) => {
     if (req.actor.type !== "board") {
-      throw forbidden("Only board-authenticated callers can manage instructions path or bundle configuration");
+      throw forbidden("仅看板认证的调用者可以管理指令路径或捆绑配置");
     }
 
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
 
@@ -2152,7 +2152,7 @@ export function agentRoutes(
       },
     );
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
 
@@ -2187,7 +2187,7 @@ export function agentRoutes(
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertCanReadAgent(req, existing);
@@ -2198,7 +2198,7 @@ export function agentRoutes(
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertCanManageInstructionsPath(req, existing);
@@ -2246,14 +2246,14 @@ export function agentRoutes(
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertCanReadAgent(req, existing);
 
     const relativePath = typeof req.query.path === "string" ? req.query.path : "";
     if (!relativePath.trim()) {
-      res.status(422).json({ error: "Query parameter 'path' is required" });
+      res.status(422).json({ error: "需要查询参数 'path'" });
       return;
     }
 
@@ -2264,7 +2264,7 @@ export function agentRoutes(
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertCanManageInstructionsPath(req, existing);
@@ -2313,14 +2313,14 @@ export function agentRoutes(
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertCanManageInstructionsPath(req, existing);
 
     const relativePath = typeof req.query.path === "string" ? req.query.path : "";
     if (!relativePath.trim()) {
-      res.status(422).json({ error: "Query parameter 'path' is required" });
+      res.status(422).json({ error: "需要查询参数 'path'" });
       return;
     }
 
@@ -2347,13 +2347,13 @@ export function agentRoutes(
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertCanUpdateAgent(req, existing);
 
     if (hasOwn(req.body as object, "permissions")) {
-      res.status(422).json({ error: "Use /api/agents/:id/permissions for permission changes" });
+      res.status(422).json({ error: "请使用 /api/agents/:id/permissions 进行权限更改" });
       return;
     }
 
@@ -2363,7 +2363,7 @@ export function agentRoutes(
     if (hasOwn(patchData, "adapterConfig")) {
       const adapterConfig = asRecord(patchData.adapterConfig);
       if (!adapterConfig) {
-        res.status(422).json({ error: "adapterConfig must be an object" });
+        res.status(422).json({ error: "adapterConfig 必须为对象" });
         return;
       }
       assertNoAgentAdapterConfigMutation(req, adapterConfig);
@@ -2381,7 +2381,7 @@ export function agentRoutes(
     if (hasOwn(patchData, "runtimeConfig")) {
       const runtimeConfig = asRecord(patchData.runtimeConfig);
       if (!runtimeConfig) {
-        res.status(422).json({ error: "runtimeConfig must be an object" });
+        res.status(422).json({ error: "runtimeConfig 必须为对象" });
         return;
       }
       assertNoAgentRuntimeConfigAdapterConfigMutation(req, runtimeConfig);
@@ -2470,7 +2470,7 @@ export function agentRoutes(
       },
     });
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
 
@@ -2497,7 +2497,7 @@ export function agentRoutes(
     }
     const agent = await svc.pause(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
 
@@ -2523,7 +2523,7 @@ export function agentRoutes(
     }
     const agent = await svc.resume(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
 
@@ -2547,16 +2547,16 @@ export function agentRoutes(
       return;
     }
     if (existing.status !== "pending_approval") {
-      res.status(409).json({ error: "Only pending approval agents can be approved" });
+      res.status(409).json({ error: "仅待审批的 Agent 可以被批准" });
       return;
     }
     const approval = await svc.activatePendingApproval(id);
     if (!approval) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     if (!approval.activated) {
-      res.status(409).json({ error: "Only pending approval agents can be approved" });
+      res.status(409).json({ error: "仅待审批的 Agent 可以被批准" });
       return;
     }
     const { agent } = approval;
@@ -2582,7 +2582,7 @@ export function agentRoutes(
     }
     const agent = await svc.terminate(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
 
@@ -2608,7 +2608,7 @@ export function agentRoutes(
     }
     const agent = await svc.remove(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
 
@@ -2668,13 +2668,13 @@ export function agentRoutes(
 
     const key = await svc.getKeyById(keyId);
     if (!key || key.agentId !== agent.id) {
-      res.status(404).json({ error: "Key not found" });
+      res.status(404).json({ error: "Key 未找到" });
       return;
     }
 
     const revoked = await svc.revokeKey(agent.id, keyId);
     if (!revoked) {
-      res.status(404).json({ error: "Key not found" });
+      res.status(404).json({ error: "Key 未找到" });
       return;
     }
 
@@ -2695,14 +2695,14 @@ export function agentRoutes(
     const id = req.params.id as string;
     const agent = await svc.getById(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     assertCompanyAccess(req, agent.companyId);
 
     if (req.actor.type === "agent") {
       if (req.actor.agentId !== id) {
-        res.status(403).json({ error: "Agent can only invoke itself" });
+        res.status(403).json({ error: "Agent 只能调用自己" });
         return;
       }
     } else {
@@ -2749,14 +2749,14 @@ export function agentRoutes(
     const id = req.params.id as string;
     const agent = await svc.getById(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     assertCompanyAccess(req, agent.companyId);
 
     if (req.actor.type === "agent") {
       if (req.actor.agentId !== id) {
-        res.status(403).json({ error: "Agent can only invoke itself" });
+        res.status(403).json({ error: "Agent 只能调用自己" });
         return;
       }
     } else {
@@ -2803,13 +2803,13 @@ export function agentRoutes(
     const id = req.params.id as string;
     const agent = await svc.getById(id);
     if (!agent) {
-      res.status(404).json({ error: "Agent not found" });
+      res.status(404).json({ error: "Agent 未找到" });
       return;
     }
     await assertBoardCanManageAgentsForCompany(req, agent.companyId);
     assertCompanyAccess(req, agent.companyId);
     if (agent.adapterType !== "claude_local") {
-      res.status(400).json({ error: "Login is only supported for claude_local agents" });
+      res.status(400).json({ error: "登录仅支持 claude_local 类型的 Agent" });
       return;
     }
 
@@ -2922,7 +2922,7 @@ export function agentRoutes(
     const runId = req.params.runId as string;
     const run = await heartbeat.getRun(runId);
     if (!run) {
-      res.status(404).json({ error: "Heartbeat run not found" });
+      res.status(404).json({ error: "心跳运行未找到" });
       return;
     }
     assertCompanyAccess(req, run.companyId);
@@ -2963,13 +2963,13 @@ export function agentRoutes(
     const runId = req.params.runId as string;
     const existing = await heartbeat.getRun(runId);
     if (!existing) {
-      res.status(404).json({ error: "Heartbeat run not found" });
+      res.status(404).json({ error: "心跳运行未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
     const decision = typeof req.body?.decision === "string" ? req.body.decision : "";
     if (!["snooze", "continue", "dismissed_false_positive"].includes(decision)) {
-      res.status(400).json({ error: "Unsupported watchdog decision" });
+      res.status(400).json({ error: "不支持的看门狗决策" });
       return;
     }
     const evaluationIssueId = typeof req.body?.evaluationIssueId === "string" ? req.body.evaluationIssueId : null;
@@ -2978,7 +2978,7 @@ export function agentRoutes(
       ? new Date(String(req.body?.snoozedUntil ?? ""))
       : null;
     if (decision === "snooze" && (!snoozedUntil || Number.isNaN(snoozedUntil.getTime()) || snoozedUntil <= new Date())) {
-      res.status(400).json({ error: "snoozedUntil must be a future ISO datetime" });
+      res.status(400).json({ error: "snoozedUntil 必须为未来的 ISO 日期时间" });
       return;
     }
 
@@ -2999,7 +2999,7 @@ export function agentRoutes(
     const runId = req.params.runId as string;
     const run = await heartbeat.getRun(runId);
     if (!run) {
-      res.status(404).json({ error: "Heartbeat run not found" });
+      res.status(404).json({ error: "心跳运行未找到" });
       return;
     }
     assertCompanyAccess(req, run.companyId);
@@ -3021,7 +3021,7 @@ export function agentRoutes(
     const runId = req.params.runId as string;
     const run = await heartbeat.getRunLogAccess(runId);
     if (!run) {
-      res.status(404).json({ error: "Heartbeat run not found" });
+      res.status(404).json({ error: "心跳运行未找到" });
       return;
     }
     assertCompanyAccess(req, run.companyId);
@@ -3041,7 +3041,7 @@ export function agentRoutes(
     const runId = req.params.runId as string;
     const run = await heartbeat.getRun(runId);
     if (!run) {
-      res.status(404).json({ error: "Heartbeat run not found" });
+      res.status(404).json({ error: "心跳运行未找到" });
       return;
     }
     assertCompanyAccess(req, run.companyId);
@@ -3056,7 +3056,7 @@ export function agentRoutes(
     const operationId = req.params.operationId as string;
     const operation = await workspaceOperations.getById(operationId);
     if (!operation) {
-      res.status(404).json({ error: "Workspace operation not found" });
+      res.status(404).json({ error: "工作区操作未找到" });
       return;
     }
     assertCompanyAccess(req, operation.companyId);
@@ -3078,7 +3078,7 @@ export function agentRoutes(
     const isIdentifier = /^[A-Z]+-\d+$/i.test(rawId);
     const issue = isIdentifier ? await issueSvc.getByIdentifier(rawId) : await issueSvc.getById(rawId);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -3130,7 +3130,7 @@ export function agentRoutes(
     const isIdentifier = /^[A-Z]+-\d+$/i.test(rawId);
     const issue = isIdentifier ? await issueSvc.getByIdentifier(rawId) : await issueSvc.getById(rawId);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);

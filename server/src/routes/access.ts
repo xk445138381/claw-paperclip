@@ -2295,7 +2295,7 @@ async function lookupInviteResolutionHostname(
     ]);
   } catch (error) {
     if (error instanceof Error && "status" in error) throw error;
-    throw badRequest("url hostname could not be resolved");
+    throw badRequest("URL 主机名无法解析");
   } finally {
     if (timeout) clearTimeout(timeout);
   }
@@ -2337,7 +2337,7 @@ async function resolveInviteResolutionTarget(
   }
   const results = await lookupInviteResolutionHostname(hostname, network);
   if (results.length === 0) {
-    throw badRequest("url hostname did not resolve to any addresses");
+    throw badRequest("URL 主机名未解析到任何地址");
   }
 
   const resolvedAddresses = results.map((result) => result.address);
@@ -2444,17 +2444,17 @@ export function accessRoutes(
     if (req.actor.type !== "board") throw unauthorized();
     if (isLocalImplicit(req)) return;
     const allowed = await access.isInstanceAdmin(req.actor.userId);
-    if (!allowed) throw forbidden("Instance admin required");
+    if (!allowed) throw forbidden("需要实例管理员权限");
   }
 
   router.get("/board-claim/:token", async (req, res) => {
     const token = (req.params.token as string).trim();
     const code =
       typeof req.query.code === "string" ? req.query.code.trim() : undefined;
-    if (!token) throw notFound("Board claim challenge not found");
+    if (!token) throw notFound("看板声明质询未找到");
     const challenge = inspectBoardClaimChallenge(token, code);
     if (challenge.status === "invalid")
-      throw notFound("Board claim challenge not found");
+      throw notFound("看板声明质询未找到");
     res.json(challenge);
   });
 
@@ -2462,14 +2462,14 @@ export function accessRoutes(
     const token = (req.params.token as string).trim();
     const code =
       typeof req.body?.code === "string" ? req.body.code.trim() : undefined;
-    if (!token) throw notFound("Board claim challenge not found");
-    if (!code) throw badRequest("Claim code is required");
+    if (!token) throw notFound("看板声明质询未找到");
+    if (!code) throw badRequest("需要声明代码");
     if (
       req.actor.type !== "board" ||
       req.actor.source !== "session" ||
       !req.actor.userId
     ) {
-      throw unauthorized("Sign in before claiming board ownership");
+      throw unauthorized("在声明看板所有权前请登录");
     }
 
     const claimed = await claimBoardOwnership(db, {
@@ -2479,7 +2479,7 @@ export function accessRoutes(
     });
 
     if (claimed.status === "invalid")
-      throw notFound("Board claim challenge not found");
+      throw notFound("看板声明质询未找到");
     if (claimed.status === "expired")
       throw conflict(
         "Board claim challenge expired. Restart server to generate a new one."
@@ -2492,7 +2492,7 @@ export function accessRoutes(
       return;
     }
 
-    throw conflict("Board claim challenge is no longer available");
+    throw conflict("看板声明质询不再可用");
   });
 
   router.post(
@@ -2522,9 +2522,9 @@ export function accessRoutes(
     const id = (req.params.id as string).trim();
     const token =
       typeof req.query.token === "string" ? req.query.token.trim() : "";
-    if (!id || !token) throw notFound("CLI auth challenge not found");
+    if (!id || !token) throw notFound("CLI 认证质询未找到");
     const challenge = await boardAuth.describeCliAuthChallenge(id, token);
-    if (!challenge) throw notFound("CLI auth challenge not found");
+    if (!challenge) throw notFound("CLI 认证质询未找到");
 
     const isSignedInBoardUser =
       req.actor.type === "board" &&
@@ -2553,7 +2553,7 @@ export function accessRoutes(
         req.actor.type !== "board" ||
         (!req.actor.userId && !isLocalImplicit(req))
       ) {
-        throw unauthorized("Sign in before approving CLI access");
+        throw unauthorized("在批准 CLI 访问前请登录");
       }
 
       const userId = req.actor.userId ?? "local-board";
@@ -2612,7 +2612,7 @@ export function accessRoutes(
 
   router.get("/cli-auth/me", async (req, res) => {
     if (req.actor.type !== "board" || !req.actor.userId) {
-      throw unauthorized("Board authentication required");
+      throw unauthorized("需要看板认证");
     }
     const accessSnapshot = await boardAuth.resolveBoardAccess(req.actor.userId);
     res.json({
@@ -2628,10 +2628,10 @@ export function accessRoutes(
 
   router.post("/bootstrap/claim-instance-admin", async (req, res) => {
     if (opts.deploymentMode !== "authenticated") {
-      throw conflict("Bootstrap claim is only available in authenticated mode");
+      throw conflict("引导声明仅在认证模式下可用");
     }
     if (req.actor.type !== "board" || req.actor.source !== "session" || !req.actor.userId) {
-      throw unauthorized("Sign in before claiming the initial instance admin role");
+      throw unauthorized("在声明初始实例管理员角色前请登录");
     }
 
     const adminCount = await db
@@ -2641,7 +2641,7 @@ export function accessRoutes(
       .then((rows) => Number(rows[0]?.count ?? 0));
 
     if (adminCount > 0) {
-      throw conflict("Instance admin already configured");
+      throw conflict("实例管理员已配置");
     }
 
     const role = await access.promoteInstanceAdmin(req.actor.userId);
@@ -2654,7 +2654,7 @@ export function accessRoutes(
 
   router.post("/cli-auth/revoke-current", async (req, res) => {
     if (req.actor.type !== "board" || req.actor.source !== "board_key") {
-      throw badRequest("Current board API key context is required");
+      throw badRequest("需要当前看板 API Key 上下文");
     }
     const key = await boardAuth.assertCurrentBoardKey(
       req.actor.keyId,
@@ -2696,7 +2696,7 @@ export function accessRoutes(
         req.actor.agentId,
         permissionKey
       );
-      if (!allowed) throw forbidden("Permission denied");
+      if (!allowed) throw forbidden("权限被拒绝");
       return;
     }
     if (req.actor.type !== "board") throw unauthorized();
@@ -2706,7 +2706,7 @@ export function accessRoutes(
       req.actor.userId,
       permissionKey
     );
-    if (!allowed) throw forbidden("Permission denied");
+    if (!allowed) throw forbidden("权限被拒绝");
   }
 
   async function assertCanGenerateOpenClawInvitePrompt(
@@ -2715,20 +2715,20 @@ export function accessRoutes(
   ) {
     assertCompanyAccess(req, companyId);
     if (req.actor.type === "agent") {
-      if (!req.actor.agentId) throw forbidden("Agent authentication required");
+      if (!req.actor.agentId) throw forbidden("需要 Agent 认证");
       const actorAgent = await agents.getById(req.actor.agentId);
       if (!actorAgent || actorAgent.companyId !== companyId) {
         throw forbidden("Agent key cannot access another company");
       }
       if (actorAgent.role !== "ceo") {
-        throw forbidden("Only CEO agents can generate OpenClaw invite prompts");
+        throw forbidden("仅 CEO Agent 可以生成 OpenClaw 邀请提示");
       }
       return;
     }
     if (req.actor.type !== "board") throw unauthorized();
     if (isLocalImplicit(req)) return;
     const allowed = await access.canUser(companyId, req.actor.userId, "users:invite");
-    if (!allowed) throw forbidden("Permission denied");
+    if (!allowed) throw forbidden("权限被拒绝");
   }
 
   async function createCompanyInviteForCompany(input: {
@@ -2783,7 +2783,7 @@ export function accessRoutes(
       }
     }
     if (!token || !created) {
-      throw conflict("Failed to generate a unique invite token. Please retry.");
+      throw conflict("生成唯一邀请令牌失败，请重试");
     }
 
     return { token, created, normalizedAgentMessage };
@@ -3200,12 +3200,12 @@ export function accessRoutes(
 
     const rawUrl =
       typeof req.query.url === "string" ? req.query.url.trim() : "";
-    if (!rawUrl) throw badRequest("url query parameter is required");
+    if (!rawUrl) throw badRequest("需要 url 查询参数");
     let target: URL;
     try {
       target = new URL(rawUrl);
     } catch {
-      throw badRequest("url must be an absolute http(s) URL");
+      throw badRequest("url 必须为绝对 http(s) URL");
     }
     if (target.protocol !== "http:" && target.protocol !== "https:") {
       throw badRequest("url must use http or https");
@@ -3256,7 +3256,7 @@ export function accessRoutes(
       if (invite.inviteType === "bootstrap_ceo") {
         if (inviteAlreadyAccepted) throw notFound("Invite not found");
         if (req.body.requestType !== "human") {
-          throw badRequest("Bootstrap invite requires human request type");
+          throw badRequest("引导邀请需要人类请求类型");
         }
         if (
           req.actor.type !== "board" ||
@@ -3306,7 +3306,7 @@ export function accessRoutes(
         !req.actor.userId &&
         !isLocalImplicit(req)
       ) {
-        throw unauthorized("Authenticated user is required");
+        throw unauthorized("需要已认证用户");
       }
       if (
         requestType === "human" &&
@@ -3319,7 +3319,7 @@ export function accessRoutes(
           !inviteAlreadyAccepted ||
           !existingJoinRequestForInvite?.agentName
         ) {
-          throw badRequest("agentName is required for agent join requests");
+          throw badRequest("Agent 加入请求需要 agentName");
         }
       }
 
@@ -3520,7 +3520,7 @@ export function accessRoutes(
       ) {
         const existingAgent = await agents.getById(created.createdAgentId);
         if (!existingAgent) {
-          throw conflict("Approved join request agent not found");
+          throw conflict("已批准加入请求的 Agent 未找到");
         }
         const existingAdapterConfig = isPlainObject(existingAgent.adapterConfig)
           ? (existingAgent.adapterConfig as Record<string, unknown>)
@@ -3534,7 +3534,7 @@ export function accessRoutes(
           adapterConfig: nextAdapterConfig
         });
         if (!updatedAgent) {
-          throw conflict("Approved join request agent not found");
+          throw conflict("已批准加入请求的 Agent 未找到");
         }
         await logActivity(db, {
           companyId,
@@ -3678,7 +3678,7 @@ export function accessRoutes(
       if (!invite.companyId) throw conflict("Invite is missing company scope");
       await assertCompanyPermission(req, invite.companyId, "users:invite");
     }
-    if (invite.acceptedAt) throw conflict("Invite already consumed");
+    if (invite.acceptedAt) throw conflict("邀请已被使用");
     if (invite.revokedAt) return res.json(invite);
 
     const revoked = await db
@@ -3758,7 +3758,7 @@ export function accessRoutes(
       let createdAgentId: string | null = existing.createdAgentId ?? null;
       if (existing.requestType === "human") {
         if (!existing.requestingUserId)
-          throw conflict("Join request missing user identity");
+          throw conflict("加入请求缺少用户身份");
         const membershipRole = resolveHumanInviteRole(
           invite.defaultsPayload as Record<string, unknown> | null,
         );
@@ -3937,13 +3937,13 @@ export function accessRoutes(
         .then((rows) => rows[0] ?? null);
       if (!joinRequest) throw notFound("Join request not found");
       if (joinRequest.requestType !== "agent")
-        throw badRequest("Only agent join requests can claim API keys");
+        throw badRequest("仅 Agent 加入请求可以领取 API Key");
       if (joinRequest.status !== "approved")
-        throw conflict("Join request must be approved before key claim");
+        throw conflict("加入请求必须在领取 Key 前获得批准");
       if (!joinRequest.createdAgentId)
         throw conflict("Join request has no created agent");
       if (!joinRequest.claimSecretHash)
-        throw conflict("Join request is missing claim secret metadata");
+        throw conflict("加入请求缺少声明密钥元数据");
       if (
         !tokenHashesMatch(joinRequest.claimSecretHash, presentedClaimSecretHash)
       ) {
@@ -4402,7 +4402,7 @@ export function accessRoutes(
       await assertInstanceAdmin(req);
       const userId = req.params.userId as string;
       const removed = await access.demoteInstanceAdmin(userId);
-      if (!removed) throw notFound("Instance admin role not found");
+      if (!removed) throw notFound("实例管理员角色未找到");
       res.json(removed);
     }
   );

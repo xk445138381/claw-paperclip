@@ -486,7 +486,7 @@ export function issueRoutes(
     if (typeof value !== "string" || value.trim().length === 0) return undefined;
     const parsed = new Date(value);
     if (Number.isNaN(parsed.getTime())) {
-      throw new HttpError(400, `Invalid ${field} query value`);
+      throw new HttpError(400, `无效的 ${field} 查询参数`);
     }
     return parsed;
   }
@@ -508,16 +508,16 @@ export function issueRoutes(
     assertCompanyAccess(req, companyId);
     if (req.actor.type === "board") return true;
     if (!req.actor.agentId) {
-      res.status(403).json({ error: "Agent authentication required" });
+      res.status(403).json({ error: "需要 Agent 认证" });
       return false;
     }
     const actorAgent = await agentsSvc.getById(req.actor.agentId);
     if (!actorAgent || actorAgent.companyId !== companyId) {
-      res.status(403).json({ error: "Forbidden" });
+      res.status(403).json({ error: "无权限" });
       return false;
     }
     if (actorAgent.role === "ceo" || Boolean(actorAgent.permissions?.canCreateAgents)) return true;
-    res.status(403).json({ error: "Missing permission to link approvals" });
+    res.status(403).json({ error: "缺少关联审批的权限" });
     return false;
   }
 
@@ -539,16 +539,16 @@ export function issueRoutes(
     if (req.actor.type === "board") {
       if (req.actor.source === "local_implicit" || req.actor.isInstanceAdmin) return;
       const allowed = await access.canUser(companyId, req.actor.userId, "tasks:assign");
-      if (!allowed) throw forbidden("Missing permission: tasks:assign");
+      if (!allowed) throw forbidden("缺少权限：任务分配");
       return;
     }
     if (req.actor.type === "agent") {
-      if (!req.actor.agentId) throw forbidden("Agent authentication required");
+      if (!req.actor.agentId) throw forbidden("需要 Agent 认证");
       const allowedByGrant = await access.hasPermission(companyId, "agent", req.actor.agentId, "tasks:assign");
       if (allowedByGrant) return;
       const actorAgent = await agentsSvc.getById(req.actor.agentId);
       if (actorAgent && actorAgent.companyId === companyId && canCreateAgentsLegacy(actorAgent)) return;
-      throw forbidden("Missing permission: tasks:assign");
+      throw forbidden("缺少权限：任务分配");
     }
     throw unauthorized();
   }
@@ -557,7 +557,7 @@ export function issueRoutes(
     if (req.actor.type !== "agent") return null;
     const runId = req.actor.runId?.trim();
     if (runId) return runId;
-    res.status(401).json({ error: "Agent run id required" });
+    res.status(401).json({ error: "需要 Agent Run ID" });
     return null;
   }
 
@@ -601,7 +601,7 @@ export function issueRoutes(
     if (req.actor.type !== "agent") return true;
     const actorAgentId = req.actor.agentId;
     if (!actorAgentId) {
-      res.status(403).json({ error: "Agent authentication required" });
+      res.status(403).json({ error: "需要 Agent 认证" });
       return false;
     }
     if (issue.assigneeAgentId === null) {
@@ -613,7 +613,7 @@ export function issueRoutes(
       }
       if (issue.status === "in_progress") {
         res.status(409).json({
-          error: "Issue is checked out by another agent",
+          error: "Issue 已被其他 Agent 签出",
           details: {
             issueId: issue.id,
             assigneeAgentId: issue.assigneeAgentId,
@@ -622,7 +622,7 @@ export function issueRoutes(
         });
       } else {
         res.status(403).json({
-          error: "Agent cannot mutate another agent's issue",
+          error: "Agent 无法修改其他 Agent 的 Issue",
           details: {
             issueId: issue.id,
             assigneeAgentId: issue.assigneeAgentId,
@@ -668,7 +668,7 @@ export function issueRoutes(
   ) {
     if (issue.status === "cancelled") {
       res.status(409).json({
-        error: "Cancelled issues must be restored through the dedicated restore flow",
+        error: "已取消的 Issue 必须通过专用恢复流程还原",
         details: {
           issueId: issue.id,
           status: issue.status,
@@ -679,7 +679,7 @@ export function issueRoutes(
 
     if (!isExplicitResumeCapableStatus(issue.status)) {
       res.status(409).json({
-        error: "Issue is not resumable through comment follow-up intent",
+        error: "Issue 无法通过评论跟进意图恢复",
         details: { issueId: issue.id, status: issue.status },
       });
       return false;
@@ -688,7 +688,7 @@ export function issueRoutes(
     const activePauseHold = await treeControlSvc.getActivePauseHoldGate(issue.companyId, issue.id);
     if (activePauseHold) {
       res.status(409).json({
-        error: "Issue follow-up blocked by active subtree pause hold",
+        error: "Issue 跟进被活跃的子树暂停持有阻止",
         details: {
           issueId: issue.id,
           holdId: activePauseHold.holdId,
@@ -703,7 +703,7 @@ export function issueRoutes(
       const readiness = await svc.getDependencyReadiness(issue.id);
       if (readiness.unresolvedBlockerCount > 0) {
         res.status(409).json({
-          error: "Issue follow-up blocked by unresolved blockers",
+          error: "Issue 跟进被未解决的阻塞项阻止",
           details: {
             issueId: issue.id,
             unresolvedBlockerIssueIds: readiness.unresolvedBlockerIssueIds,
@@ -717,12 +717,12 @@ export function issueRoutes(
 
     const actorAgentId = req.actor.agentId;
     if (!actorAgentId) {
-      res.status(403).json({ error: "Agent authentication required" });
+      res.status(403).json({ error: "需要 Agent 认证" });
       return false;
     }
     if (!issue.assigneeAgentId) {
       res.status(409).json({
-        error: "Issue follow-up requires an assigned agent",
+        error: "Issue 跟进需要分配 Agent",
         details: { issueId: issue.id, actorAgentId },
       });
       return false;
@@ -733,7 +733,7 @@ export function issueRoutes(
     }
 
     res.status(403).json({
-      error: "Agent cannot request follow-up for another agent's issue",
+      error: "Agent 无法为其他 Agent 的 Issue 请求跟进",
       details: {
         issueId: issue.id,
         assigneeAgentId: issue.assigneeAgentId,
@@ -782,10 +782,10 @@ export function issueRoutes(
 
     const resolved = await agentsSvc.resolveByReference(companyId, raw);
     if (resolved.ambiguous) {
-      throw conflict("Agent shortname is ambiguous in this company. Use the agent ID.");
+      throw conflict("Agent 简称在公司内存在歧义，请使用 Agent ID");
     }
     if (!resolved.agent) {
-      throw notFound("Agent not found");
+      throw notFound("Agent 未找到");
     }
     return resolved.agent.id;
   }
@@ -891,7 +891,7 @@ export function issueRoutes(
   // Common malformed path when companyId is empty in "/api/companies/{companyId}/issues".
   router.get("/issues", (_req, res) => {
     res.status(400).json({
-      error: "Missing companyId in path. Use /api/companies/{companyId}/issues.",
+      error: "路径中缺少 companyId，请使用 /api/companies/{companyId}/issues",
     });
   });
 
@@ -929,27 +929,27 @@ export function issueRoutes(
       : null;
 
     if (assigneeUserFilterRaw === "me" && (!assigneeUserId || req.actor.type !== "board")) {
-      res.status(403).json({ error: "assigneeUserId=me requires board authentication" });
+      res.status(403).json({ error: "assigneeUserId=me 需要看板认证" });
       return;
     }
     if (touchedByUserFilterRaw === "me" && (!touchedByUserId || req.actor.type !== "board")) {
-      res.status(403).json({ error: "touchedByUserId=me requires board authentication" });
+      res.status(403).json({ error: "touchedByUserId=me 需要看板认证" });
       return;
     }
     if (inboxArchivedByUserFilterRaw === "me" && (!inboxArchivedByUserId || req.actor.type !== "board")) {
-      res.status(403).json({ error: "inboxArchivedByUserId=me requires board authentication" });
+      res.status(403).json({ error: "inboxArchivedByUserId=me 需要看板认证" });
       return;
     }
     if (unreadForUserFilterRaw === "me" && (!unreadForUserId || req.actor.type !== "board")) {
-      res.status(403).json({ error: "unreadForUserId=me requires board authentication" });
+      res.status(403).json({ error: "unreadForUserId=me 需要看板认证" });
       return;
     }
     if (rawLimit !== undefined && (parsedLimit === null || !Number.isInteger(parsedLimit) || parsedLimit <= 0)) {
-      res.status(400).json({ error: `limit must be a positive integer up to ${ISSUE_LIST_MAX_LIMIT}` });
+      res.status(400).json({ error: `limit 必须为正整数，上限为 ${ISSUE_LIST_MAX_LIMIT}` });
       return;
     }
     if (rawOffset !== undefined && (parsedOffset === null || !Number.isInteger(parsedOffset) || parsedOffset < 0)) {
-      res.status(400).json({ error: "offset must be a non-negative integer" });
+      res.status(400).json({ error: "offset 必须为非负整数" });
       return;
     }
     const offset = parsedOffset ?? 0;
@@ -1012,13 +1012,13 @@ export function issueRoutes(
     const labelId = req.params.labelId as string;
     const existing = await svc.getLabelById(labelId);
     if (!existing) {
-      res.status(404).json({ error: "Label not found" });
+      res.status(404).json({ error: "标签未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
     const removed = await svc.deleteLabel(labelId);
     if (!removed) {
-      res.status(404).json({ error: "Label not found" });
+      res.status(404).json({ error: "标签未找到" });
       return;
     }
     const actor = getActorInfo(req);
@@ -1040,7 +1040,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -1154,7 +1154,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -1207,7 +1207,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -1219,7 +1219,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -1233,18 +1233,18 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
     const keyParsed = issueDocumentKeySchema.safeParse(String(req.params.key ?? "").trim().toLowerCase());
     if (!keyParsed.success) {
-      res.status(400).json({ error: "Invalid document key", details: keyParsed.error.issues });
+      res.status(400).json({ error: "无效的文档键", details: keyParsed.error.issues });
       return;
     }
     const doc = await documentsSvc.getIssueDocumentByKey(issue.id, keyParsed.data);
     if (!doc) {
-      res.status(404).json({ error: "Document not found" });
+      res.status(404).json({ error: "文档未找到" });
       return;
     }
     res.json(doc);
@@ -1254,14 +1254,14 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
     if (!(await assertAgentIssueMutationAllowed(req, res, issue))) return;
     const keyParsed = issueDocumentKeySchema.safeParse(String(req.params.key ?? "").trim().toLowerCase());
     if (!keyParsed.success) {
-      res.status(400).json({ error: "Invalid document key", details: keyParsed.error.issues });
+      res.status(400).json({ error: "无效的文档键", details: keyParsed.error.issues });
       return;
     }
 
@@ -1336,13 +1336,13 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
     const keyParsed = issueDocumentKeySchema.safeParse(String(req.params.key ?? "").trim().toLowerCase());
     if (!keyParsed.success) {
-      res.status(400).json({ error: "Invalid document key", details: keyParsed.error.issues });
+      res.status(400).json({ error: "无效的文档键", details: keyParsed.error.issues });
       return;
     }
     const revisions = await documentsSvc.listIssueDocumentRevisions(issue.id, keyParsed.data);
@@ -1357,14 +1357,14 @@ export function issueRoutes(
       const revisionId = req.params.revisionId as string;
       const issue = await svc.getById(id);
       if (!issue) {
-        res.status(404).json({ error: "Issue not found" });
+        res.status(404).json({ error: "Issue 未找到" });
         return;
       }
       assertCompanyAccess(req, issue.companyId);
       if (!(await assertAgentIssueMutationAllowed(req, res, issue))) return;
       const keyParsed = issueDocumentKeySchema.safeParse(String(req.params.key ?? "").trim().toLowerCase());
       if (!keyParsed.success) {
-        res.status(400).json({ error: "Invalid document key", details: keyParsed.error.issues });
+        res.status(400).json({ error: "无效的文档键", details: keyParsed.error.issues });
         return;
       }
 
@@ -1434,23 +1434,23 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
     if (req.actor.type !== "board") {
-      res.status(403).json({ error: "Board authentication required" });
+      res.status(403).json({ error: "需要看板认证" });
       return;
     }
     const keyParsed = issueDocumentKeySchema.safeParse(String(req.params.key ?? "").trim().toLowerCase());
     if (!keyParsed.success) {
-      res.status(400).json({ error: "Invalid document key", details: keyParsed.error.issues });
+      res.status(400).json({ error: "无效的文档键", details: keyParsed.error.issues });
       return;
     }
     const referenceSummaryBefore = await issueReferencesSvc.listIssueReferenceSummary(issue.id);
     const removed = await documentsSvc.deleteIssueDocument(issue.id, keyParsed.data);
     if (!removed) {
-      res.status(404).json({ error: "Document not found" });
+      res.status(404).json({ error: "文档未找到" });
       return;
     }
     await issueReferencesSvc.deleteDocumentSource(removed.id);
@@ -1503,7 +1503,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -1513,7 +1513,7 @@ export function issueRoutes(
       projectId: req.body.projectId ?? issue.projectId ?? null,
     });
     if (!product) {
-      res.status(422).json({ error: "Invalid work product payload" });
+      res.status(422).json({ error: "无效的工作产物载荷" });
       return;
     }
     const actor = getActorInfo(req);
@@ -1535,19 +1535,19 @@ export function issueRoutes(
     const id = req.params.id as string;
     const existing = await workProductsSvc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Work product not found" });
+      res.status(404).json({ error: "工作产物未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
     const issue = await svc.getById(existing.issueId);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     if (!(await assertAgentIssueMutationAllowed(req, res, issue))) return;
     const product = await workProductsSvc.update(id, req.body);
     if (!product) {
-      res.status(404).json({ error: "Work product not found" });
+      res.status(404).json({ error: "工作产物未找到" });
       return;
     }
     const actor = getActorInfo(req);
@@ -1569,19 +1569,19 @@ export function issueRoutes(
     const id = req.params.id as string;
     const existing = await workProductsSvc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Work product not found" });
+      res.status(404).json({ error: "工作产物未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
     const issue = await svc.getById(existing.issueId);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     if (!(await assertAgentIssueMutationAllowed(req, res, issue))) return;
     const removed = await workProductsSvc.remove(id);
     if (!removed) {
-      res.status(404).json({ error: "Work product not found" });
+      res.status(404).json({ error: "工作产物未找到" });
       return;
     }
     const actor = getActorInfo(req);
@@ -1603,16 +1603,16 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
     if (req.actor.type !== "board") {
-      res.status(403).json({ error: "Board authentication required" });
+      res.status(403).json({ error: "需要看板认证" });
       return;
     }
     if (!req.actor.userId) {
-      res.status(403).json({ error: "Board user context required" });
+      res.status(403).json({ error: "需要看板用户上下文" });
       return;
     }
     const readState = await svc.markRead(issue.companyId, issue.id, req.actor.userId, new Date());
@@ -1635,16 +1635,16 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
     if (req.actor.type !== "board") {
-      res.status(403).json({ error: "Board authentication required" });
+      res.status(403).json({ error: "需要看板认证" });
       return;
     }
     if (!req.actor.userId) {
-      res.status(403).json({ error: "Board user context required" });
+      res.status(403).json({ error: "需要看板用户上下文" });
       return;
     }
     const removed = await svc.markUnread(issue.companyId, issue.id, req.actor.userId);
@@ -1667,16 +1667,16 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
     if (req.actor.type !== "board") {
-      res.status(403).json({ error: "Board authentication required" });
+      res.status(403).json({ error: "需要看板认证" });
       return;
     }
     if (!req.actor.userId) {
-      res.status(403).json({ error: "Board user context required" });
+      res.status(403).json({ error: "需要看板用户上下文" });
       return;
     }
     const archiveState = await svc.archiveInbox(issue.companyId, issue.id, req.actor.userId, new Date());
@@ -1699,16 +1699,16 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
     if (req.actor.type !== "board") {
-      res.status(403).json({ error: "Board authentication required" });
+      res.status(403).json({ error: "需要看板认证" });
       return;
     }
     if (!req.actor.userId) {
-      res.status(403).json({ error: "Board user context required" });
+      res.status(403).json({ error: "需要看板用户上下文" });
       return;
     }
     const removed = await svc.unarchiveInbox(issue.companyId, issue.id, req.actor.userId);
@@ -1731,7 +1731,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -1743,7 +1743,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -1777,7 +1777,7 @@ export function issueRoutes(
     const approvalId = req.params.approvalId as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -1868,7 +1868,7 @@ export function issueRoutes(
     const parentId = req.params.id as string;
     const parent = await svc.getById(parentId);
     if (!parent) {
-      res.status(404).json({ error: "Parent issue not found" });
+      res.status(404).json({ error: "父 Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, parent.companyId);
@@ -1925,7 +1925,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
@@ -1956,7 +1956,7 @@ export function issueRoutes(
     const shouldCancelActiveRunForCancelledStatus =
       existing.status !== "cancelled" && updateFields.status === "cancelled";
     if (resumeRequested === true && !commentBody) {
-      res.status(400).json({ error: "Follow-up intent requires a comment" });
+      res.status(400).json({ error: "跟进意图需要附带评论" });
       return;
     }
     if (resumeRequested === true && !(await assertExplicitResumeIntentAllowed(req, res, existing))) return;
@@ -1984,7 +1984,7 @@ export function issueRoutes(
         ? (await svc.getDependencyReadiness(existing.id)).unresolvedBlockerCount > 0
         : false;
     if (resumeRequested === true && isBlocked && hasUnresolvedFirstClassBlockers) {
-      res.status(409).json({ error: "Issue follow-up blocked by unresolved blockers" });
+      res.status(409).json({ error: "Issue 跟进被未解决的阻塞项阻止" });
       return;
     }
     let interruptedRunId: string | null = null;
@@ -1999,11 +1999,11 @@ export function issueRoutes(
 
     if (interruptRequested) {
       if (!commentBody) {
-        res.status(400).json({ error: "Interrupt is only supported when posting a comment" });
+        res.status(400).json({ error: "中断仅在发表评论时支持" });
         return;
       }
       if (req.actor.type !== "board") {
-        res.status(403).json({ error: "Only board users can interrupt active runs from issue comments" });
+        res.status(403).json({ error: "仅看板用户可以通过 Issue 评论中断活动运行" });
         return;
       }
 
@@ -2074,7 +2074,7 @@ export function issueRoutes(
     if (decisionId) {
       const nextExecutionState = transition.patch.executionState;
       if (!nextExecutionState || typeof nextExecutionState !== "object") {
-        throw new Error("Execution policy decision patch is missing executionState");
+        throw new Error("执行策略决策补丁缺少 executionState");
       }
       transition.patch.executionState = {
         ...nextExecutionState,
@@ -2086,7 +2086,7 @@ export function issueRoutes(
       const existingExecutionState = parseIssueExecutionState(existing.executionState);
       if (!existingExecutionState || existingExecutionState.status !== "pending") {
         if (reviewRequest !== null) {
-          res.status(422).json({ error: "reviewRequest requires an active review or approval stage" });
+          res.status(422).json({ error: "reviewRequest 需要活跃的审查或审批阶段" });
           return;
         }
       } else {
@@ -2180,7 +2180,7 @@ export function issueRoutes(
       throw err;
     }
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
 
@@ -2693,7 +2693,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
@@ -2702,7 +2702,7 @@ export function issueRoutes(
 
     const issue = await svc.remove(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
 
@@ -2733,7 +2733,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -2752,7 +2752,7 @@ export function issueRoutes(
     }
 
     if (req.actor.type === "agent" && req.actor.agentId !== req.body.agentId) {
-      res.status(403).json({ error: "Agent can only checkout as itself" });
+      res.status(403).json({ error: "Agent 只能为自己签出" });
       return;
     }
 
@@ -2807,7 +2807,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
@@ -2821,7 +2821,7 @@ export function issueRoutes(
       actorRunId,
     );
     if (!released) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
 
@@ -2842,17 +2842,17 @@ export function issueRoutes(
 
   router.post("/issues/:id/admin/force-release", async (req, res) => {
     if (req.actor.type !== "board") {
-      res.status(403).json({ error: "Board access required" });
+      res.status(403).json({ error: "需要看板访问权限" });
       return;
     }
     if (!req.actor.userId) {
-      throw forbidden("Board user context required");
+      throw forbidden("需要看板用户上下文");
     }
 
     const id = req.params.id as string;
     const existing = await svc.getById(id);
     if (!existing) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, existing.companyId);
@@ -2860,7 +2860,7 @@ export function issueRoutes(
     const clearAssignee = req.query.clearAssignee === "true";
     const result = await svc.adminForceRelease(id, { clearAssignee });
     if (!result) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
 
@@ -2890,7 +2890,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -2924,7 +2924,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -2936,7 +2936,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -2986,7 +2986,7 @@ export function issueRoutes(
       const interactionId = req.params.interactionId as string;
       const issue = await svc.getById(id);
       if (!issue) {
-        res.status(404).json({ error: "Issue not found" });
+        res.status(404).json({ error: "Issue 未找到" });
         return;
       }
       assertCompanyAccess(req, issue.companyId);
@@ -3083,7 +3083,7 @@ export function issueRoutes(
       const interactionId = req.params.interactionId as string;
       const issue = await svc.getById(id);
       if (!issue) {
-        res.status(404).json({ error: "Issue not found" });
+        res.status(404).json({ error: "Issue 未找到" });
         return;
       }
       assertCompanyAccess(req, issue.companyId);
@@ -3139,7 +3139,7 @@ export function issueRoutes(
       const interactionId = req.params.interactionId as string;
       const issue = await svc.getById(id);
       if (!issue) {
-        res.status(404).json({ error: "Issue not found" });
+        res.status(404).json({ error: "Issue 未找到" });
         return;
       }
       assertCompanyAccess(req, issue.companyId);
@@ -3191,7 +3191,7 @@ export function issueRoutes(
       const interactionId = req.params.interactionId as string;
       const issue = await svc.getById(id);
       if (!issue) {
-        res.status(404).json({ error: "Issue not found" });
+        res.status(404).json({ error: "Issue 未找到" });
         return;
       }
       assertCompanyAccess(req, issue.companyId);
@@ -3240,13 +3240,13 @@ export function issueRoutes(
     const commentId = req.params.commentId as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
     const comment = await svc.getComment(commentId);
     if (!comment || comment.issueId !== id) {
-      res.status(404).json({ error: "Comment not found" });
+      res.status(404).json({ error: "评论未找到" });
       return;
     }
     res.json(comment);
@@ -3257,7 +3257,7 @@ export function issueRoutes(
     const commentId = req.params.commentId as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -3265,7 +3265,7 @@ export function issueRoutes(
 
     const comment = await svc.getComment(commentId);
     if (!comment || comment.issueId !== id) {
-      res.status(404).json({ error: "Comment not found" });
+      res.status(404).json({ error: "评论未找到" });
       return;
     }
 
@@ -3275,24 +3275,24 @@ export function issueRoutes(
         ? comment.authorAgentId === actor.agentId
         : comment.authorUserId === actor.actorId;
     if (!actorOwnsComment) {
-      res.status(403).json({ error: "Only the comment author can cancel queued comments" });
+      res.status(403).json({ error: "仅评论作者可以取消已排队的评论" });
       return;
     }
 
     const activeRun = await resolveActiveIssueRun(issue);
     if (!activeRun) {
-      res.status(409).json({ error: "Queued comment can no longer be canceled" });
+      res.status(409).json({ error: "已排队的评论无法取消" });
       return;
     }
 
     if (!isQueuedIssueCommentForActiveRun({ comment, activeRun })) {
-      res.status(409).json({ error: "Only queued comments can be canceled" });
+      res.status(409).json({ error: "仅已排队的评论可以被取消" });
       return;
     }
 
     const removed = await svc.removeComment(commentId);
     if (!removed) {
-      res.status(404).json({ error: "Comment not found" });
+      res.status(404).json({ error: "评论未找到" });
       return;
     }
 
@@ -3322,12 +3322,12 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
     if (req.actor.type !== "board") {
-      res.status(403).json({ error: "Only board users can view feedback votes" });
+      res.status(403).json({ error: "仅看板用户可以查看反馈投票" });
       return;
     }
 
@@ -3339,12 +3339,12 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
     if (req.actor.type !== "board") {
-      res.status(403).json({ error: "Only board users can view feedback traces" });
+      res.status(403).json({ error: "仅看板用户可以查看反馈追踪" });
       return;
     }
 
@@ -3372,13 +3372,13 @@ export function issueRoutes(
   router.get("/feedback-traces/:traceId", async (req, res) => {
     const traceId = req.params.traceId as string;
     if (req.actor.type !== "board") {
-      res.status(403).json({ error: "Only board users can view feedback traces" });
+      res.status(403).json({ error: "仅看板用户可以查看反馈追踪" });
       return;
     }
     const includePayload = parseBooleanQuery(req.query.includePayload) || req.query.includePayload === undefined;
     const trace = await feedback.getFeedbackTraceById(traceId, includePayload);
     if (!trace || !actorCanAccessCompany(req, trace.companyId)) {
-      res.status(404).json({ error: "Feedback trace not found" });
+      res.status(404).json({ error: "反馈追踪未找到" });
       return;
     }
     res.json(trace);
@@ -3387,12 +3387,12 @@ export function issueRoutes(
   router.get("/feedback-traces/:traceId/bundle", async (req, res) => {
     const traceId = req.params.traceId as string;
     if (req.actor.type !== "board") {
-      res.status(403).json({ error: "Only board users can view feedback trace bundles" });
+      res.status(403).json({ error: "仅看板用户可以查看反馈追踪包" });
       return;
     }
     const bundle = await feedback.getFeedbackTraceBundle(traceId);
     if (!bundle || !actorCanAccessCompany(req, bundle.companyId)) {
-      res.status(404).json({ error: "Feedback trace not found" });
+      res.status(404).json({ error: "反馈追踪未找到" });
       return;
     }
     res.json(bundle);
@@ -3402,7 +3402,7 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -3437,7 +3437,7 @@ export function issueRoutes(
         ? (await svc.getDependencyReadiness(issue.id)).unresolvedBlockerCount > 0
         : false;
     if (resumeRequested === true && isBlocked && hasUnresolvedFirstClassBlockers) {
-      res.status(409).json({ error: "Issue follow-up blocked by unresolved blockers" });
+      res.status(409).json({ error: "Issue 跟进被未解决的阻塞项阻止" });
       return;
     }
     let reopened = false;
@@ -3449,7 +3449,7 @@ export function issueRoutes(
     if (effectiveMoveToTodoRequested && (isClosed || (isBlocked && !hasUnresolvedFirstClassBlockers))) {
       const reopenedIssue = await svc.update(id, { status: "todo" });
       if (!reopenedIssue) {
-        res.status(404).json({ error: "Issue not found" });
+        res.status(404).json({ error: "Issue 未找到" });
         return;
       }
       reopened = true;
@@ -3478,7 +3478,7 @@ export function issueRoutes(
 
     if (interruptRequested) {
       if (req.actor.type !== "board") {
-        res.status(403).json({ error: "Only board users can interrupt active runs from issue comments" });
+        res.status(403).json({ error: "仅看板用户可以通过 Issue 评论中断活动运行" });
         return;
       }
 
@@ -3664,12 +3664,12 @@ export function issueRoutes(
     const id = req.params.id as string;
     const issue = await svc.getById(id);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
     if (req.actor.type !== "board") {
-      res.status(403).json({ error: "Only board users can vote on AI feedback" });
+      res.status(403).json({ error: "仅看板用户可以对 AI 反馈进行投票" });
       return;
     }
 
@@ -3763,7 +3763,7 @@ export function issueRoutes(
     const issueId = req.params.id as string;
     const issue = await svc.getById(issueId);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     assertCompanyAccess(req, issue.companyId);
@@ -3777,11 +3777,11 @@ export function issueRoutes(
     assertCompanyAccess(req, companyId);
     const issue = await svc.getById(issueId);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     if (issue.companyId !== companyId) {
-      res.status(422).json({ error: "Issue does not belong to company" });
+      res.status(422).json({ error: "Issue 不属于该公司" });
       return;
     }
     if (!(await assertAgentIssueMutationAllowed(req, res, issue))) return;
@@ -3794,7 +3794,7 @@ export function issueRoutes(
     } catch (err) {
       if (err instanceof multer.MulterError) {
         if (err.code === "LIMIT_FILE_SIZE") {
-          res.status(422).json({ error: `Attachment exceeds ${attachmentMaxBytes} bytes` });
+          res.status(422).json({ error: `附件超过 ${attachmentMaxBytes} 字节` });
           return;
         }
         res.status(400).json({ error: err.message });
@@ -3805,18 +3805,18 @@ export function issueRoutes(
 
     const file = (req as Request & { file?: { mimetype: string; buffer: Buffer; originalname: string } }).file;
     if (!file) {
-      res.status(400).json({ error: "Missing file field 'file'" });
+      res.status(400).json({ error: "缺少文件字段 'file'" });
       return;
     }
     const contentType = normalizeContentType(file.mimetype);
     if (file.buffer.length <= 0) {
-      res.status(422).json({ error: "Attachment is empty" });
+      res.status(422).json({ error: "附件为空" });
       return;
     }
 
     const parsedMeta = createIssueAttachmentMetadataSchema.safeParse(req.body ?? {});
     if (!parsedMeta.success) {
-      res.status(400).json({ error: "Invalid attachment metadata", details: parsedMeta.error.issues });
+      res.status(400).json({ error: "无效的附件元数据", details: parsedMeta.error.issues });
       return;
     }
 
@@ -3866,7 +3866,7 @@ export function issueRoutes(
     const attachmentId = req.params.attachmentId as string;
     const attachment = await svc.getAttachmentById(attachmentId);
     if (!attachment) {
-      res.status(404).json({ error: "Attachment not found" });
+      res.status(404).json({ error: "附件未找到" });
       return;
     }
     assertCompanyAccess(req, attachment.companyId);
@@ -3894,13 +3894,13 @@ export function issueRoutes(
     const attachmentId = req.params.attachmentId as string;
     const attachment = await svc.getAttachmentById(attachmentId);
     if (!attachment) {
-      res.status(404).json({ error: "Attachment not found" });
+      res.status(404).json({ error: "附件未找到" });
       return;
     }
     assertCompanyAccess(req, attachment.companyId);
     const issue = await svc.getById(attachment.issueId);
     if (!issue) {
-      res.status(404).json({ error: "Issue not found" });
+      res.status(404).json({ error: "Issue 未找到" });
       return;
     }
     if (!(await assertAgentIssueMutationAllowed(req, res, issue))) return;
@@ -3913,7 +3913,7 @@ export function issueRoutes(
 
     const removed = await svc.removeAttachment(attachmentId);
     if (!removed) {
-      res.status(404).json({ error: "Attachment not found" });
+      res.status(404).json({ error: "附件未找到" });
       return;
     }
 

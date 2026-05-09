@@ -49,6 +49,35 @@ fi
 # ── Step 2: Clean stale IPC resources ────────────────────────────────────────
 
 echo ""
+echo "=== Cleaning vitest sshd-fixture orphans ==="
+SSHD_PIDS=$(pgrep -f 'paperclip-ssh-fixture' 2>/dev/null || true)
+if [[ -n "$SSHD_PIDS" ]]; then
+  COUNT=$(echo "$SSHD_PIDS" | wc -l | tr -d ' ')
+  if [[ "$DRY_RUN" == true ]]; then
+    echo "  would kill $COUNT orphan sshd-fixture process(es)"
+  else
+    echo "$SSHD_PIDS" | xargs kill -9 2>/dev/null || true
+    echo "  killed $COUNT orphan sshd-fixture process(es)"
+  fi
+else
+  echo "  none found"
+fi
+
+echo ""
+echo "=== Port 3000 (Claw Studio dev) ==="
+PORT3000_PIDS=$(lsof -ti:3000 2>/dev/null || true)
+if [[ -n "$PORT3000_PIDS" ]]; then
+  if [[ "$DRY_RUN" == true ]]; then
+    echo "  would kill PID(s) on :3000 → $PORT3000_PIDS"
+  else
+    echo "$PORT3000_PIDS" | xargs kill -9 2>/dev/null || true
+    echo "  freed port 3000 (killed: $PORT3000_PIDS)"
+  fi
+else
+  echo "  port 3000 free"
+fi
+
+echo ""
 echo "=== Cleaning stale IPC resources ==="
 
 CURRENT_USER="$(whoami)"

@@ -179,7 +179,7 @@ if (tailscaleAuth || bindMode) {
   console.log("[clawstudio] dev mode: local_trusted (default)");
 }
 
-const serverPort = Number.parseInt(env.PORT ?? process.env.PORT ?? "3100", 10) || 3100;
+const serverPort = Number.parseInt(env.PORT ?? process.env.PORT ?? "3000", 10) || 3000;
 const devService = createDevServiceIdentity({
   mode,
   forwardedArgs,

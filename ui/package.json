@@ -14,7 +14,8 @@
   },
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node -e \"console.error('\\n[clawstudio] 错误：不要在 ui/ 目录跑 pnpm dev！\\n这只会启动 Vite，没有 API server，前端会全部 Load failed。\\n请在仓库根目录运行: pnpm dev\\n如确实需要单独跑 Vite（罕见），用: pnpm dev:vite-only\\n'); process.exit(1)\"",
+    "dev:vite-only": "vite",
     "build": "tsc -b && vite build",
     "storybook": "storybook dev -p 6006 -c storybook/.storybook",
     "build-storybook": "storybook build -c storybook/.storybook -o storybook-static",

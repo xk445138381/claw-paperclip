@@ -15,7 +15,7 @@
     "dev:nuke": "scripts/dev-nuke.sh",
     "dev:nuke:purge": "scripts/dev-nuke.sh --purge",
     "dev:server": "pnpm --filter @clawstudio/server dev",
-    "dev:ui": "pnpm --filter @clawstudio/ui dev",
+    "dev:ui": "pnpm --filter @clawstudio/ui dev:vite-only",
     "storybook": "pnpm --filter @clawstudio/ui storybook",
     "build-storybook": "pnpm --filter @clawstudio/ui build-storybook",
     "build": "pnpm run preflight:workspace-links && pnpm -r build",

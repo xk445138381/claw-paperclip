@@ -1839,8 +1839,8 @@ export function IssueDetail() {
           return;
         } catch (err) {
           pushToast({
-            title: "Cancel failed",
-            body: err instanceof Error ? err.message : "Unable to cancel the queued comment",
+            title: "取消失败",
+            body: err instanceof Error ? err.message : "无法取消已排队的评论",
             tone: "error",
           });
         }
@@ -1873,8 +1873,8 @@ export function IssueDetail() {
         queryClient.setQueryData(queryKeys.issues.detail(issueId!), context.previousIssue);
       }
       pushToast({
-        title: "Comment failed",
-        body: err instanceof Error ? err.message : "Unable to post comment",
+        title: "评论失败",
+        body: err instanceof Error ? err.message : "无法发表评论",
         tone: "error",
       });
     },
@@ -1911,17 +1911,17 @@ export function IssueDetail() {
         : 0;
       pushToast({
         title: interaction.kind === "request_confirmation"
-          ? "Request confirmed"
+          ? "请求已确认"
           : skippedCount > 0
             ? `Accepted ${createdCount} draft${createdCount === 1 ? "" : "s"} and skipped ${skippedCount}`
-            : "Suggested tasks accepted",
+            : "建议的任务已接受",
         tone: "success",
       });
     },
     onError: (err) => {
       pushToast({
-        title: "Accept failed",
-        body: err instanceof Error ? err.message : "Unable to accept the suggested tasks",
+        title: "接受失败",
+        body: err instanceof Error ? err.message : "无法接受建议的任务",
         tone: "error",
       });
     },
@@ -1934,14 +1934,14 @@ export function IssueDetail() {
       invalidateIssueDetail();
       invalidateIssueCollections();
       pushToast({
-        title: interaction.kind === "request_confirmation" ? "Request declined" : "Suggestion rejected",
+        title: interaction.kind === "request_confirmation" ? "请求已拒绝" : "建议已拒绝",
         tone: "success",
       });
     },
     onError: (err) => {
       pushToast({
-        title: "Reject failed",
-        body: err instanceof Error ? err.message : "Unable to reject the suggested tasks",
+        title: "拒绝失败",
+        body: err instanceof Error ? err.message : "无法拒绝建议的任务",
         tone: "error",
       });
     },
@@ -1959,14 +1959,14 @@ export function IssueDetail() {
       invalidateIssueDetail();
       invalidateIssueCollections();
       pushToast({
-        title: "Answers submitted",
+        title: "答案已提交",
         tone: "success",
       });
     },
     onError: (err) => {
       pushToast({
-        title: "Submit failed",
-        body: err instanceof Error ? err.message : "Unable to submit answers",
+        title: "提交失败",
+        body: err instanceof Error ? err.message : "无法提交答案",
         tone: "error",
       });
     },
@@ -1980,14 +1980,14 @@ export function IssueDetail() {
       invalidateIssueDetail();
       invalidateIssueCollections();
       pushToast({
-        title: "Question cancelled",
+        title: "问题已取消",
         tone: "success",
       });
     },
     onError: (err) => {
       pushToast({
-        title: "Cancel failed",
-        body: err instanceof Error ? err.message : "Unable to cancel the question",
+        title: "取消失败",
+        body: err instanceof Error ? err.message : "无法取消问题",
         tone: "error",
       });
     },
@@ -2064,8 +2064,8 @@ export function IssueDetail() {
           return;
         } catch (err) {
           pushToast({
-            title: "Cancel failed",
-            body: err instanceof Error ? err.message : "Unable to cancel the queued comment",
+            title: "取消失败",
+            body: err instanceof Error ? err.message : "无法取消已排队的评论",
             tone: "error",
           });
         }
@@ -2100,8 +2100,8 @@ export function IssueDetail() {
         queryClient.setQueryData(queryKeys.issues.detail(issueId!), context.previousIssue);
       }
       pushToast({
-        title: "Comment failed",
-        body: err instanceof Error ? err.message : "Unable to post comment",
+        title: "评论失败",
+        body: err instanceof Error ? err.message : "无法发表评论",
         tone: "error",
       });
     },
@@ -2172,8 +2172,8 @@ export function IssueDetail() {
       invalidateIssueDetail();
       invalidateIssueRunState();
       pushToast({
-        title: "Interrupt requested",
-        body: "The active run is stopping so queued comments can continue next.",
+        title: "已请求中断",
+        body: "活动运行正在停止，已排队的评论将在下一步继续",
         tone: "success",
       });
     },
@@ -2186,8 +2186,8 @@ export function IssueDetail() {
         setLocallyQueuedCommentRunIds(context.previousLocalQueuedCommentRunIds);
       }
       pushToast({
-        title: "Interrupt failed",
-        body: err instanceof Error ? err.message : "Unable to interrupt the active run",
+        title: "中断失败",
+        body: err instanceof Error ? err.message : "无法中断活动运行",
         tone: "error",
       });
     },
@@ -2208,15 +2208,15 @@ export function IssueDetail() {
       invalidateIssueThreadLazily();
       invalidateIssueCollections();
       pushToast({
-        title: "Queued comment canceled",
-        body: "The queued message was restored to the composer.",
+        title: "已排队的评论已取消",
+        body: "已排队的消息已恢复到编辑器",
         tone: "success",
       });
     },
     onError: (err) => {
       pushToast({
-        title: "Cancel failed",
-        body: err instanceof Error ? err.message : "Unable to cancel the queued comment",
+        title: "取消失败",
+        body: err instanceof Error ? err.message : "无法取消已排队的评论",
         tone: "error",
       });
     },
@@ -2234,8 +2234,8 @@ export function IssueDetail() {
       if (cancelledCommentBody) {
         restoreQueuedCommentDraft(cancelledCommentBody);
         pushToast({
-          title: "Queued comment canceled",
-          body: "The queued message was restored to the composer.",
+          title: "已排队的评论已取消",
+          body: "已排队的消息已恢复到编辑器",
           tone: "success",
         });
       }
@@ -2303,8 +2303,8 @@ export function IssueDetail() {
         queryClient.setQueryData(queryKeys.issues.feedbackVotes(issueId!), context.previousVotes);
       }
       pushToast({
-        title: "Failed to save feedback",
-        body: err instanceof Error ? err.message : "Unknown error",
+        title: "保存反馈失败",
+        body: err instanceof Error ? err.message : "未知错误",
         tone: "error",
       });
     },
@@ -2312,7 +2312,7 @@ export function IssueDetail() {
 
   const uploadAttachment = useMutation({
     mutationFn: async (file: File) => {
-      if (!selectedCompanyId) throw new Error("No company selected");
+      if (!selectedCompanyId) throw new Error("未选择公司");
       return issuesApi.uploadAttachment(selectedCompanyId, issueId!, file);
     },
     onSuccess: () => {
@@ -2367,12 +2367,12 @@ export function IssueDetail() {
     onSuccess: () => {
       invalidateIssueCollections();
       navigate(sourceBreadcrumb.href.startsWith("/inbox") ? sourceBreadcrumb.href : "/inbox", { replace: true });
-      pushToast({ title: "Issue archived from inbox", tone: "success" });
+      pushToast({ title: "Issue 已从收件箱归档", tone: "success" });
     },
     onError: (err) => {
       pushToast({
-        title: "Archive failed",
-        body: err instanceof Error ? err.message : "Unable to archive this issue from the inbox",
+        title: "归档失败",
+        body: err instanceof Error ? err.message : "无法从收件箱归档此 Issue",
         tone: "error",
       });
     },

@@ -3,6 +3,7 @@ import {
   Field,
   ToggleField,
   DraftInput,
+  inputClass,
   help,
 } from "../../components/agent-config-primitives";
 import { ChoosePathButton } from "../../components/PathInstructionsModal";
@@ -13,8 +14,6 @@ import {
   isCodexLocalManualModel,
 } from "@clawstudio/adapter-codex-local";
 
-const inputClass =
-  "w-full rounded-md border border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40";
 const instructionsFileHint =
   "定义此智能体行为的 Markdown 文件绝对路径（例如 AGENTS.md），会在运行时注入系统提示。注意：Codex 仍可能自动应用工作区中的仓库级 AGENTS.md。";
 

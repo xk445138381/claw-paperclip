@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
 import type { AdapterConfigFieldsProps } from "./types";
-import { Field, help } from "../components/agent-config-primitives";
-
-// TODO(issue-worktree-support): re-enable this UI once the workflow is ready to ship.
-const SHOW_EXPERIMENTAL_ISSUE_WORKTREE_UI = false;
-
-const inputClass =
-  "w-full rounded-md border border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40";
+import { Field, inputClass, help } from "../components/agent-config-primitives";
 
 function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -21,7 +15,7 @@ function formatJsonObject(value: unknown): string {
 
 function updateJsonConfig(
   isCreate: boolean,
-  key: "runtimeServicesJson" | "payloadTemplateJson",
+  key: "payloadTemplateJson",
   next: string,
   set: AdapterConfigFieldsProps["set"],
   mark: AdapterConfigFieldsProps["mark"],
@@ -53,42 +47,6 @@ type JsonFieldProps = Pick<
   "isCreate" | "values" | "set" | "config" | "mark"
 >;
 
-export function RuntimeServicesJsonField({
-  isCreate,
-  values,
-  set,
-  config,
-  mark,
-}: JsonFieldProps) {
-  if (!SHOW_EXPERIMENTAL_ISSUE_WORKTREE_UI) {
-    return null;
-  }
-
-  const existing = formatJsonObject(config.workspaceRuntime);
-  const [draft, setDraft] = useState(existing);
-
-  useEffect(() => {
-    if (!isCreate) setDraft(existing);
-  }, [existing, isCreate]);
-
-  const value = isCreate ? values?.runtimeServicesJson ?? "" : draft;
-
-  return (
-    <Field label="Runtime services JSON" hint={help.runtimeServicesJson}>
-      <textarea
-        className={`${inputClass} min-h-[148px]`}
-        value={value}
-        onChange={(e) => {
-          const next = e.target.value;
-          if (!isCreate) setDraft(next);
-          updateJsonConfig(isCreate, "runtimeServicesJson", next, set, mark, "workspaceRuntime");
-        }}
-        placeholder={`{\n  "services": [\n    {\n      "name": "preview",\n      "lifecycle": "ephemeral",\n      "metadata": {\n        "purpose": "remote preview"\n      }\n    }\n  ]\n}`}
-      />
-    </Field>
-  );
-}
-
 export function PayloadTemplateJsonField({
   isCreate,
   values,
@@ -106,7 +64,7 @@ export function PayloadTemplateJsonField({
   const value = isCreate ? values?.payloadTemplateJson ?? "" : draft;
 
   return (
-    <Field label="Payload template JSON" hint={help.payloadTemplateJson}>
+    <Field label="负载模板 JSON" hint={help.payloadTemplateJson}>
       <textarea
         className={`${inputClass} min-h-[132px]`}
         value={value}

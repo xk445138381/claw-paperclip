@@ -251,7 +251,7 @@ export function UserProfile() {
   }
 
   if (error || !data) {
-    return <EmptyState icon={AlertCircle} message="User profile not found for this company." />;
+    return <EmptyState icon={AlertCircle} message="此公司未找到用户资料。" />;
   }
 
   const allTimeTokens = allTime ? totalTokens(allTime) : 0;

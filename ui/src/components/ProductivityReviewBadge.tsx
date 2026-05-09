@@ -6,23 +6,23 @@ import { createIssueDetailPath } from "../lib/issueDetailBreadcrumb";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 const TRIGGER_LABELS: Record<string, string> = {
-  no_comment_streak: "No-comment streak",
-  long_active_duration: "Long active duration",
-  high_churn: "High churn",
+  no_comment_streak: "无评论连续",
+  long_active_duration: "长时间活动",
+  high_churn: "高变更率",
 };
 
 const REVIEW_STATUS_LABELS: Record<string, string> = {
-  todo: "Open",
-  in_progress: "In progress",
-  in_review: "In review",
-  blocked: "Blocked",
-  backlog: "Open",
+  todo: "待处理",
+  in_progress: "进行中",
+  in_review: "审核中",
+  blocked: "已阻塞",
+  backlog: "待处理",
 };
 
 export function productivityReviewTriggerLabel(
   trigger: IssueProductivityReview["trigger"],
 ): string {
-  if (!trigger) return "Productivity review";
+  if (!trigger) return "生产力审查";
   return TRIGGER_LABELS[trigger] ?? "Productivity review";
 }
 
@@ -49,26 +49,26 @@ export function ProductivityReviewBadge({
             "inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300 shrink-0 hover:bg-amber-500/20 transition-colors",
             className,
           )}
-          aria-label={`Under review · productivity review ${reviewIdentifier} (${label})`}
+          aria-label={`审查中 · 生产力审查 ${reviewIdentifier} (${label})`}
         >
           <Eye className="h-3 w-3" aria-hidden />
-          {hideLabel ? null : <span>Under review</span>}
+          {hideLabel ? null : <span>审查中</span>}
         </Link>
       </TooltipTrigger>
       <TooltipContent>
         <div className="space-y-1 text-xs">
-          <div className="font-semibold">Productivity review open</div>
+          <div className="font-semibold">生产力审查开放</div>
           <div>
-            <span className="text-muted-foreground">Trigger:</span> {label}
+            <span className="text-muted-foreground">触发条件：</span> {label}
           </div>
           {typeof review.noCommentStreak === "number" && review.noCommentStreak > 0 ? (
             <div>
-              <span className="text-muted-foreground">No-comment streak:</span>{" "}
-              {review.noCommentStreak} runs
+              <span className="text-muted-foreground">无评论连续：</span>{" "}
+              {review.noCommentStreak} 次运行
             </div>
           ) : null}
           <div>
-            <span className="text-muted-foreground">Review:</span> {reviewIdentifier} ({statusLabel})
+            <span className="text-muted-foreground">审查：</span> {reviewIdentifier} ({statusLabel})
           </div>
         </div>
       </TooltipContent>

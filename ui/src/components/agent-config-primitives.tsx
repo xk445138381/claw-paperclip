@@ -18,6 +18,9 @@ import { HelpCircle, ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "../lib/utils";
 import { AGENT_ROLE_LABELS } from "@clawstudio/shared";
 
+export const inputClass =
+  "w-full rounded-md border border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40";
+
 /* ---- Help text for (?) tooltips ---- */
 export const help: Record<string, string> = {
   name: "此智能体的显示名称。",
@@ -69,8 +72,8 @@ export const roleLabels = {
   engineer: "工程",
   designer: "设计",
   pm: "产品",
-  qa: "QA",
-  devops: "DevOps",
+  qa: "质量保证",
+  devops: "运维",
   researcher: "研究",
   general: "通用",
 } as Record<string, string>;
@@ -406,49 +409,49 @@ export function ChoosePathButton() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Specify path manually</DialogTitle>
+            <DialogTitle>手动指定路径</DialogTitle>
             <DialogDescription>
-              Browser security blocks apps from reading full local paths via a file picker.
-              Copy the absolute path and paste it into the input.
+              浏览器安全策略阻止应用通过文件选择器读取完整本地路径。
+              请复制绝对路径并粘贴到输入框中。
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 text-sm">
             <section className="space-y-1.5">
-              <p className="font-medium">macOS (Finder)</p>
+              <p className="font-medium">macOS (访达)</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Find the folder in Finder.</li>
-                <li>Hold <kbd>Option</kbd> and right-click the folder.</li>
-                <li>Click "Copy &lt;folder name&gt; as Pathname".</li>
-                <li>Paste the result into the path input.</li>
+                <li>在访达中找到文件夹。</li>
+                <li>按住 <kbd>Option</kbd> 并右键点击文件夹。</li>
+                <li>点击"将 {'<文件夹名称>'} 拷贝为路径名称"。</li>
+                <li>将结果粘贴到路径输入框中。</li>
               </ol>
               <p className="rounded-md bg-muted px-2 py-1 font-mono text-xs">
                 /Users/yourname/Documents/project
               </p>
             </section>
             <section className="space-y-1.5">
-              <p className="font-medium">Windows (File Explorer)</p>
+              <p className="font-medium">Windows (文件资源管理器)</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Find the folder in File Explorer.</li>
-                <li>Hold <kbd>Shift</kbd> and right-click the folder.</li>
-                <li>Click "Copy as path".</li>
-                <li>Paste the result into the path input.</li>
+                <li>在文件资源管理器中找到文件夹。</li>
+                <li>按住 <kbd>Shift</kbd> 并右键点击文件夹。</li>
+                <li>点击"复制为路径"。</li>
+                <li>将结果粘贴到路径输入框中。</li>
               </ol>
               <p className="rounded-md bg-muted px-2 py-1 font-mono text-xs">
                 C:\Users\yourname\Documents\project
               </p>
             </section>
             <section className="space-y-1.5">
-              <p className="font-medium">Terminal fallback (macOS/Linux)</p>
+              <p className="font-medium">终端备选方案 (macOS/Linux)</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Run <code>cd /path/to/folder</code>.</li>
-                <li>Run <code>pwd</code>.</li>
-                <li>Copy the output and paste it into the path input.</li>
+                <li>运行 <code>cd /path/to/folder</code>。</li>
+                <li>运行 <code>pwd</code>。</li>
+                <li>复制输出并粘贴到路径输入框中。</li>
               </ol>
             </section>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              OK
+              确定
             </Button>
           </DialogFooter>
         </DialogContent>

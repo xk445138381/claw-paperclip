@@ -94,16 +94,16 @@ export function IssueRelatedWorkPanel({
   return (
     <div className="space-y-3">
       <Section
-        title="References"
-        description="Other tasks this issue currently points at in its title, description, comments, or documents."
+        title="引用"
+        description="此任务在其标题、描述、评论或文档中指向的其他任务。"
         items={outbound}
-        emptyLabel="This issue does not reference any other tasks yet."
+        emptyLabel="此任务尚未引用其他任务。"
       />
       <Section
-        title="Referenced by"
-        description="Other tasks that currently point at this issue."
+        title="被引用"
+        description="当前指向此任务的其他任务。"
         items={inbound}
-        emptyLabel="No other tasks reference this issue yet."
+        emptyLabel="尚无其他任务引用此任务。"
       />
     </div>
   );

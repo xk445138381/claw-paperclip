@@ -371,7 +371,7 @@ describe("MarkdownBody", () => {
 
     expect(html).toContain("paperclip-markdown-codeblock");
     expect(html).toContain("paperclip-markdown-codeblock-copy");
-    expect(html).toContain('aria-label="Copy code"');
+    expect(html).toContain('aria-label="复制代码"');
     expect(html).toContain("lucide-copy");
   });
 

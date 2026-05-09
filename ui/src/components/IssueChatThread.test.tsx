@@ -1351,7 +1351,7 @@ describe("IssueChatThread", () => {
     });
 
     const acceptButton = Array.from(container.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Accept drafts"),
+      button.textContent?.includes("接受草稿"),
     );
     expect(acceptButton).toBeTruthy();
 
@@ -1409,14 +1409,14 @@ describe("IssueChatThread", () => {
       );
     });
 
-    const childCheckbox = container.querySelector('[aria-label="Include Child task"]');
+    const childCheckbox = container.querySelector('[aria-label="包含 Child task"]');
     expect(childCheckbox).toBeTruthy();
 
     await act(async () => {
       childCheckbox?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     const acceptButton = Array.from(container.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Accept selected drafts"),
+      button.textContent?.includes("接受选中的草稿"),
     );
     expect(acceptButton).toBeTruthy();
     await act(async () => {

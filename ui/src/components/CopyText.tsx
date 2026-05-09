@@ -20,7 +20,7 @@ export function CopyText({
   className,
   ariaLabel,
   title,
-  copiedLabel = "Copied!",
+  copiedLabel = "已复制！",
 }: CopyTextProps) {
   const [visible, setVisible] = useState(false);
   const [label, setLabel] = useState(copiedLabel);
@@ -50,7 +50,7 @@ export function CopyText({
       }
       setLabel(copiedLabel);
     } catch {
-      setLabel("Copy failed");
+      setLabel("复制失败");
     }
     clearTimeout(timerRef.current);
     setVisible(true);

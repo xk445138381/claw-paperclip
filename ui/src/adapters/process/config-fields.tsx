@@ -2,11 +2,9 @@ import type { AdapterConfigFieldsProps } from "../types";
 import {
   Field,
   DraftInput,
+  inputClass,
   help,
 } from "../../components/agent-config-primitives";
-
-const inputClass =
-  "w-full rounded-md border border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40";
 
 function formatArgList(value: unknown): string {
   if (Array.isArray(value)) {
@@ -34,7 +32,7 @@ export function ProcessConfigFields({
 }: AdapterConfigFieldsProps) {
   return (
     <>
-      <Field label="Command" hint={help.command}>
+      <Field label="命令" hint={help.command}>
         <DraftInput
           value={
             isCreate
@@ -51,7 +49,7 @@ export function ProcessConfigFields({
           placeholder="e.g. node, python"
         />
       </Field>
-      <Field label="Args (comma-separated)" hint={help.args}>
+      <Field label="参数（逗号分隔）" hint={help.args}>
         <DraftInput
           value={
             isCreate

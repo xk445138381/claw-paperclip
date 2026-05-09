@@ -238,20 +238,20 @@ export function CompanyRail() {
       {/* Separator before add button */}
       <div className="w-8 h-px bg-sidebar-border mx-auto shrink-0" />
 
-      {/* Add company button */}
+      {/* 添加公司 button */}
       <div className="flex items-center justify-center py-2 shrink-0">
         <Tooltip delayDuration={300}>
           <TooltipTrigger asChild>
             <button
               onClick={() => openOnboarding()}
               className="flex items-center justify-center w-11 h-11 rounded-xl border border-dashed border-sidebar-border text-sidebar-foreground/55 transition-[border-color,color,background-color] duration-150 hover:border-sidebar-foreground/25 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
-              aria-label="Add company"
+              aria-label="添加公司"
             >
               <Plus className="h-5 w-5" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="right" sideOffset={8}>
-            <p>Add company</p>
+            <p>添加公司</p>
           </TooltipContent>
         </Tooltip>
       </div>

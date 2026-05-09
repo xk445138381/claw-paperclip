@@ -118,7 +118,7 @@ export function Org() {
       {data && data.length === 0 && (
         <EmptyState
           icon={GitBranch}
-          message="No agents in the organization. Create agents to build your org chart."
+          message="组织中无 Agent。创建 Agent 以构建组织架构图。"
         />
       )}
 

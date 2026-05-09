@@ -359,7 +359,7 @@ describe("CommentThread", () => {
     });
 
     const copyButton = Array.from(container.querySelectorAll("button")).find(
-      (element) => element.getAttribute("aria-label") === "Copy comment as markdown",
+      (element) => element.getAttribute("aria-label") === "以 Markdown 格式复制评论",
     ) as HTMLButtonElement | undefined;
 
     expect(copyButton).toBeDefined();

@@ -292,7 +292,7 @@ describe("MarkdownEditor", () => {
     expect(mdxEditorMockState.suppressHtmlProcessingValues).toContain(true);
     expect(container.querySelector("textarea")).toBeNull();
     expect(container.textContent).toContain("Benchmark notes");
-    expect(container.textContent).not.toContain("Rich editor unavailable for this markdown");
+    expect(container.textContent).not.toContain("富文本编辑器无法渲染此 Markdown");
 
     await act(async () => {
       root.unmount();
@@ -346,7 +346,7 @@ describe("MarkdownEditor", () => {
     const textarea = container.querySelector("textarea");
     expect(textarea).not.toBeNull();
     expect(textarea?.value).toBe("Affected versions: <= v0.3.1");
-    expect(container.textContent).toContain("Rich editor unavailable for this markdown");
+    expect(container.textContent).toContain("富文本编辑器无法渲染此 Markdown");
     expect(handleChange).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -376,7 +376,7 @@ describe("MarkdownEditor", () => {
     const textarea = container.querySelector("textarea");
     expect(textarea).not.toBeNull();
     expect(textarea?.value).toBe("Affected versions: <= v0.3.1");
-    expect(container.textContent).toContain("Rich editor unavailable for this markdown");
+    expect(container.textContent).toContain("富文本编辑器无法渲染此 Markdown");
     expect(handleChange).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -408,7 +408,7 @@ describe("MarkdownEditor", () => {
     });
 
     expect(scope?.className).toContain("ring-1");
-    expect(container.textContent).toContain("Drop image to upload");
+    expect(container.textContent).toContain("拖放图片以上传");
 
     act(() => {
       scope?.dispatchEvent(createFileDragEvent("dragleave"));
@@ -446,7 +446,7 @@ describe("MarkdownEditor", () => {
     });
 
     expect(scope?.className).not.toContain("ring-1");
-    expect(container.textContent).not.toContain("Drop image to upload");
+    expect(container.textContent).not.toContain("拖放图片以上传");
 
     await act(async () => {
       root.unmount();
@@ -471,7 +471,7 @@ describe("MarkdownEditor", () => {
     await flush();
 
     expect(container.querySelector("textarea")).toBeNull();
-    expect(container.textContent).not.toContain("Rich editor unavailable for this markdown");
+    expect(container.textContent).not.toContain("富文本编辑器无法渲染此 Markdown");
 
     await act(async () => {
       root.unmount();

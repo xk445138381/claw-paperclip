@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CompanySecret, EnvBinding } from "@clawstudio/shared";
 import { X } from "lucide-react";
 import { cn } from "../lib/utils";
-
-const inputClass =
-  "w-full rounded-md border border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40";
+import { inputClass } from "./agent-config-primitives";
 
 type Row = {
   key: string;
@@ -169,7 +167,7 @@ export function EnvVarEditor({
           <div key={index} className="flex items-center gap-1.5">
             <input
               className={cn(inputClass, "flex-[2]")}
-              placeholder="KEY"
+              placeholder="键名"
               value={row.key}
               onChange={(event) => updateRow(index, { key: event.target.value })}
             />

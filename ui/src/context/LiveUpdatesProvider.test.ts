@@ -658,7 +658,7 @@ describe("LiveUpdatesProvider run lifecycle toasts", () => {
         "company-1",
       ),
     ).toMatchObject({
-      title: "CodexCoder errored",
+      title: "CodexCoder 出错",
       body: "Software Engineer",
       tone: "error",
     });
@@ -674,7 +674,7 @@ describe("LiveUpdatesProvider run lifecycle toasts", () => {
         () => "CodexCoder",
       ),
     ).toMatchObject({
-      title: "CodexCoder run failed",
+      title: "CodexCoder 运行 已失败",
       body: "boom",
       tone: "error",
     });

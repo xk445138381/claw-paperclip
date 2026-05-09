@@ -38,6 +38,7 @@ import {
   CollapsibleSection,
   DraftInput,
   DraftNumberInput,
+  inputClass,
   help,
   adapterLabels,
 } from "./agent-config-primitives";
@@ -122,10 +123,6 @@ function isOverlayDirty(o: AgentConfigOverlay): boolean {
     o.modelProfiles?.cheap !== undefined
   );
 }
-
-/* ---- Shared input class ---- */
-const inputClass =
-  "w-full rounded-md border border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40";
 
 function parseCommaArgs(value: string): string[] {
   return value
@@ -503,7 +500,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
       const refreshed = await agentsApi.adapterModels(selectedCompanyId, adapterType, { refresh: true });
       queryClient.setQueryData(modelQueryKey, refreshed);
     } catch (error) {
-      setRefreshModelsError(error instanceof Error ? error.message : "Failed to refresh adapter models.");
+      setRefreshModelsError(error instanceof Error ? error.message : "刷新适配器模型失败。");
     } finally {
       setRefreshingModels(false);
     }
@@ -678,7 +675,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
                 value={eff("identity", "reportsTo", props.agent.reportsTo ?? null)}
                 onChange={(id) => mark("identity", "reportsTo", id)}
                 excludeAgentIds={[props.agent.id]}
-                chooseLabel="Choose manager…"
+                chooseLabel="选择汇报对象…"
               />
             </Field>
             <Field label="能力" hint={help.capabilities}>

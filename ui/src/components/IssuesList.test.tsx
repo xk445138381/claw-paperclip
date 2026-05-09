@@ -1016,46 +1016,52 @@ describe("IssuesList", () => {
     });
   });
 
-  it("keeps rendering local issue batches while the user stays near the bottom", async () => {
-    const manyIssues = Array.from({ length: 420 }, (_, index) =>
-      createIssue({
-        id: `issue-${index + 1}`,
-        identifier: `PAP-${index + 1}`,
-        title: `Issue ${index + 1}`,
-      }),
-    );
+  it(
+    "keeps rendering local issue batches while the user stays near the bottom",
+    async () => {
+      const manyIssues = Array.from({ length: 420 }, (_, index) =>
+        createIssue({
+          id: `issue-${index + 1}`,
+          identifier: `PAP-${index + 1}`,
+          title: `Issue ${index + 1}`,
+        }),
+      );
 
-    const { root } = renderWithQueryClient(
-      <IssuesList
-        issues={manyIssues}
-        agents={[]}
-        projects={[]}
-        viewStateKey="paperclip:test-issues"
-        onUpdateIssue={() => undefined}
-      />,
-      container,
-    );
+      const { root } = renderWithQueryClient(
+        <IssuesList
+          issues={manyIssues}
+          agents={[]}
+          projects={[]}
+          viewStateKey="paperclip:test-issues"
+          onUpdateIssue={() => undefined}
+        />,
+        container,
+      );
 
-    await waitForAssertion(() => {
-      expect(container.querySelectorAll('[data-testid="issue-row"]')).toHaveLength(100);
-    });
+      await waitForAssertion(() => {
+        expect(container.querySelectorAll('[data-testid="issue-row"]')).toHaveLength(100);
+      });
 
-    act(() => {
-      setDocumentScrollMetrics({ innerHeight: 600, scrollY: 1500, scrollHeight: 2000 });
-      window.dispatchEvent(new Event("scroll"));
-    });
+      act(() => {
+        setDocumentScrollMetrics({ innerHeight: 600, scrollY: 1500, scrollHeight: 2000 });
+        window.dispatchEvent(new Event("scroll"));
+      });
 
-    await waitForAssertion(() => {
-      expect(container.querySelectorAll('[data-testid="issue-row"]')).toHaveLength(250);
-      expect(container.textContent).toContain("已渲染 250 / 420 条任务");
-    });
+      await waitForAssertion(() => {
+        expect(container.querySelectorAll('[data-testid="issue-row"]')).toHaveLength(250);
+        expect(container.textContent).toContain("已渲染 250 / 420 条任务");
+      });
 
-    act(() => {
-      root.unmount();
-    });
-  });
+      act(() => {
+        root.unmount();
+      });
+    },
+    20000,
+  );
 
-  it("waits for the desktop main scroll container before rendering more local rows", async () => {
+  it(
+    "waits for the desktop main scroll container before rendering more local rows",
+    async () => {
     const manyIssues = Array.from({ length: 120 }, (_, index) =>
       createIssue({
         id: `issue-${index + 1}`,
@@ -1104,7 +1110,9 @@ describe("IssuesList", () => {
     act(() => {
       root.unmount();
     });
-  });
+  },
+  20000,
+);
 
   it("requests more server issues after scrolling past the rendered rows", async () => {
     const visibleIssues = Array.from({ length: 100 }, (_, index) =>

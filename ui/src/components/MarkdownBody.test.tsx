@@ -279,6 +279,27 @@ describe("MarkdownBody", () => {
     expect(html).toContain('href="PAP-1271"');
   });
 
+  it("rewrites relative markdown file links to in-page document anchors", () => {
+    const reportLink = renderMarkdown("See [the report](report.md) for details.");
+    expect(reportLink).toContain('href="#document-report"');
+    expect(reportLink).not.toContain('href="report.md"');
+
+    const nestedLink = renderMarkdown("See [plan](./notes/My-Plan.markdown).");
+    expect(nestedLink).toContain('href="#document-my-plan"');
+
+    const queryLink = renderMarkdown("See [audit](audit.md?source=manual#section).");
+    expect(queryLink).toContain('href="#document-audit"');
+
+    // Absolute or root-relative paths must NOT be rewritten.
+    const httpLink = renderMarkdown("[remote](https://example.com/report.md)");
+    expect(httpLink).toContain('href="https://example.com/report.md"');
+    expect(httpLink).not.toContain("#document-report");
+
+    const rootLink = renderMarkdown("[root](/docs/report.md)");
+    expect(rootLink).toContain('href="/docs/report.md"');
+    expect(rootLink).not.toContain("#document-report");
+  });
+
   it("applies wrap-friendly styles to long inline content", () => {
     const html = renderMarkdown("averyveryveryveryveryveryveryveryveryverylongtoken");
 

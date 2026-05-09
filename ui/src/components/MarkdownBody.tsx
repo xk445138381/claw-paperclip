@@ -10,6 +10,7 @@ import { mentionChipInlineStyle, parseMentionChipHref } from "../lib/mention-chi
 import { issuesApi } from "../api/issues";
 import { queryKeys } from "../lib/queryKeys";
 import { parseIssueReferenceFromHref, remarkLinkIssueReferences } from "../lib/issue-reference";
+import { parseRelativeMarkdownDocumentKey } from "../lib/document-keys";
 import { remarkSoftBreaks } from "../lib/remark-soft-breaks";
 import { StatusIcon } from "./StatusIcon";
 
@@ -377,6 +378,22 @@ export function MarkdownBody({
           <MarkdownIssueLink issuePathId={issueRef.issuePathId}>
             {linkChildren}
           </MarkdownIssueLink>
+        );
+      }
+
+      // Rewrite relative *.md / *.markdown links (e.g. `report.md`) to
+      // in-page anchors so they jump to the corresponding document section
+      // instead of navigating to a non-existent issue id. Native anchor
+      // behavior + IssueDocumentsSection's hash effect will unfold/scroll.
+      const relativeDocKey = parseRelativeMarkdownDocumentKey(href);
+      if (relativeDocKey) {
+        return (
+          <a
+            href={`#document-${relativeDocKey}`}
+            style={mergeWrapStyle(linkStyle as React.CSSProperties | undefined)}
+          >
+            {linkChildren}
+          </a>
         );
       }
 
